@@ -1,0 +1,290 @@
+/* MediXAI API types — synchronized with FastAPI OpenAPI / route schemas */
+
+// ── Envelope ────────────────────────────────────────
+export interface ApiMeta {
+  request_id?: string | null;
+  model_version?: string | null;
+  processing_time_ms?: number | null;
+  cached?: boolean;
+}
+
+export interface ApiResponse<T> {
+  status: "success" | "error";
+  data: T;
+  meta?: ApiMeta;
+}
+
+export interface ApiListResponse<T> {
+  status: "success" | "error";
+  data: T[];
+  total?: number;
+  meta?: ApiMeta;
+}
+
+export interface ApiError {
+  status: "error";
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+  meta?: ApiMeta;
+}
+
+// ── Health ──────────────────────────────────────────
+export interface HealthResponse {
+  service: string;
+  status: string;
+  api_version: string;
+  environment: string;
+}
+
+// ── Auth ────────────────────────────────────────────
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+  role?: "doctor" | "admin";
+  department?: string;
+  phone?: string;
+}
+
+export interface UserData {
+  user_id: string;
+  name: string;
+  email: string;
+  role: string;
+  department?: string | null;
+  phone?: string | null;
+  is_active: boolean;
+}
+
+export interface LoginResponseData {
+  user: UserData;
+  token: string;
+}
+
+// ── Patient ─────────────────────────────────────────
+export interface PatientCreate {
+  name: string;
+  patient_code?: string;
+  date_of_birth?: string;
+  gender?: "male" | "female" | "other";
+  phone?: string;
+  address?: string;
+  medical_history?: string;
+}
+
+export interface PatientUpdate {
+  name?: string;
+  phone?: string;
+  address?: string;
+  medical_history?: string;
+}
+
+export interface Patient {
+  patient_id: string;
+  patient_code: string;
+  name: string;
+  date_of_birth?: string | null;
+  gender?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  medical_history?: string | null;
+  created_at?: string | null;
+}
+
+// ── Specialty ───────────────────────────────────────
+export interface SpecialtyInfo {
+  name: string;
+  display_name?: string;
+  modality?: string;
+  description?: string;
+  status: "active" | "planned" | "not_configured" | "error";
+  model_version?: string | null;
+  model_type?: string | null;
+  supported_conditions?: string[];
+}
+
+export interface SchemaProperty {
+  title?: string;
+  type?: string;
+  description?: string;
+  default?: unknown;
+  minimum?: number;
+  maximum?: number;
+  enum?: unknown[];
+  format?: string;
+  // Backend Pydantic json_schema_extra hints
+  "ui:group"?: string;
+  "ui:widget"?: string;
+  "ui:options"?: Record<string, string>;
+  "ui:unit"?: string;
+  // Alternative extension keys
+  "x-input-type"?: string;
+  "x-unit"?: string;
+  "x-display-name"?: string;
+}
+
+export interface SpecialtySchema {
+  title?: string;
+  description?: string;
+  type: string;
+  properties: Record<string, SchemaProperty>;
+  required?: string[];
+}
+
+// ── Assessment / Prediction ─────────────────────────
+export interface AssessmentCreateRequest {
+  patient_id: string;
+  specialty: string;
+  input_data: Record<string, unknown>;
+}
+
+export interface PredictionData {
+  label: string;
+  prediction_class?: number | null;
+  probabilities: Record<string, number>;
+  probability_display: number;
+  low_confidence_flag: boolean;
+  flag_threshold: number;
+}
+
+export interface FeatureContribution {
+  feature: string;
+  display_name: string;
+  value: number;
+  direction: "positive" | "negative";
+}
+
+export interface ExplanationData {
+  explanation_id?: string;
+  method: string;
+  feature_contributions?: FeatureContribution[] | null;
+  force_plot?: string | null;
+  summary_plot?: string | null;
+  heatmap?: string | null;
+  heatmap_path?: string | null;
+  explanation_text: string;
+  disclaimers?: string[];
+  generated_at?: string | null;
+}
+
+export interface PredictionResponseData {
+  assessment_id: string;
+  patient_id: string;
+  doctor_id: string;
+  specialty: string;
+  model_version?: string | null;
+  prediction: PredictionData;
+  explanation?: ExplanationData | null;
+  input_summary?: Record<string, unknown> | null;
+  timestamp?: string | null;
+}
+
+export interface AssessmentListItem {
+  assessment_id: string;
+  patient_id: string;
+  patient_name?: string | null;
+  patient_code?: string | null;
+  doctor_id: string;
+  specialty: string;
+  input_type?: string;
+  model_version?: string | null;
+  prediction: string;
+  prediction_class?: number | null;
+  probability: number;
+  low_confidence_flag: boolean;
+  has_feedback: boolean;
+  feedback_decision?: string | null;
+  has_explanation: boolean;
+  has_report?: boolean;
+  created_at?: string | null;
+}
+
+export interface AssessmentDetail {
+  assessment_id: string;
+  patient_id: string;
+  patient?: {
+    patient_id: string;
+    patient_code: string;
+    name: string;
+    gender?: string | null;
+  } | null;
+  doctor_id: string;
+  specialty: string;
+  input_type: string;
+  model_version?: string | null;
+  prediction: string;
+  prediction_class?: number | null;
+  probability: number;
+  class_probabilities?: Record<string, number> | null;
+  low_confidence_flag: boolean;
+  flag_threshold?: number | null;
+  input_summary?: Record<string, unknown> | null;
+  created_at?: string | null;
+  explanation?: ExplanationData | null;
+  feedback?: {
+    feedback_id: string;
+    decision: string;
+    corrected_diagnosis?: string | null;
+    comments?: string | null;
+    review_status: string;
+    created_at?: string | null;
+  } | null;
+  report?: {
+    report_id: string;
+    report_path: string;
+    generated_at?: string | null;
+  } | null;
+}
+
+// ── Feedback ────────────────────────────────────────
+export interface FeedbackRequest {
+  decision: "accept" | "reject" | "correct";
+  corrected_diagnosis?: string;
+  comments?: string;
+}
+
+export interface FeedbackData {
+  feedback_id: string;
+  assessment_id: string;
+  doctor_id?: string;
+  decision: string;
+  corrected_diagnosis?: string | null;
+  comments?: string | null;
+  review_status: string;
+  created_at?: string | null;
+}
+
+// ── Report ──────────────────────────────────────────
+export interface ReportData {
+  report_id: string;
+  assessment_id: string;
+  report_path: string;
+  generated_at?: string | null;
+}
+
+// ── Model Metadata ──────────────────────────────────
+export interface ModelMetadata {
+  specialty: string;
+  model_version: string;
+  model_type: string;
+  training_date: string;
+  dataset_name: string;
+  dataset_source: string;
+  dataset_size: number;
+  class_distribution: Record<string, number>;
+  metrics: Record<string, number>;
+  supported_conditions: string[];
+  known_limitations: string[];
+  xai_method: string;
+  preprocessing_steps: string[];
+  artifact_hash: string;
+  status: string;
+}

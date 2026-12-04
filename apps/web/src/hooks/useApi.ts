@@ -1,0 +1,205 @@
+/**
+ * TanStack Query hooks for MediXAI API.
+ */
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  type UseQueryOptions,
+} from "@tanstack/react-query";
+import * as api from "../api/client";
+import type {
+  HealthResponse,
+  PatientCreate,
+  PatientUpdate,
+  AssessmentCreateRequest,
+  FeedbackRequest,
+} from "../api/types";
+
+export const queryKeys = {
+  health: ["health"] as const,
+  specialties: ["specialties"] as const,
+  specialtySchema: (name: string) => ["specialties", name, "schema"] as const,
+  specialtyMetadata: (name: string) => ["specialties", name, "metadata"] as const,
+  patients: (search?: string) => ["patients", { search }] as const,
+  patient: (id: string) => ["patients", id] as const,
+  assessments: (specialty?: string, patientId?: string) =>
+    ["assessments", { specialty, patientId }] as const,
+  assessment: (id: string) => ["assessments", id] as const,
+  feedback: (assessmentId: string) => ["assessments", assessmentId, "feedback"] as const,
+};
+
+export function useHealth(options?: Partial<UseQueryOptions<HealthResponse>>) {
+  return useQuery({
+    queryKey: queryKeys.health,
+    queryFn: api.getHealth,
+    staleTime: 30_000,
+    ...options,
+  });
+}
+
+export function useSpecialties() {
+  return useQuery({
+    queryKey: queryKeys.specialties,
+    queryFn: async () => {
+      const res = await api.getSpecialties();
+      return res.data;
+    },
+    staleTime: 60_000,
+  });
+}
+
+export function useSpecialtySchema(name: string) {
+  return useQuery({
+    queryKey: queryKeys.specialtySchema(name),
+    queryFn: async () => {
+      const res = await api.getSpecialtySchema(name);
+      return res.data;
+    },
+    enabled: !!name,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSpecialtyMetadata(name: string) {
+  return useQuery({
+    queryKey: queryKeys.specialtyMetadata(name),
+    queryFn: async () => {
+      const res = await api.getSpecialtyMetadata(name);
+      return res.data;
+    },
+    enabled: !!name,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+export function usePatients(search?: string) {
+  return useQuery({
+    queryKey: queryKeys.patients(search),
+    queryFn: async () => {
+      const res = await api.getPatients({ search: search || undefined });
+      return { patients: res.data, total: res.total ?? res.data.length };
+    },
+    staleTime: 10_000,
+  });
+}
+
+export function usePatient(id: string) {
+  return useQuery({
+    queryKey: queryKeys.patient(id),
+    queryFn: async () => {
+      const res = await api.getPatient(id);
+      return res.data;
+    },
+    enabled: !!id,
+  });
+}
+
+export function useCreatePatient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PatientCreate) => api.createPatient(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
+    },
+  });
+}
+
+export function useUpdatePatient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: PatientUpdate }) =>
+      api.updatePatient(id, body),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.patient(variables.id) });
+    },
+  });
+}
+
+export function useAssessments(specialty?: string, patientId?: string) {
+  return useQuery({
+    queryKey: queryKeys.assessments(specialty, patientId),
+    queryFn: async () => {
+      const res = await api.getAssessments({
+        specialty: specialty || undefined,
+        patient_id: patientId || undefined,
+      });
+      return { assessments: res.data, total: res.total ?? res.data.length };
+    },
+    staleTime: 5_000,
+  });
+}
+
+export function useAssessment(id: string) {
+  return useQuery({
+    queryKey: queryKeys.assessment(id),
+    queryFn: async () => {
+      const res = await api.getAssessment(id);
+      return res.data;
+    },
+    enabled: !!id,
+  });
+}
+
+export function useCreatePrediction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      specialty,
+      body,
+    }: {
+      specialty: string;
+      body: AssessmentCreateRequest;
+    }) => api.createPrediction(specialty, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["assessments"] });
+    },
+  });
+}
+
+export function useFeedback(assessmentId: string) {
+  return useQuery({
+    queryKey: queryKeys.feedback(assessmentId),
+    queryFn: async () => {
+      const res = await api.getFeedback(assessmentId);
+      return res.data;
+    },
+    enabled: !!assessmentId,
+    retry: false,
+  });
+}
+
+export function useSubmitFeedback() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      assessmentId,
+      body,
+    }: {
+      assessmentId: string;
+      body: FeedbackRequest;
+    }) => api.submitFeedback(assessmentId, body),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.feedback(variables.assessmentId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.assessment(variables.assessmentId),
+      });
+      queryClient.invalidateQueries({ queryKey: ["assessments"] });
+    },
+  });
+}
+
+export function useGenerateReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (assessmentId: string) => api.generateReport(assessmentId),
+    onSuccess: (_data, assessmentId) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.assessment(assessmentId) });
+      queryClient.invalidateQueries({ queryKey: ["assessments"] });
+    },
+  });
+}

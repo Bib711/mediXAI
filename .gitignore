@@ -1,0 +1,60 @@
+# Environment files (keep .env.example templates tracked)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python / Backend
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend build & TypeScript caches
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+apps/web/vite.config.js
+apps/web/vite.config.d.ts
+apps/web/vitest.config.js
+apps/web/vitest.config.d.ts
+
+# Runtime databases, generated reports, and logs
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+apps/api/reports/
+*.log
+
+# OS, IDE, and AI agent scratch artifacts
+.DS_Store
+Thumbs.db
+.opencode/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Future medical imaging raw media & external large datasets
+datasets/
+*.dcm
+*.nii
+*.nii.gz
+*.png
+*.jpg
+*.jpeg
+
+# Model Artifacts & Evaluation Outputs
+# Track Phase 1 Cardiology artifact & evaluation plots for out-of-the-box predictions;
+# ignore future heavier specialty models/plots by default unless explicitly tracked.
+models/artifacts/*
+!models/artifacts/.gitkeep
+!models/artifacts/cardiology/
+!models/artifacts/cardiology/**
+models/evaluation/*
+!models/evaluation/.gitkeep
+!models/evaluation/cardiology/
+!models/evaluation/cardiology/**

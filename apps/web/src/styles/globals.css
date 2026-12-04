@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base Layer ──────────────────────────────────── */
+@layer base {
+  :root {
+    --accent: 16 185 129;
+    --surface: 244 247 251;
+    --radius: 0.75rem;
+    color-scheme: light;
+  }
+
+  .dark {
+    --surface: 10 15 26;
+    color-scheme: dark;
+  }
+
+  html {
+    @apply scroll-smooth antialiased;
+  }
+
+  body {
+    @apply bg-[#f4f7fb] text-slate-900 dark:bg-surface-950 dark:text-slate-200 font-body m-0 transition-colors duration-200;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tight;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+}
+
+/* ── Component Layer ─────────────────────────────── */
+@layer components {
+  .glass-card {
+    @apply bg-white/95 dark:bg-slate-800/50 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/50 rounded-2xl shadow-sm dark:shadow-card;
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300;
+  }
+  .glass-card-hover:hover {
+    @apply border-slate-300 dark:border-slate-600/60 shadow-md dark:shadow-glow;
+    transform: translateY(-2px);
+  }
+
+  .mesh-gradient {
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(16, 185, 129, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 60%);
+  }
+
+  .dark .mesh-gradient {
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(168, 85, 247, 0.04) 0%, transparent 60%);
+  }
+
+  .stat-value {
+    @apply text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-100;
+  }
+
+  .clinical-input {
+    @apply w-full rounded-xl border border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-accent-600 dark:focus:border-accent-500/60 focus:ring-2 focus:ring-accent-500/20 outline-none transition-colors;
+  }
+}
+
+/* ── Utility Layer ───────────────────────────────── */
+@layer utilities {
+  .text-gradient {
+    @apply text-slate-900 dark:text-slate-100;
+  }
+
+  .text-gradient-accent {
+    background: linear-gradient(135deg, #059669 0%, #10b981 60%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gauge-track {
+    stroke: rgba(148, 163, 184, 0.25);
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+
+  .gauge-fill {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.9s ease-out;
+  }
+}
+
+/* ── Print / PDF Report Layout ───────────────────── */
+@page {
+  size: auto;
+  margin: 10mm 12mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .glass-card,
+  .glass-card > *,
+  [style*="opacity"] {
+    opacity: 1 !important;
+  }
+
+  :not(svg):not(svg *)[style*="transform"] {
+    transform: none !important;
+  }
+
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  html.dark,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .mesh-gradient {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+
+  /* Flatten dark-mode glass cards into crisp bordered clinical report blocks */
+  .glass-card,
+  .glass-card-hover {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Override dark:* utility classes (which have 2-class .dark specificity) in print */
+  .dark [class*="dark:bg-slate-"],
+  .dark [class*="bg-slate-"] {
+    background-color: #f8fafc !important;
+  }
+
+  .dark [class*="dark:bg-red-"] {
+    background-color: #fef2f2 !important;
+  }
+
+  .dark [class*="dark:bg-accent-"] {
+    background-color: #ecfdf5 !important;
+  }
+
+  .dark [class*="dark:bg-amber-"] {
+    background-color: #fffbeb !important;
+  }
+
+  .dark [class*="dark:bg-purple-"] {
+    background-color: #faf5ff !important;
+  }
+
+  .dark [class*="dark:text-slate-"],
+  .dark [class*="text-slate-"],
+  .dark h1,
+  .dark h2,
+  .dark h3,
+  .dark h4,
+  .dark strong,
+  .dark p,
+  .dark span,
+  .dark li {
+    color: #0f172a !important;
+  }
+
+  .dark [class*="text-red-"] {
+    color: #b91c1c !important;
+  }
+
+  .dark [class*="text-accent-"],
+  .dark [class*="text-emerald-"] {
+    color: #047857 !important;
+  }
+
+  .dark [class*="text-amber-"] {
+    color: #92400e !important;
+  }
+
+  .dark [class*="text-purple-"] {
+    color: #6b21a8 !important;
+  }
+
+  .dark [class*="text-blue-"] {
+    color: #1d4ed8 !important;
+  }
+
+  /* Keep colored progress bars / SHAP bars vibrant in print */
+  .dark .print-bar-track,
+  .print-bar-track {
+    background-color: #e2e8f0 !important;
+  }
+
+  .dark .print-bar-risk,
+  .print-bar-risk {
+    background-color: #dc2626 !important;
+  }
+
+  .dark .print-bar-safe,
+  .print-bar-safe {
+    background-color: #059669 !important;
+  }
+
+  /* Fix SVG text inside ProbabilityGauge when printing from Dark Mode */
+  .dark svg text.gauge-value,
+  svg text.gauge-value {
+    fill: #0f172a !important;
+  }
+
+  .dark svg text.gauge-label,
+  svg text.gauge-label {
+    fill: #475569 !important;
+  }
+
+  .recharts-wrapper,
+  .recharts-surface {
+    max-width: 100% !important;
+  }
+}
