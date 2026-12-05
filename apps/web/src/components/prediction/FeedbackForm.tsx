@@ -11,9 +11,9 @@ interface FeedbackFormProps {
 }
 
 const decisions = [
-  { value: "accept", label: "Accept Prediction", icon: Check, tone: "accent" },
-  { value: "reject", label: "Reject Prediction", icon: X, tone: "red" },
-  { value: "correct", label: "Correct Diagnosis", icon: Edit3, tone: "amber" },
+  { value: "accept", label: "Accept", icon: Check, tone: "accent" },
+  { value: "reject", label: "Reject", icon: X, tone: "red" },
+  { value: "correct", label: "Correct", icon: Edit3, tone: "amber" },
 ] as const;
 
 export function FeedbackForm({
@@ -30,40 +30,40 @@ export function FeedbackForm({
 
   if (feedbackRecord) {
     return (
-      <div className="glass-card overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700/40">
+      <div className="surface-card overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={16} className="text-accent-600 dark:text-accent-400" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <CheckCircle2 size={15} className="text-accent-500" />
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-foreground">
               Clinician Feedback Recorded
             </span>
           </div>
-          <span className="rounded-full bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+          <span className="rounded-full bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-300">
             Review Status: {feedbackRecord.review_status}
           </span>
         </div>
-        <div className="p-6 space-y-3 text-sm">
+        <div className="p-5 space-y-3 text-sm">
           <div className="flex items-center justify-between">
-            <span className="text-slate-500">Decision</span>
-            <span className="font-semibold capitalize text-slate-900 dark:text-slate-100">
+            <span className="text-muted-foreground">Decision</span>
+            <span className="font-semibold capitalize text-foreground">
               {feedbackRecord.decision}
             </span>
           </div>
           {feedbackRecord.corrected_diagnosis && (
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Corrected Label</span>
-              <span className="font-semibold text-slate-900 dark:text-slate-100">
+              <span className="text-muted-foreground">Corrected Label</span>
+              <span className="font-semibold text-foreground">
                 {feedbackRecord.corrected_diagnosis}
               </span>
             </div>
           )}
           {feedbackRecord.comments && (
-            <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/40">
-              <span className="text-xs text-slate-500 block mb-1">Clinical Notes</span>
-              <p className="text-slate-700 dark:text-slate-300">{feedbackRecord.comments}</p>
+            <div className="pt-2 border-t border-border">
+              <span className="text-xs text-muted-foreground block mb-1">Clinical Notes</span>
+              <p className="text-foreground">{feedbackRecord.comments}</p>
             </div>
           )}
-          <p className="pt-2 text-xs text-slate-500">
+          <p className="pt-1 text-xs text-muted-foreground">
             Feedback is stored as <strong>pending verification</strong> and never alters the active
             model automatically.
           </p>
@@ -90,40 +90,40 @@ export function FeedbackForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="glass-card overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700/40">
+    <form onSubmit={handleSubmit} className="surface-card overflow-hidden">
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
         <div className="flex items-center gap-2">
-          <MessageSquare size={16} className="text-blue-600 dark:text-blue-400" />
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-            Human-in-the-Loop Feedback
+          <MessageSquare size={15} className="text-muted-foreground" />
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-foreground">
+            Human-in-the-Loop Review
           </span>
         </div>
-        <span className="text-[11px] text-slate-500">Stored as pending verification</span>
+        <span className="text-[11px] font-mono text-muted-foreground">Pending verification</span>
       </div>
 
-      <div className="p-6 space-y-5">
+      <div className="p-5 space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2.5">
-            Clinician Assessment Decision
+          <label className="block text-xs font-medium text-muted-foreground mb-2">
+            Clinician Decision
           </label>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-background p-1">
             {decisions.map(({ value, label, icon: Icon, tone }) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setDecision(value)}
                 className={cn(
-                  "flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all",
+                  "flex items-center justify-center gap-1.5 rounded-md py-2 px-3 text-xs font-medium transition-colors",
                   decision === value
                     ? tone === "accent"
-                      ? "border-accent-500/50 bg-accent-500/15 text-accent-700 dark:text-accent-300"
+                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
                       : tone === "red"
-                      ? "border-red-500/50 bg-red-500/15 text-red-700 dark:text-red-300"
-                      : "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                    : "border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      ? "bg-red-500/15 text-red-600 dark:text-red-300 border border-red-500/30"
+                      : "bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted border border-transparent"
                 )}
               >
-                <Icon size={15} />
+                <Icon size={13} />
                 {label}
               </button>
             ))}
@@ -134,7 +134,7 @@ export function FeedbackForm({
           <div className="space-y-1.5">
             <label
               htmlFor="corrected-diagnosis"
-              className="block text-xs font-semibold text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-muted-foreground"
             >
               Corrected Label / Diagnosis *
             </label>
@@ -153,16 +153,16 @@ export function FeedbackForm({
         <div className="space-y-1.5">
           <label
             htmlFor="clinical-notes"
-            className="block text-xs font-semibold text-slate-600 dark:text-slate-400"
+            className="block text-xs font-medium text-muted-foreground"
           >
-            Clinical Reasoning Notes (Optional)
+            Clinical Notes (Optional)
           </label>
           <textarea
             id="clinical-notes"
             value={comments}
             onChange={(e) => setComments(e.target.value)}
-            rows={3}
-            placeholder="Record clinical observations, ECG context, or discrepancies..."
+            rows={2}
+            placeholder="Record clinical observations or rationale for audit log..."
             className="clinical-input resize-none"
           />
         </div>
@@ -174,23 +174,23 @@ export function FeedbackForm({
             (decision === "correct" && !correctedDiagnosis.trim()) ||
             submitFeedback.isPending
           }
-          className="inline-flex items-center gap-2 rounded-xl bg-accent-600 hover:bg-accent-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-600 px-5 py-2.5 text-sm font-bold text-white transition-colors"
+          className="btn-primary w-full sm:w-auto"
         >
           {submitFeedback.isPending ? (
             <>
-              <Loader2 size={15} className="animate-spin" />
+              <Loader2 size={14} className="animate-spin" />
               Saving Feedback...
             </>
           ) : (
             <>
-              <Check size={15} />
-              Submit Feedback
+              <Check size={14} />
+              Submit Clinician Feedback
             </>
           )}
         </button>
 
         {submitFeedback.isError && (
-          <p className="text-xs text-red-600 dark:text-red-400">
+          <p className="text-xs text-red-500 dark:text-red-400">
             {submitFeedback.error.message}
           </p>
         )}

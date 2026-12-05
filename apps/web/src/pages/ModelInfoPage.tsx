@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSpecialties, useSpecialtyMetadata } from "../hooks/useApi";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
 import { EmptyState } from "../components/common/EmptyState";
+import { SpecialtyIcon } from "../components/common/SpecialtyIcon";
 import { ModelInfoCard } from "../components/model/ModelInfoCard";
 import { getSpecialtyMeta } from "../lib/constants";
 
@@ -14,6 +15,13 @@ export function ModelInfoPage() {
   const activeModels = (specialties ?? []).filter((s) => s.status === "active");
 
   const [selected, setSelected] = useState<string>(routeSpecialty ?? "cardiology");
+
+  useEffect(() => {
+    if (routeSpecialty) {
+      setSelected(routeSpecialty);
+    }
+  }, [routeSpecialty]);
+
   const { data: metadata, isLoading, isError, error, refetch } = useSpecialtyMetadata(selected);
 
   return (
@@ -25,21 +33,22 @@ export function ModelInfoPage() {
       />
 
       {activeModels.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="inline-flex flex-wrap gap-1.5 rounded-lg border border-border bg-card p-1">
           {activeModels.map((spec) => {
             const meta = getSpecialtyMeta(spec.name);
+            const isSelected = selected === spec.name;
             return (
               <button
                 key={spec.name}
                 type="button"
                 onClick={() => setSelected(spec.name)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-colors ${
-                  selected === spec.name
-                    ? "border-accent-500 bg-accent-500/15 text-accent-700 dark:text-accent-300"
-                    : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 text-slate-600 dark:text-slate-400"
+                className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  isSelected
+                    ? "bg-muted text-foreground border border-border"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <span>{meta.icon}</span>
+                <SpecialtyIcon name={meta.iconName} size={14} className={meta.badgeTextClass} />
                 <span>{spec.display_name ?? meta.label}</span>
               </button>
             );

@@ -17,19 +17,19 @@ export function DisclaimerBanner({ disclaimers, className }: DisclaimerBannerPro
     <div
       role="note"
       className={cn(
-        "rounded-xl border border-amber-300/80 dark:border-amber-500/25 bg-amber-50/90 dark:bg-amber-500/10 px-5 py-4",
+        "rounded-xl border border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/[0.06] px-4 py-3.5",
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <AlertTriangle size={16} className="mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" />
+        <AlertTriangle size={15} className="mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" />
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1.5">
+          <p className="text-[11px] font-mono font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1">
             Clinical Safety Disclaimer
           </p>
-          <ul className="space-y-1">
+          <ul className="space-y-0.5">
             {items.map((d, i) => (
-              <li key={i} className="text-xs leading-relaxed text-amber-900/85 dark:text-amber-200/80">
+              <li key={i} className="text-xs leading-relaxed text-muted-foreground">
                 {d}
               </li>
             ))}

@@ -1,4 +1,5 @@
-import { Menu, Moon, Sun } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, Moon, Plus, Sun } from "lucide-react";
 import { useTheme } from "../contexts/ThemeContext";
 import { useHealth } from "../hooks/useApi";
 
@@ -6,49 +7,60 @@ interface HeaderProps {
   onMenuClick?: () => void;
 }
 
+function getRouteSectionTitle(pathname: string): string {
+  if (pathname.startsWith("/specialties")) return "Specialties";
+  if (pathname.startsWith("/predict")) return "Prediction Workspace";
+  if (pathname.startsWith("/results")) return "Assessment Report";
+  if (pathname.startsWith("/history")) return "Assessment History";
+  if (pathname.startsWith("/models")) return "Model Performance";
+  if (pathname.startsWith("/system")) return "System Architecture";
+  return "Overview";
+}
+
 export function Header({ onMenuClick }: HeaderProps) {
   const { data: health, isError } = useHealth();
   const { theme, toggleTheme } = useTheme();
+  const { pathname } = useLocation();
+  const sectionTitle = getRouteSectionTitle(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 dark:border-slate-800/50 bg-white/85 dark:bg-surface-950/80 backdrop-blur-xl px-4 sm:px-8 no-print">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 backdrop-blur-sm px-4 sm:px-8 no-print">
+      <div className="flex items-center gap-3 min-w-0">
         {onMenuClick && (
           <button
             type="button"
             onClick={onMenuClick}
-            className="lg:hidden rounded-lg p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="lg:hidden rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             aria-label="Open navigation menu"
           >
             <Menu size={18} />
           </button>
         )}
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
-            Explainable Clinical Decision Support
-          </p>
-          <h2 className="font-display text-sm font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
-            MediXAI Workspace
-          </h2>
+        <div className="flex items-center gap-2 text-xs truncate">
+          <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
+            Clinical Workspace
+          </Link>
+          <span className="text-muted-foreground/50 hidden sm:inline">/</span>
+          <span className="font-medium text-foreground truncate">{sectionTitle}</span>
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        {/* API Status */}
+      <div className="flex items-center gap-2 sm:gap-2.5">
+        {/* Live API Status */}
         <div
-          className="flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700/50 bg-slate-100/80 dark:bg-slate-800/40 px-3 py-1.5"
+          className="flex items-center gap-2 rounded-full border border-border bg-background px-2.5 py-1"
           title={health ? `API ${health.api_version} (${health.environment})` : "API unavailable"}
         >
           <span
-            className={`h-2 w-2 rounded-full ${
+            className={`h-1.5 w-1.5 rounded-full ${
               health
-                ? "bg-accent-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]"
+                ? "bg-accent-500"
                 : isError
-                ? "bg-red-400"
-                : "bg-slate-400"
+                ? "bg-red-500"
+                : "bg-zinc-400"
             }`}
           />
-          <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <span className="text-[11px] font-medium text-muted-foreground">
             {health ? "API Connected" : isError ? "API Offline" : "Checking..."}
           </span>
         </div>
@@ -59,23 +71,28 @@ export function Header({ onMenuClick }: HeaderProps) {
           onClick={toggleTheme}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700/50 bg-slate-100/80 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 hover:border-accent-500/40 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
         >
-          {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+          {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
         </button>
 
-        {/* Demo clinician indicator (RBAC seam) */}
+        {/* Clinician RBAC seam chip */}
         <div
-          className="hidden sm:flex items-center gap-2 rounded-full border border-accent-500/25 bg-accent-500/10 px-3 py-1"
-          title="Demo Doctor role active (RBAC seam for Milestone 1)"
+          className="hidden md:flex items-center gap-2 rounded-full border border-border bg-background px-2.5 py-1"
+          title="Demo Doctor role active (RBAC seam)"
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-500/20 text-[10px] font-bold text-accent-700 dark:text-accent-300">
-            DR
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-muted text-[9px] font-mono font-semibold text-foreground">
+            DD
           </span>
-          <span className="text-[11px] font-semibold text-accent-700 dark:text-accent-300">
-            Dr. Demo
-          </span>
+          <span className="text-[11px] font-medium text-muted-foreground">Dr. Demo</span>
         </div>
+
+        {!pathname.startsWith("/predict") && (
+          <Link to="/predict/cardiology" className="btn-primary hidden sm:inline-flex py-1.5 px-3">
+            <Plus size={13} />
+            New Assessment
+          </Link>
+        )}
       </div>
     </header>
   );

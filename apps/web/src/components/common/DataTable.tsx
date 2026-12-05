@@ -23,16 +23,16 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   return (
-    <div className={cn("glass-card overflow-hidden", className)}>
+    <div className={cn("surface-card overflow-hidden", className)}>
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-700/50 bg-slate-50/70 dark:bg-slate-900/40">
+            <tr className="border-b border-border bg-muted/40">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   className={cn(
-                    "px-5 py-3.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400",
+                    "px-5 py-3 text-[11px] font-mono font-medium uppercase tracking-wider text-muted-foreground",
                     col.className
                   )}
                 >
@@ -41,7 +41,7 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/60">
+          <tbody className="divide-y divide-border">
             {data.map((row) => (
               <tr
                 key={keyExtractor(row)}
@@ -61,7 +61,7 @@ export function DataTable<T>({
                 className={cn(
                   "text-sm transition-colors",
                   onRowClick
-                    ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 focus:outline-none focus:bg-accent-500/5"
+                    ? "cursor-pointer hover:bg-muted/50 focus:outline-none focus:bg-muted/60"
                     : ""
                 )}
               >

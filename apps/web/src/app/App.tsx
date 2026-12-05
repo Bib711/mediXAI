@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "../layouts/AppLayout";
 import { ErrorBoundary } from "../components/common/ErrorBoundary";
+import { LandingPage } from "../pages/LandingPage";
 import { DashboardPage } from "../pages/DashboardPage";
 import { SpecialtySelectionPage } from "../pages/SpecialtySelectionPage";
 import { PredictionWorkspacePage } from "../pages/PredictionWorkspacePage";
@@ -13,8 +14,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       <Routes>
+        <Route path="/" element={<LandingPage />} />
         <Route element={<AppLayout />}>
-          <Route path="/" element={<DashboardPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/specialties" element={<SpecialtySelectionPage />} />
           <Route path="/predict" element={<PredictionWorkspacePage />} />
           <Route path="/predict/:specialty" element={<PredictionWorkspacePage />} />

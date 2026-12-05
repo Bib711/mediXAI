@@ -28,7 +28,7 @@ export function PredictionResultsPage() {
         />
         <Link
           to="/history"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-600 dark:text-accent-400 hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft size={14} /> Back to Assessment History
         </Link>
@@ -71,7 +71,7 @@ export function PredictionResultsPage() {
       <div className="no-print">
         <Link
           to="/history"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft size={14} /> Back to Assessment History
         </Link>
@@ -92,7 +92,7 @@ export function PredictionResultsPage() {
                 type="button"
                 onClick={() => generateReport.mutate(assessment.assessment_id)}
                 disabled={generateReport.isPending || Boolean(reportInfo)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/50 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-70 transition-colors"
+                className="btn-secondary"
               >
                 {generateReport.isPending ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -104,7 +104,7 @@ export function PredictionResultsPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-accent-600 hover:bg-accent-700 px-4 py-2 text-xs font-bold text-white transition-colors"
+                className="btn-primary"
               >
                 <Printer size={14} />
                 Print / Download PDF
@@ -116,16 +116,16 @@ export function PredictionResultsPage() {
 
       {/* Patient Context Strip */}
       {assessment.patient && (
-        <div className="glass-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 print:break-inside-avoid">
+        <div className="surface-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 print:break-inside-avoid">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 print:text-blue-700">
-              <User size={16} />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted text-foreground print:text-blue-700">
+              <User size={15} />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-slate-100 print:text-slate-900">
+              <p className="text-sm font-semibold text-foreground print:text-slate-900">
                 {assessment.patient.name}
               </p>
-              <p className="text-xs font-mono text-slate-500 print:text-slate-700">
+              <p className="text-xs font-mono text-muted-foreground print:text-slate-700">
                 {assessment.patient.patient_code}
                 {assessment.patient.gender ? ` · ${assessment.patient.gender}` : ""}
               </p>
@@ -133,7 +133,7 @@ export function PredictionResultsPage() {
           </div>
 
           {reportInfo && (
-            <span className="text-xs font-mono text-slate-500 print:text-slate-700">
+            <span className="text-xs font-mono text-muted-foreground print:text-slate-700">
               Report Ref: {reportInfo.report_path}
             </span>
           )}
@@ -151,7 +151,6 @@ export function PredictionResultsPage() {
 
       <ExplanationView explanation={assessment.explanation} />
 
-      {/* Show recorded clinician review in printed PDF; hide unsubmitted interactive form on print */}
       <div className={assessment.feedback ? "print:break-inside-avoid" : "no-print"}>
         <FeedbackForm
           assessmentId={assessment.assessment_id}

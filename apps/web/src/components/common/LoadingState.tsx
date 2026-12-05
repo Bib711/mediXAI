@@ -9,18 +9,18 @@ export function LoadingState({ text = "Loading...", className }: LoadingStatePro
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700/40 bg-white/80 dark:bg-slate-800/30 px-5 py-4",
+        "flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4",
         className
       )}
     >
-      <div className="h-4 w-4 rounded-full border-2 border-slate-300 dark:border-slate-600 border-t-accent-500 animate-spin" />
-      <span className="text-sm text-slate-600 dark:text-slate-400">{text}</span>
+      <div className="h-4 w-4 rounded-full border-2 border-border border-t-foreground animate-spin" />
+      <span className="text-sm text-muted-foreground">{text}</span>
     </div>
   );
 }
 
 export function LoadingSkeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-xl bg-slate-200/70 dark:bg-slate-800/50", className)} />;
+  return <div className={cn("animate-pulse rounded-lg bg-muted", className)} />;
 }
 
 export function PageLoading() {

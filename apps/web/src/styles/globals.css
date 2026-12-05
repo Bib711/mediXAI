@@ -2,18 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Base Layer ──────────────────────────────────── */
+/* ── shadcn/ui Neutral + Pitch-Black Theme Tokens ─────────── */
 @layer base {
   :root {
-    --accent: 16 185 129;
-    --surface: 244 247 251;
-    --radius: 0.75rem;
+    --radius: 0.5rem;
+
+    --background: 0 0% 98%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+
+    /* Recharts theme tokens */
+    --chart-text: #52525b;
+    --chart-grid: #e4e4e7;
+    --chart-axis: #a1a1aa;
+    --chart-tooltip-bg: #ffffff;
+    --chart-tooltip-border: #e4e4e7;
+    --chart-tooltip-fg: #09090b;
+
     color-scheme: light;
   }
 
   .dark {
-    --surface: 10 15 26;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 11%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 10%;
+    --muted-foreground: 240 5% 64.9%;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+
+    --chart-text: #a1a1aa;
+    --chart-grid: #27272a;
+    --chart-axis: #52525b;
+    --chart-tooltip-bg: #09090b;
+    --chart-tooltip-border: #27272a;
+    --chart-tooltip-fg: #fafafa;
+
     color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
   }
 
   html {
@@ -21,95 +74,101 @@
   }
 
   body {
-    @apply bg-[#f4f7fb] text-slate-900 dark:bg-surface-950 dark:text-slate-200 font-body m-0 transition-colors duration-200;
+    @apply bg-background text-foreground font-body m-0 transition-colors duration-150 selection:bg-foreground selection:text-background;
     min-height: 100vh;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight;
   }
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
   ::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.35);
+    background: hsl(var(--border));
     border-radius: 999px;
   }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
 }
 
-/* ── Component Layer ─────────────────────────────── */
+/* ── Component Layer ───────────────────────────────────────── */
 @layer components {
+  .surface-card,
   .glass-card {
-    @apply bg-white/95 dark:bg-slate-800/50 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/50 rounded-2xl shadow-sm dark:shadow-card;
+    @apply bg-card text-card-foreground border border-border rounded-xl;
   }
 
+  .surface-card-hover,
   .glass-card-hover {
-    @apply glass-card transition-all duration-300;
-  }
-  .glass-card-hover:hover {
-    @apply border-slate-300 dark:border-slate-600/60 shadow-md dark:shadow-glow;
-    transform: translateY(-2px);
-  }
-
-  .mesh-gradient {
-    background-image:
-      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(16, 185, 129, 0.06) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 60%);
-  }
-
-  .dark .mesh-gradient {
-    background-image:
-      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 60%),
-      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(168, 85, 247, 0.04) 0%, transparent 60%);
+    @apply surface-card transition-colors duration-150 hover:border-zinc-400 dark:hover:border-zinc-700;
   }
 
   .stat-value {
-    @apply text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-100;
+    @apply text-2xl sm:text-3xl font-display font-semibold tracking-tight text-foreground tabular-nums;
   }
 
   .clinical-input {
-    @apply w-full rounded-xl border border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-accent-600 dark:focus:border-accent-500/60 focus:ring-2 focus:ring-accent-500/20 outline-none transition-colors;
+    @apply w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-xs font-semibold hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none transition-opacity;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card text-foreground px-4 py-2 text-xs font-medium hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors;
   }
 }
 
-/* ── Utility Layer ───────────────────────────────── */
+/* ── Utility Layer ─────────────────────────────────────────── */
 @layer utilities {
-  .text-gradient {
-    @apply text-slate-900 dark:text-slate-100;
-  }
-
-  .text-gradient-accent {
-    background: linear-gradient(135deg, #059669 0%, #10b981 60%, #34d399 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
   .gauge-track {
-    stroke: rgba(148, 163, 184, 0.25);
+    stroke: hsl(var(--border));
     fill: none;
-    stroke-width: 8;
+    stroke-width: 7;
     stroke-linecap: round;
   }
 
   .gauge-fill {
     fill: none;
-    stroke-width: 8;
+    stroke-width: 7;
     stroke-linecap: round;
-    transition: stroke-dashoffset 0.9s ease-out;
+    transition: stroke-dashoffset 0.8s ease-out;
   }
 }
 
-/* ── Print / PDF Report Layout ───────────────────── */
+/* ── Print / PDF Report Layout ─────────────────────────────── */
 @page {
   size: auto;
   margin: 10mm 12mm;
 }
 
 @media print {
+  :root,
+  html.dark {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --muted: 240 4.8% 96%;
+    --muted-foreground: 240 3.8% 36%;
+    --border: 214 25% 82%;
+    --input: 214 25% 82%;
+    color-scheme: light;
+  }
+
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -117,6 +176,7 @@
     animation: none !important;
   }
 
+  .surface-card,
   .glass-card,
   .glass-card > *,
   [style*="opacity"] {
@@ -138,31 +198,28 @@
   body {
     background: #ffffff !important;
     background-image: none !important;
-    color: #0f172a !important;
+    color: #09090b !important;
     margin: 0 !important;
     padding: 0 !important;
     min-height: 0 !important;
   }
 
-  .mesh-gradient {
-    background: #ffffff !important;
-    background-image: none !important;
-  }
-
-  /* Flatten dark-mode glass cards into crisp bordered clinical report blocks */
+  .surface-card,
+  .surface-card-hover,
   .glass-card,
   .glass-card-hover {
     background: #ffffff !important;
     backdrop-filter: none !important;
     box-shadow: none !important;
     border: 1px solid #cbd5e1 !important;
-    color: #0f172a !important;
+    color: #09090b !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  /* Override dark:* utility classes (which have 2-class .dark specificity) in print */
+  .dark [class*="dark:bg-zinc-"],
   .dark [class*="dark:bg-slate-"],
+  .dark [class*="bg-zinc-"],
   .dark [class*="bg-slate-"] {
     background-color: #f8fafc !important;
   }
@@ -171,7 +228,8 @@
     background-color: #fef2f2 !important;
   }
 
-  .dark [class*="dark:bg-accent-"] {
+  .dark [class*="dark:bg-accent-"],
+  .dark [class*="dark:bg-emerald-"] {
     background-color: #ecfdf5 !important;
   }
 
@@ -183,7 +241,7 @@
     background-color: #faf5ff !important;
   }
 
-  .dark [class*="dark:text-slate-"],
+  .dark [class*="text-zinc-"],
   .dark [class*="text-slate-"],
   .dark h1,
   .dark h2,
@@ -193,7 +251,7 @@
   .dark p,
   .dark span,
   .dark li {
-    color: #0f172a !important;
+    color: #09090b !important;
   }
 
   .dark [class*="text-red-"] {
@@ -217,7 +275,6 @@
     color: #1d4ed8 !important;
   }
 
-  /* Keep colored progress bars / SHAP bars vibrant in print */
   .dark .print-bar-track,
   .print-bar-track {
     background-color: #e2e8f0 !important;
@@ -233,15 +290,14 @@
     background-color: #059669 !important;
   }
 
-  /* Fix SVG text inside ProbabilityGauge when printing from Dark Mode */
   .dark svg text.gauge-value,
   svg text.gauge-value {
-    fill: #0f172a !important;
+    fill: #09090b !important;
   }
 
   .dark svg text.gauge-label,
   svg text.gauge-label {
-    fill: #475569 !important;
+    fill: #52525b !important;
   }
 
   .recharts-wrapper,

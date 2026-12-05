@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, Clock, Plus, Search } from "lucide-react";
-import { useAssessments } from "../hooks/useApi";
+import { useAssessments, useSpecialties } from "../hooks/useApi";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
 import { EmptyState } from "../components/common/EmptyState";
 import { DataTable, type Column } from "../components/common/DataTable";
+import { SpecialtyIcon } from "../components/common/SpecialtyIcon";
 import { formatDate, formatProbability } from "../lib/utils";
-import { getSpecialtyMeta } from "../lib/constants";
+import { getSpecialtyMeta, SPECIALTY_META } from "../lib/constants";
 import type { AssessmentListItem } from "../api/types";
 
 export function HistoryPage() {
@@ -16,9 +17,23 @@ export function HistoryPage() {
   const [specialtyFilter, setSpecialtyFilter] = useState<string>("");
   const [query, setQuery] = useState("");
 
+  const { data: specialtiesData } = useSpecialties();
   const { data, isLoading, isError, error, refetch } = useAssessments(
     specialtyFilter || undefined
   );
+
+  const specialtyOptions = useMemo(() => {
+    if (specialtiesData && specialtiesData.length > 0) {
+      return specialtiesData.map((s) => ({
+        name: s.name,
+        label: s.display_name ?? getSpecialtyMeta(s.name).label,
+      }));
+    }
+    return Object.entries(SPECIALTY_META).map(([name, m]) => ({
+      name,
+      label: m.label,
+    }));
+  }, [specialtiesData]);
 
   const filtered = useMemo(() => {
     const items = data?.assessments ?? [];
@@ -39,10 +54,8 @@ export function HistoryPage() {
       header: "Patient",
       render: (row) => (
         <div>
-          <p className="font-semibold text-slate-900 dark:text-slate-100">
-            {row.patient_name ?? "Patient"}
-          </p>
-          <p className="text-[11px] font-mono text-slate-500">
+          <p className="font-medium text-foreground">{row.patient_name ?? "Patient"}</p>
+          <p className="text-[11px] font-mono text-muted-foreground">
             {row.patient_code ?? row.patient_id.slice(0, 8)}
           </p>
         </div>
@@ -54,8 +67,8 @@ export function HistoryPage() {
       render: (row) => {
         const meta = getSpecialtyMeta(row.specialty);
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-            <span>{meta.icon}</span>
+          <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
+            <SpecialtyIcon name={meta.iconName} size={14} className={meta.badgeTextClass} />
             <span>{meta.label}</span>
           </span>
         );
@@ -71,12 +84,17 @@ export function HistoryPage() {
             !row.prediction.toLowerCase().includes("no "));
         return (
           <span
-            className={`font-semibold text-xs ${
+            className={`inline-flex items-center gap-1.5 font-medium text-xs ${
               isPos
-                ? "text-red-700 dark:text-red-300"
-                : "text-accent-700 dark:text-accent-300"
+                ? "text-red-600 dark:text-red-400"
+                : "text-emerald-600 dark:text-emerald-400"
             }`}
           >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isPos ? "bg-red-500" : "bg-emerald-500"
+              }`}
+            />
             {row.prediction}
           </span>
         );
@@ -87,12 +105,12 @@ export function HistoryPage() {
       header: "Probability",
       render: (row) => (
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
             {formatProbability(row.probability)}
           </span>
           {row.low_confidence_flag && (
             <span
-              className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
+              className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-600 dark:text-amber-300"
               title="Low predicted probability flag"
             >
               <AlertTriangle size={10} /> Flagged
@@ -106,12 +124,12 @@ export function HistoryPage() {
       header: "Clinician Review",
       render: (row) =>
         row.has_feedback ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-accent-500/10 border border-accent-500/25 px-2.5 py-0.5 text-[10px] font-bold capitalize text-accent-700 dark:text-accent-300">
-            <CheckCircle2 size={11} /> {row.feedback_decision ?? "Submitted"}
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 text-[10px] font-mono font-semibold capitalize text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 size={10} /> {row.feedback_decision ?? "Submitted"}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500">
-            <Clock size={11} /> Awaiting Review
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-0.5 text-[10px] font-mono text-muted-foreground">
+            <Clock size={10} /> Awaiting Review
           </span>
         ),
     },
@@ -119,7 +137,7 @@ export function HistoryPage() {
       key: "date",
       header: "Recorded",
       render: (row) => (
-        <span className="text-xs text-slate-500 whitespace-nowrap">
+        <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">
           {formatDate(row.created_at ?? undefined)}
         </span>
       ),
@@ -133,39 +151,37 @@ export function HistoryPage() {
         title="Assessment History"
         description="Persisted predictions linked to patient records, SHAP explanations, and clinician feedback status."
         action={
-          <Link
-            to="/predict/cardiology"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent-600 hover:bg-accent-700 px-4 py-2.5 text-xs font-bold text-white transition-colors"
-          >
+          <Link to="/predict/cardiology" className="btn-primary">
             <Plus size={14} /> New Assessment
           </Link>
         }
       />
 
       {/* Filters */}
-      <div className="glass-card p-4 flex flex-col sm:flex-row gap-3">
+      <div className="surface-card p-3.5 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by patient name, code, outcome, or ID..."
             aria-label="Filter assessments"
-            className="clinical-input pl-10"
+            className="clinical-input pl-9"
           />
         </div>
         <select
           value={specialtyFilter}
           onChange={(e) => setSpecialtyFilter(e.target.value)}
           aria-label="Filter by specialty"
-          className="clinical-input sm:w-48"
+          className="clinical-input sm:w-52"
         >
           <option value="">All Specialties</option>
-          <option value="cardiology">Cardiology</option>
-          <option value="neurology">Neurology</option>
-          <option value="pulmonology">Pulmonology</option>
-          <option value="osteology">Osteology</option>
+          {specialtyOptions.map((opt) => (
+            <option key={opt.name} value={opt.name}>
+              {opt.label}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -181,10 +197,7 @@ export function HistoryPage() {
         <EmptyState
           title="No matching assessments"
           action={
-            <Link
-              to="/predict/cardiology"
-              className="inline-flex items-center gap-2 rounded-xl bg-accent-600 hover:bg-accent-700 px-4 py-2 text-xs font-bold text-white transition-colors"
-            >
+            <Link to="/predict/cardiology" className="btn-primary">
               Run Cardiology Assessment
             </Link>
           }

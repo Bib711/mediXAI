@@ -11,6 +11,7 @@ import {
 import { getEvaluationPlotUrl } from "../../api/client";
 import { cn, metricLabel } from "../../lib/utils";
 import { getSpecialtyMeta } from "../../lib/constants";
+import { SpecialtyIcon } from "../common/SpecialtyIcon";
 import type { ModelMetadata } from "../../api/types";
 
 interface ModelInfoCardProps {
@@ -30,32 +31,42 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
       className="space-y-6"
     >
-      <div className="glass-card overflow-hidden">
+      <div className="surface-card overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700/40 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">{specialtyMeta.icon}</span>
+            <div
+              className={cn(
+                "flex h-10 w-10 items-center justify-center rounded-lg border",
+                specialtyMeta.badgeBgClass,
+                specialtyMeta.badgeTextClass
+              )}
+            >
+              <SpecialtyIcon name={specialtyMeta.iconName} size={18} />
+            </div>
             <div>
-              <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="font-display text-base font-semibold text-foreground">
                 {specialtyMeta.label} — {metadata.model_type}
               </h3>
-              <p className="text-xs text-slate-500">
-                Version {metadata.model_version} · {metadata.supported_conditions.join(", ")}
+              <p className="text-xs text-muted-foreground">
+                Version <span className="font-mono">v{metadata.model_version}</span> ·{" "}
+                {metadata.supported_conditions.join(", ")}
               </p>
             </div>
           </div>
           <span
             className={cn(
-              "inline-flex items-center rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider border",
+              "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider border",
               metadata.status === "deployed"
-                ? "bg-accent-500/10 border-accent-500/25 text-accent-700 dark:text-accent-300"
+                ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400"
                 : metadata.status === "approved"
-                ? "bg-blue-500/10 border-blue-500/25 text-blue-700 dark:text-blue-300"
-                : "bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300"
+                ? "bg-blue-500/10 border-blue-500/25 text-blue-600 dark:text-blue-400"
+                : "bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-amber-300"
             )}
           >
             Status: {metadata.status}
@@ -63,22 +74,24 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
         </div>
 
         <div className="p-6 space-y-6">
-          {/* Real Evaluation Metrics */}
+          {/* Evaluation Metrics Strip */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
               <BarChart3 size={13} /> Held-Out Evaluation & Cross-Validation Metrics
             </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5">
               {Object.entries(metadata.metrics).map(([key, value]) => (
                 <div
                   key={key}
-                  className="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/30 px-3.5 py-3 text-center"
+                  className="rounded-lg border border-border bg-background px-3 py-3 text-center"
                 >
-                  <p className="text-[10px] font-semibold uppercase text-slate-500">
+                  <p className="text-[10px] font-mono uppercase text-muted-foreground">
                     {metricLabel(key)}
                   </p>
-                  <p className="mt-1 font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-                    {key === "cv_std" ? `±${(value * 100).toFixed(1)}%` : `${(value * 100).toFixed(1)}%`}
+                  <p className="mt-1 font-display text-lg font-semibold text-foreground tabular-nums">
+                    {key === "cv_std"
+                      ? `±${(value * 100).toFixed(1)}%`
+                      : `${(value * 100).toFixed(1)}%`}
                   </p>
                 </div>
               ))}
@@ -87,14 +100,12 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
 
           {/* Provenance & Artifacts */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/30 px-4 py-3.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-slate-500 mb-1">
+            <div className="rounded-lg border border-border bg-background px-4 py-3.5">
+              <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-muted-foreground mb-1">
                 <Database size={12} /> Dataset Provenance
               </div>
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-200">
-                {metadata.dataset_name}
-              </p>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-sm font-semibold text-foreground">{metadata.dataset_name}</p>
+              <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
                 {metadata.dataset_size} samples (
                 {Object.entries(metadata.class_distribution)
                   .map(([k, v]) => `${k.replace("_", " ")}: ${v}`)
@@ -103,23 +114,23 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
               </p>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/30 px-4 py-3.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-slate-500 mb-1">
+            <div className="rounded-lg border border-border bg-background px-4 py-3.5">
+              <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-muted-foreground mb-1">
                 <Calendar size={12} /> Training & XAI
               </div>
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-200">
+              <p className="text-sm font-semibold text-foreground">
                 {new Date(metadata.training_date).toLocaleDateString()}
               </p>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Method: {metadata.xai_method.toUpperCase()} TreeExplainer
               </p>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/30 px-4 py-3.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-slate-500 mb-1">
+            <div className="rounded-lg border border-border bg-background px-4 py-3.5">
+              <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-muted-foreground mb-1">
                 <FileCheck2 size={12} /> Artifact SHA-256
               </div>
-              <p className="text-xs font-mono text-slate-700 dark:text-slate-300 break-all mt-1">
+              <p className="text-xs font-mono text-foreground break-all mt-1">
                 {metadata.artifact_hash.slice(0, 24)}…
               </p>
             </div>
@@ -128,12 +139,12 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
           {/* Preprocessing & Known Limitations */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+              <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2.5">
                 Fitted Preprocessing Pipeline
               </h4>
               <ol className="space-y-1.5 list-decimal list-inside">
                 {metadata.preprocessing_steps.map((step, i) => (
-                  <li key={i} className="text-xs text-slate-600 dark:text-slate-400">
+                  <li key={i} className="text-xs text-muted-foreground">
                     {step}
                   </li>
                 ))}
@@ -141,16 +152,16 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
             </div>
 
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+              <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2.5 flex items-center gap-1.5">
                 <AlertCircle size={13} /> Known Limitations
               </h4>
               <ul className="space-y-1.5">
                 {metadata.known_limitations.map((lim, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed"
+                    className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed"
                   >
-                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber-500/70 shrink-0" />
+                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
                     {lim}
                   </li>
                 ))}
@@ -161,32 +172,27 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
       </div>
 
       {/* Offline Evaluation Figures */}
-      <div className="glass-card p-6">
+      <div className="surface-card p-6">
         <div className="flex items-center gap-2 mb-4">
-          <ImageIcon size={16} className="text-accent-600 dark:text-accent-400" />
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+          <ImageIcon size={15} className="text-muted-foreground" />
+          <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
             Evaluation Artifacts (Generated During Offline Training)
           </h4>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {EVAL_PLOTS.map((plot) => (
-            <div
-              key={plot.key}
-              className="rounded-xl border border-slate-200 dark:border-slate-700/40 bg-white dark:bg-slate-900/60 p-3"
-            >
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                {plot.label}
-              </p>
+            <div key={plot.key} className="rounded-lg border border-border bg-background p-3">
+              <p className="text-xs font-medium text-foreground mb-2">{plot.label}</p>
               {failedPlots[plot.key] ? (
-                <div className="flex h-48 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800/50 text-xs text-slate-500">
+                <div className="flex h-48 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">
                   Plot unavailable
                 </div>
               ) : (
                 <img
                   src={getEvaluationPlotUrl(metadata.specialty, plot.key)}
                   alt={`${specialtyMeta.label} ${plot.label}`}
-                  className="w-full h-auto max-h-72 object-contain rounded-lg bg-white"
+                  className="w-full h-auto max-h-72 object-contain rounded-md bg-white"
                   onError={() =>
                     setFailedPlots((prev) => ({ ...prev, [plot.key]: true }))
                   }

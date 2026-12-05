@@ -28,22 +28,14 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="glass-card p-8 text-center max-w-lg mx-auto my-12">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-500">
-            <AlertTriangle size={22} />
+        <div className="surface-card p-8 text-center max-w-lg mx-auto my-12">
+          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 text-red-500">
+            <AlertTriangle size={20} />
           </div>
-          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-            Workspace Error
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            {this.state.message}
-          </p>
-          <button
-            type="button"
-            onClick={this.handleReset}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent-600 hover:bg-accent-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
-          >
-            <RefreshCw size={15} />
+          <h2 className="font-display text-lg font-semibold text-foreground">Workspace Error</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{this.state.message}</p>
+          <button type="button" onClick={this.handleReset} className="btn-primary mt-5">
+            <RefreshCw size={14} />
             Reload View
           </button>
         </div>

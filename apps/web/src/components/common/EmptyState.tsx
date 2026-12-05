@@ -1,5 +1,5 @@
-import { cn } from "../../lib/utils";
 import { Inbox } from "lucide-react";
+import { cn } from "../../lib/utils";
 
 interface EmptyStateProps {
   title: string;
@@ -11,13 +11,13 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, children, icon, className, action }: EmptyStateProps) {
   return (
-    <div className={cn("glass-card flex flex-col items-center justify-center py-12 px-6 text-center", className)}>
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-700/40 text-slate-500 dark:text-slate-400">
-        {icon ?? <Inbox size={22} />}
+    <div className={cn("surface-card flex flex-col items-center justify-center py-12 px-6 text-center", className)}>
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
+        {icon ?? <Inbox size={20} strokeWidth={1.75} />}
       </div>
-      <h3 className="font-display text-base font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <h3 className="font-display text-base font-semibold text-foreground">{title}</h3>
       {children && (
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">{children}</p>
+        <p className="mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground">{children}</p>
       )}
       {action && <div className="mt-5">{action}</div>}
     </div>

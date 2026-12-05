@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, RotateCcw, Send, Upload } from "lucide-react";
+import { Loader2, Play, RotateCcw, Upload } from "lucide-react";
 import type { SchemaProperty, SpecialtySchema } from "../../api/types";
 
 interface SchemaFormProps {
@@ -93,15 +93,18 @@ export function SchemaForm({
   };
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-4">
       {groups.map((group) => (
         <div
           key={group.name}
-          className="rounded-xl border border-slate-200 dark:border-slate-700/40 bg-slate-50/50 dark:bg-slate-900/30 p-5"
+          className="rounded-lg border border-border bg-background p-4 space-y-4"
         >
-          <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-600 dark:text-accent-400 mb-4">
-            {group.name}
-          </h3>
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-border">
+            <h3 className="text-xs font-semibold text-foreground">{group.name}</h3>
+            <span className="text-[11px] font-mono text-muted-foreground">
+              {group.entries.length} parameters
+            </span>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {group.entries.map(([key, prop]) => {
@@ -118,19 +121,19 @@ export function SchemaForm({
 
               return (
                 <div key={key} className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-baseline justify-between gap-2">
                     <label
                       htmlFor={`field-${key}`}
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      className="text-xs font-medium text-foreground truncate"
                     >
                       {label}
                       {unit && (
-                        <span className="ml-1.5 font-normal text-slate-500">({unit})</span>
+                        <span className="ml-1 font-normal text-muted-foreground">({unit})</span>
                       )}
                     </label>
                     {prop.minimum !== undefined && prop.maximum !== undefined && (
-                      <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
-                        {prop.minimum}–{prop.maximum}
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-mono text-muted-foreground tabular-nums">
+                        [{prop.minimum}–{prop.maximum}]
                       </span>
                     )}
                   </div>
@@ -138,9 +141,9 @@ export function SchemaForm({
                   {isFile ? (
                     <label
                       htmlFor={`field-${key}`}
-                      className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-4 text-xs text-slate-500 cursor-pointer hover:border-accent-500/50"
+                      className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card px-4 py-4 text-xs text-muted-foreground cursor-pointer hover:border-zinc-500 transition-colors"
                     >
-                      <Upload size={15} />
+                      <Upload size={14} />
                       <span>Upload medical image</span>
                       <input
                         id={`field-${key}`}
@@ -176,26 +179,28 @@ export function SchemaForm({
                       id={`field-${key}`}
                       type="number"
                       step={prop.type === "integer" ? "1" : "any"}
-                      placeholder={prop.description ?? `Enter ${label}`}
+                      placeholder={unit ? `Value (${unit})` : `Enter ${label}`}
                       {...register(key)}
-                      className="clinical-input"
+                      className="clinical-input font-mono tabular-nums"
                     />
                   ) : (
                     <input
                       id={`field-${key}`}
                       type="text"
-                      placeholder={prop.description ?? `Enter ${label}`}
+                      placeholder={`Enter ${label}`}
                       {...register(key)}
                       className="clinical-input"
                     />
                   )}
 
                   {prop.description && !fieldError && (
-                    <p className="text-[11px] text-slate-500 leading-snug">{prop.description}</p>
+                    <p className="text-[11px] text-muted-foreground leading-snug">
+                      {prop.description}
+                    </p>
                   )}
 
                   {fieldError && (
-                    <p role="alert" className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                    <p role="alert" className="text-[11px] font-medium text-red-500 dark:text-red-400">
                       {fieldError}
                     </p>
                   )}
@@ -206,33 +211,33 @@ export function SchemaForm({
         </div>
       ))}
 
-      <div className="flex flex-wrap items-center gap-3 pt-1">
-        <button
-          type="submit"
-          disabled={isLoading || disabled}
-          className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-accent-600 hover:bg-accent-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-600 px-6 py-3 text-sm font-bold text-white transition-all shadow-sm hover:shadow-glow"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 size={16} className="animate-spin" />
-              Running Assessment...
-            </>
-          ) : (
-            <>
-              <Send size={16} />
-              Run AI Assessment
-            </>
-          )}
-        </button>
-
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
         <button
           type="button"
           onClick={() => reset()}
           disabled={isLoading}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/40 px-4 py-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          className="btn-secondary"
         >
-          <RotateCcw size={14} />
+          <RotateCcw size={13} />
           Clear Form
+        </button>
+
+        <button
+          type="submit"
+          disabled={isLoading || disabled}
+          className="btn-primary px-5 py-2.5 text-xs font-semibold"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 size={14} className="animate-spin" />
+              Running Assessment...
+            </>
+          ) : (
+            <>
+              <Play size={13} />
+              Run AI Assessment
+            </>
+          )}
         </button>
       </div>
     </form>

@@ -8,7 +8,6 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
-import { useTheme } from "../../contexts/ThemeContext";
 import type { FeatureContribution } from "../../api/types";
 
 interface FeatureChartProps {
@@ -16,7 +15,6 @@ interface FeatureChartProps {
 }
 
 export function FeatureChart({ contributions }: FeatureChartProps) {
-  const { theme } = useTheme();
   const topContributions = contributions.slice(0, 10);
   const data = topContributions.map((c) => ({
     name: c.display_name,
@@ -26,80 +24,77 @@ export function FeatureChart({ contributions }: FeatureChartProps) {
   }));
 
   const maxAbs = Math.max(0.04, ...data.map((c) => Math.abs(c.value)));
-  const niceMax = Math.ceil(maxAbs * 25) / 25; // clean multiples of 0.04
+  const niceMax = Math.ceil(maxAbs * 25) / 25;
   const hasNegative = data.some((c) => c.value < 0);
   const domainMin = hasNegative ? -niceMax : 0;
   const domainMax = niceMax;
 
-  const isDark = theme === "dark";
-  const axisTickColor = isDark ? "#94a3b8" : "#475569";
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 print:text-slate-700">
+        <h4 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted-foreground print:text-slate-700">
           Top Feature Attributions (SHAP)
         </h4>
-        <div className="flex items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400 print:text-slate-700">
+        <div className="flex items-center gap-4 text-[11px] text-muted-foreground print:text-slate-700">
           <span className="flex items-center gap-1.5">
-            <span className="print-bar-risk h-2.5 w-2.5 rounded-sm bg-red-500" />
+            <span className="print-bar-risk h-2 w-2 rounded-sm bg-red-500" />
             Pushes toward risk (+)
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="print-bar-safe h-2.5 w-2.5 rounded-sm bg-accent-500" />
+            <span className="print-bar-safe h-2 w-2 rounded-sm bg-emerald-500" />
             Pushes away from risk (-)
           </span>
         </div>
       </div>
 
-      {/* Screen interactive Recharts visualization */}
+      {/* Screen interactive Recharts visualization themed via Context7 CSS variables */}
       <div
-        className="rounded-xl bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700/30 p-4 print:hidden"
+        className="rounded-lg border border-border bg-background p-4 print:hidden"
         aria-label="SHAP feature contribution bar chart"
       >
-        <ResponsiveContainer width="100%" height={Math.max(data.length * 36, 220)}>
+        <ResponsiveContainer width="100%" height={Math.max(data.length * 34, 210)}>
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 4, right: 28, left: 8, bottom: 4 }}
+            margin={{ top: 4, right: 24, left: 6, bottom: 4 }}
           >
             <XAxis
               type="number"
               domain={[domainMin, domainMax]}
-              tick={{ fill: axisTickColor, fontSize: 11 }}
+              tick={{ fill: "var(--chart-text)", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
               type="category"
               dataKey="name"
-              tick={{ fill: axisTickColor, fontSize: 11 }}
+              tick={{ fill: "var(--chart-text)", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
-              width={150}
+              width={145}
             />
             <Tooltip
+              cursor={{ fill: "hsl(var(--muted) / 0.45)" }}
               contentStyle={{
-                background: isDark ? "rgba(15, 23, 42, 0.96)" : "#ffffff",
-                border: isDark
-                  ? "1px solid rgba(51, 65, 85, 0.6)"
-                  : "1px solid #cbd5e1",
-                borderRadius: "0.75rem",
+                background: "var(--chart-tooltip-bg)",
+                border: "1px solid var(--chart-tooltip-border)",
+                borderRadius: "0.5rem",
                 fontSize: "12px",
-                color: isDark ? "#e2e8f0" : "#0f172a",
+                color: "var(--chart-tooltip-fg)",
               }}
+              labelStyle={{ color: "var(--chart-tooltip-fg)", fontWeight: 600 }}
               formatter={(value) => {
                 const num = typeof value === "number" ? value : Number(value ?? 0);
                 return [num.toFixed(4), "SHAP value"];
               }}
             />
-            <ReferenceLine x={0} stroke={isDark ? "#475569" : "#94a3b8"} strokeDasharray="3 3" />
-            <Bar dataKey="value" radius={[4, 4, 4, 4]} barSize={16}>
+            <ReferenceLine x={0} stroke="var(--chart-axis)" strokeDasharray="3 3" />
+            <Bar dataKey="value" radius={[3, 3, 3, 3]} barSize={14}>
               {data.map((entry, i) => (
                 <Cell
                   key={i}
                   fill={entry.direction === "positive" ? "#ef4444" : "#10b981"}
-                  fillOpacity={0.85}
+                  fillOpacity={0.9}
                 />
               ))}
             </Bar>
@@ -107,8 +102,8 @@ export function FeatureChart({ contributions }: FeatureChartProps) {
         </ResponsiveContainer>
       </div>
 
-      {/* Print-safe fluid bar visualization (prevents SVG width overflow in PDF pagination) */}
-      <div className="hidden print:block rounded-xl border border-slate-300 bg-white p-4 print:p-3 space-y-2 print:space-y-1.5">
+      {/* Print-safe fluid bar visualization */}
+      <div className="hidden print:block rounded-lg border border-slate-300 bg-white p-4 print:p-3 space-y-2 print:space-y-1.5">
         {data.map((entry) => {
           const widthPct = Math.max(2, Math.min(100, (Math.abs(entry.value) / niceMax) * 100));
           const isPos = entry.direction === "positive";
@@ -122,7 +117,7 @@ export function FeatureChart({ contributions }: FeatureChartProps) {
                 />
               </div>
               <span
-                className={`font-mono font-semibold text-right ${
+                className={`font-mono font-semibold text-right tabular-nums ${
                   isPos ? "text-red-700" : "text-emerald-700"
                 }`}
               >
@@ -134,21 +129,19 @@ export function FeatureChart({ contributions }: FeatureChartProps) {
         })}
       </div>
 
-      {/* Accessible tabular breakdown */}
+      {/* Accessible tabular summary on screen (hidden on compact 2-page PDF print) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 print:hidden gap-2">
         {topContributions.slice(0, 6).map((c) => (
           <div
             key={c.feature}
-            className="flex items-center justify-between rounded-lg border border-slate-200/80 dark:border-slate-700/40 print:border-slate-300 bg-slate-50/50 dark:bg-slate-800/30 print:bg-slate-50 px-3 py-2 text-xs"
+            className="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-xs"
           >
-            <span className="font-medium text-slate-700 dark:text-slate-300 print:text-slate-800 truncate pr-2">
-              {c.display_name}
-            </span>
+            <span className="font-medium text-foreground truncate pr-2">{c.display_name}</span>
             <span
-              className={`font-mono font-semibold shrink-0 ${
+              className={`font-mono font-semibold shrink-0 tabular-nums ${
                 c.direction === "positive"
-                  ? "text-red-600 dark:text-red-400 print:text-red-700"
-                  : "text-accent-600 dark:text-accent-400 print:text-emerald-700"
+                  ? "text-red-500 dark:text-red-400"
+                  : "text-emerald-600 dark:text-emerald-400"
               }`}
             >
               {c.value >= 0 ? "+" : ""}

@@ -1,69 +1,81 @@
-/** App-wide constants for scalability. */
+/** App-wide constants and single source of truth for navigation & specialty UI metadata. */
 
 export const APP_NAME = "MediXAI";
-export const APP_SUBTITLE = "Asthra Foundation";
+export const APP_SUBTITLE = "Clinical Decision Support";
 export const API_VERSION = "v1";
 
-/** Specialty definitions — single source of truth for the frontend.
- *  New specialties auto-discovered from backend; this provides UI metadata. */
+export type SpecialtyIconName = "heart" | "brain" | "lungs" | "bone" | "microscope";
+
+/** Specialty definitions — single source of truth for icons, labels, and fallback descriptions. */
 export const SPECIALTY_META: Record<
   string,
-  { label: string; icon: string; color: string; bgClass: string; description: string; modality: string }
+  {
+    label: string;
+    iconName: SpecialtyIconName;
+    badgeTextClass: string;
+    badgeBgClass: string;
+    description: string;
+    modality: string;
+  }
 > = {
   cardiology: {
     label: "Cardiology",
-    icon: "🫀",
-    color: "text-red-400",
-    bgClass: "bg-red-500/10 border-red-500/20",
-    description: "Heart disease risk prediction using clinical parameters and ECG data.",
+    iconName: "heart",
+    badgeTextClass: "text-red-500 dark:text-red-400",
+    badgeBgClass: "bg-red-500/10 border-red-500/20",
+    description: "Coronary risk stratification using clinical parameters and SHAP attribution.",
     modality: "Clinical / Tabular",
   },
   neurology: {
     label: "Neurology",
-    icon: "🧠",
-    color: "text-purple-400",
-    bgClass: "bg-purple-500/10 border-purple-500/20",
-    description: "Brain disorder analysis using MRI imaging and clinical data.",
-    modality: "MRI / Imaging",
+    iconName: "brain",
+    badgeTextClass: "text-purple-500 dark:text-purple-400",
+    badgeBgClass: "bg-purple-500/10 border-purple-500/20",
+    description: "Brain MRI tumor & neurological imaging classification (planned).",
+    modality: "Brain MRI / Imaging",
   },
   pulmonology: {
     label: "Pulmonology",
-    icon: "🫁",
-    color: "text-blue-400",
-    bgClass: "bg-blue-500/10 border-blue-500/20",
-    description: "Lung condition assessment using chest X-ray analysis.",
-    modality: "X-ray / Imaging",
+    iconName: "lungs",
+    badgeTextClass: "text-blue-500 dark:text-blue-400",
+    badgeBgClass: "bg-blue-500/10 border-blue-500/20",
+    description: "Thoracic pathology screening via chest radiograph imaging (planned).",
+    modality: "Chest X-ray / Imaging",
   },
   osteology: {
     label: "Osteology",
-    icon: "🦴",
-    color: "text-amber-400",
-    bgClass: "bg-amber-500/10 border-amber-500/20",
-    description: "Bone density and fracture risk assessment from imaging.",
+    iconName: "bone",
+    badgeTextClass: "text-amber-500 dark:text-amber-400",
+    badgeBgClass: "bg-amber-500/10 border-amber-500/20",
+    description: "Musculoskeletal & bone density assessment (condition pending selection).",
     modality: "X-ray / Imaging",
   },
 };
 
-/** Get specialty metadata with fallback for unknown specialties. */
 export function getSpecialtyMeta(name: string) {
   return (
     SPECIALTY_META[name] ?? {
       label: name.charAt(0).toUpperCase() + name.slice(1),
-      icon: "🔬",
-      color: "text-accent-400",
-      bgClass: "bg-accent-500/10 border-accent-500/20",
-      description: "Specialty module.",
+      iconName: "microscope" as SpecialtyIconName,
+      badgeTextClass: "text-emerald-600 dark:text-emerald-400",
+      badgeBgClass: "bg-emerald-500/10 border-emerald-500/20",
+      description: "Registered specialty module.",
       modality: "Clinical",
     }
   );
 }
 
-/** Navigation links. */
+/** Shared sidebar navigation links (single source of truth). */
 export const NAV_LINKS = [
-  { to: "/", label: "Dashboard", icon: "LayoutDashboard" },
+  { to: "/dashboard", label: "Overview", icon: "LayoutDashboard" },
   { to: "/specialties", label: "Specialties", icon: "Stethoscope" },
-  { to: "/predict", label: "New Prediction", icon: "Brain" },
-  { to: "/history", label: "History", icon: "ClipboardList" },
-  { to: "/models", label: "Model Info", icon: "BarChart3" },
-  { to: "/system", label: "System", icon: "Settings" },
+  { to: "/predict", label: "Prediction Workspace", icon: "Activity" },
+  { to: "/history", label: "Assessment History", icon: "ClipboardList" },
+  { to: "/models", label: "Model Performance", icon: "BarChart3" },
+  { to: "/system", label: "System Architecture", icon: "Settings" },
+] as const;
+
+export const PLANNED_MILESTONES = [
+  { label: "Feedback Verification" },
+  { label: "Model Retraining" },
 ] as const;
