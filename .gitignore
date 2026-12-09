@@ -38,8 +38,11 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
-# Future medical imaging raw media & external large datasets
+# Future medical imaging raw media, clinical report uploads & external large datasets
 datasets/
+uploads/
+*.pdf
+!samples/*.pdf
 *.dcm
 *.nii
 *.nii.gz

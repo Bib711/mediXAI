@@ -80,6 +80,12 @@ async def lifespan(app: FastAPI):
 
     # Register specialty modules
     from app.core.registry import registry
+    from app.documents.registry import document_registry
+    from app.specialties.cardiology.documents import CardiologyDocumentExtractor
+
+    if not document_registry.has("cardiology"):
+        document_registry.register(CardiologyDocumentExtractor())
+
     try:
         from app.specialties.cardiology.module import CardiologyModule
         cardiology = CardiologyModule()

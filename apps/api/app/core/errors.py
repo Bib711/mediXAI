@@ -54,6 +54,24 @@ class FeedbackError(MediXAIError):
         super().__init__(message=message, code="feedback_error")
 
 
+class DocumentProcessingError(MediXAIError):
+    """Raised when uploaded document validation or processing fails."""
+    def __init__(self, message: str, code: str = "document_error"):
+        super().__init__(message=message, code=code)
+
+
+class UnsupportedDocumentTypeError(DocumentProcessingError):
+    """Raised when uploaded file type or content signature is not supported."""
+    def __init__(self, message: str):
+        super().__init__(message=message, code="unsupported_media_type")
+
+
+class DocumentPayloadTooLargeError(DocumentProcessingError):
+    """Raised when an uploaded file exceeds configured size limits."""
+    def __init__(self, message: str):
+        super().__init__(message=message, code="payload_too_large")
+
+
 # --- Error Response Helper ---
 
 def error_response(
@@ -93,6 +111,9 @@ async def medixai_error_handler(request: Request, exc: MediXAIError) -> JSONResp
         "validation_error": 422,
         "prediction_error": 500,
         "feedback_error": 400,
+        "document_error": 400,
+        "unsupported_media_type": 415,
+        "payload_too_large": 413,
     }
     status_code = status_map.get(exc.code, 500)
     details = getattr(exc, "details", None)

@@ -6,3 +6,9 @@ sqlalchemy[asyncio]==2.0.36
 aiosqlite==0.20.0
 alembic==1.14.1
 python-multipart==0.0.18
+numpy==1.26.4
+Pillow>=10.0.0
+pypdf>=5.0,<6.0
+pypdfium2>=4.30,<5.0
+opencv-python>=4.5.1.48,<4.12
+rapidocr-onnxruntime>=1.4.0

@@ -288,3 +288,114 @@ export interface ModelMetadata {
   artifact_hash: string;
   status: string;
 }
+
+// ── Document Intelligence & Medical Report Extraction ─────────────────────────────────
+export type DocumentExtractionMethod = "digital_text" | "ocr" | "hybrid";
+export type FieldValidationStatus = "valid" | "warning" | "out_of_range" | "unmapped";
+export type ProcessedDocumentStatus =
+  | "processed"
+  | "unsupported_content"
+  | "no_extractable_text"
+  | "error";
+
+export interface DocumentTypeDescriptor {
+  category_id: string;
+  label: string;
+  description: string;
+}
+
+export interface FieldDefinitionDescriptor {
+  field_name: string;
+  display_name: string;
+  unit?: string | null;
+  expected_type: string;
+  description: string;
+}
+
+export interface SpecialtyDocumentProfile {
+  specialty: string;
+  version: string;
+  supported_mime_types: string[];
+  supported_categories: DocumentTypeDescriptor[];
+  extractable_fields: FieldDefinitionDescriptor[];
+}
+
+export interface ExtractedField {
+  field_id: string;
+  field_name: string;
+  display_name: string;
+  raw_text: string;
+  extracted_value: number | string;
+  original_unit?: string | null;
+  normalized_value: number | string;
+  normalized_unit?: string | null;
+  source_document_id: string;
+  source_filename: string;
+  page: number;
+  extraction_method: "digital_text" | "ocr";
+  confidence: number;
+  validation_status: FieldValidationStatus;
+  validation_message?: string | null;
+  reference_range?: string | null;
+}
+
+export interface AdditionalFinding {
+  name: string;
+  value: string;
+  unit?: string | null;
+  reference_range?: string | null;
+  source_document_id: string;
+  source_filename: string;
+  page: number;
+  confidence: number;
+  category: "measurement" | "finding" | "metadata";
+}
+
+export interface DocumentConflictCandidate {
+  field_id: string;
+  normalized_value: number | string;
+  extracted_value: number | string;
+  original_unit?: string | null;
+  source_document_id: string;
+  source_filename: string;
+  page: number;
+  confidence: number;
+}
+
+export interface DocumentConflict {
+  field_name: string;
+  display_name: string;
+  candidates: DocumentConflictCandidate[];
+  recommended_field_id?: string | null;
+  reason: string;
+}
+
+export interface ProcessedDocument {
+  document_id: string;
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  page_count: number;
+  status: ProcessedDocumentStatus;
+  document_category: string;
+  category_label: string;
+  classification_confidence: number;
+  is_relevant_to_specialty: boolean;
+  extraction_method: DocumentExtractionMethod;
+  report_date?: string | null;
+  warnings: string[];
+  extracted_fields: ExtractedField[];
+  additional_findings: AdditionalFinding[];
+}
+
+export interface DocumentExtractionBatch {
+  batch_id: string;
+  specialty: string;
+  document_count: number;
+  documents: ProcessedDocument[];
+  extracted_fields: ExtractedField[];
+  additional_findings: AdditionalFinding[];
+  conflicts: DocumentConflict[];
+  suggested_values: Record<string, number | string>;
+  warnings: string[];
+}

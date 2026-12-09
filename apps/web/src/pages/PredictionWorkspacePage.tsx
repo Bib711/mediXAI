@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Activity,
@@ -10,7 +10,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import {
+  useCreatePatient,
   useCreatePrediction,
+  useDocumentProfile,
+  useExtractDocuments,
   useGenerateReport,
   useSpecialties,
   useSpecialtyMetadata,
@@ -21,12 +24,28 @@ import { ErrorState } from "../components/common/ErrorState";
 import { EmptyState } from "../components/common/EmptyState";
 import { SpecialtyIcon } from "../components/common/SpecialtyIcon";
 import { PatientSelector } from "../components/patient/PatientSelector";
-import { SchemaForm } from "../components/prediction/SchemaForm";
+import { SchemaForm, type SchemaExternalPatch } from "../components/prediction/SchemaForm";
+import { ReportUploadPanel } from "../components/prediction/ReportUploadPanel";
+import { ExtractionReviewPanel } from "../components/prediction/ExtractionReviewPanel";
+import {
+  collectAdditionalFindings,
+  collectAllExtractedFields,
+  detectManualConflicts,
+  mergeProcessedBatches,
+  recomputeConflicts,
+  type FieldReviewDecision,
+  type FieldSource,
+} from "../components/prediction/documentMerge";
 import { PredictionResultCard } from "../components/prediction/PredictionResultCard";
 import { ExplanationView } from "../components/prediction/ExplanationView";
 import { FeedbackForm } from "../components/prediction/FeedbackForm";
 import { getSpecialtyMeta } from "../lib/constants";
-import type { Patient, PredictionResponseData } from "../api/types";
+import type {
+  ExtractedField,
+  Patient,
+  PredictionResponseData,
+  ProcessedDocument,
+} from "../api/types";
 
 export function PredictionWorkspacePage() {
   const { specialty: routeSpecialty } = useParams<{ specialty?: string }>();
@@ -68,11 +87,301 @@ export function PredictionWorkspacePage() {
   } = useSpecialtySchema(selectedSpecialty);
 
   const { data: metadata } = useSpecialtyMetadata(selectedSpecialty);
+  const { data: documentProfile } = useDocumentProfile(selectedSpecialty);
 
   const createPrediction = useCreatePrediction();
+  const createPatient = useCreatePatient();
   const generateReport = useGenerateReport();
+  const extractDocuments = useExtractDocuments(selectedSpecialty);
+
+  const [uploadedDocuments, setUploadedDocuments] = useState<ProcessedDocument[]>([]);
+  const [reviewDecisions, setReviewDecisions] = useState<Record<string, FieldReviewDecision>>({});
+  const [dismissedManualConflicts, setDismissedManualConflicts] = useState<Set<string>>(
+    () => new Set()
+  );
+  const [formValues, setFormValues] = useState<Record<string, unknown>>({});
+  const [fieldSources, setFieldSources] = useState<Record<string, FieldSource>>({});
+  const [externalPatch, setExternalPatch] = useState<SchemaExternalPatch | null>(null);
 
   const specialtyMeta = getSpecialtyMeta(selectedSpecialty);
+
+  const allExtractedFields = useMemo(
+    () => collectAllExtractedFields(uploadedDocuments),
+    [uploadedDocuments]
+  );
+  const additionalFindings = useMemo(
+    () => collectAdditionalFindings(uploadedDocuments),
+    [uploadedDocuments]
+  );
+  const docConflicts = useMemo(
+    () => recomputeConflicts(uploadedDocuments),
+    [uploadedDocuments]
+  );
+  const manualConflicts = useMemo(
+    () =>
+      detectManualConflicts(
+        allExtractedFields,
+        reviewDecisions,
+        formValues,
+        fieldSources,
+        dismissedManualConflicts
+      ),
+    [allExtractedFields, reviewDecisions, formValues, fieldSources, dismissedManualConflicts]
+  );
+
+  const applyFormPatch = (
+    patchValues: Record<string, unknown>,
+    sourceUpdates: Record<string, FieldSource | undefined>
+  ) => {
+    setFormValues((prev) => ({ ...prev, ...patchValues }));
+    setFieldSources((prev) => {
+      const next = { ...prev };
+      for (const [k, src] of Object.entries(sourceUpdates)) {
+        if (src === undefined) {
+          delete next[k];
+        } else {
+          next[k] = src;
+        }
+      }
+      return next;
+    });
+    setExternalPatch((prev) => ({
+      seq: (prev?.seq ?? 0) + 1,
+      values: patchValues,
+    }));
+  };
+
+  const clearDocumentWorkspace = () => {
+    setUploadedDocuments([]);
+    setReviewDecisions({});
+    setDismissedManualConflicts(new Set());
+    extractDocuments.reset();
+  };
+
+  const handleExtractFiles = async (files: File[]) => {
+    try {
+      const res = await extractDocuments.mutateAsync(files);
+      setUploadedDocuments((prev) => mergeProcessedBatches(prev, res.data));
+      setDismissedManualConflicts(new Set());
+    } catch {
+      // Displayed via extractDocuments.error
+    }
+  };
+
+  const handleAcceptField = (field: ExtractedField, overrideValue?: number | string) => {
+    const nextVal = overrideValue !== undefined ? overrideValue : field.normalized_value;
+    const isEdited = overrideValue !== undefined;
+    setReviewDecisions((prev) => ({
+      ...prev,
+      [field.field_id]: {
+        status: isEdited ? "edited" : "accepted",
+        editedValue: overrideValue,
+      },
+    }));
+    applyFormPatch(
+      { [field.field_name]: nextVal },
+      { [field.field_name]: isEdited ? "edited" : "extracted" }
+    );
+  };
+
+  const handleRejectField = (field: ExtractedField) => {
+    const wasAccepted =
+      reviewDecisions[field.field_id]?.status === "accepted" ||
+      reviewDecisions[field.field_id]?.status === "edited";
+    setReviewDecisions((prev) => ({
+      ...prev,
+      [field.field_id]: { status: "rejected" },
+    }));
+    if (wasAccepted && fieldSources[field.field_name] === "extracted") {
+      applyFormPatch({ [field.field_name]: "" }, { [field.field_name]: undefined });
+    }
+  };
+
+  const handleAcceptAllSafe = () => {
+    const conflictNames = new Set(docConflicts.map((c) => c.field_name));
+    const manualNames = new Set(manualConflicts.map((m) => m.fieldName));
+    const nextDecisions: Record<string, FieldReviewDecision> = { ...reviewDecisions };
+    const patchValues: Record<string, unknown> = {};
+    const sourceUpdates: Record<string, FieldSource> = {};
+    const claimedInPass = new Set<string>();
+
+    for (const field of allExtractedFields) {
+      if (field.validation_status === "out_of_range") continue;
+      if (conflictNames.has(field.field_name) || manualNames.has(field.field_name)) continue;
+      if (claimedInPass.has(field.field_name)) continue;
+      const hasManualOrEdited =
+        (fieldSources[field.field_name] === "manual" ||
+          fieldSources[field.field_name] === "edited") &&
+        String(formValues[field.field_name] ?? "").trim() !== "";
+      if (hasManualOrEdited) continue;
+      const curStatus = nextDecisions[field.field_id]?.status ?? "pending";
+      if (curStatus === "rejected" || curStatus === "accepted" || curStatus === "edited") {
+        continue;
+      }
+
+      claimedInPass.add(field.field_name);
+      nextDecisions[field.field_id] = { status: "accepted" };
+      patchValues[field.field_name] = field.normalized_value;
+      sourceUpdates[field.field_name] = "extracted";
+    }
+
+    setReviewDecisions(nextDecisions);
+    if (Object.keys(patchValues).length > 0) {
+      applyFormPatch(patchValues, sourceUpdates);
+    }
+  };
+
+  const handleResolveDocConflict = (fieldName: string, chosenFieldId: string) => {
+    const conflict = docConflicts.find((c) => c.field_name === fieldName);
+    const chosenField = allExtractedFields.find((f) => f.field_id === chosenFieldId);
+    if (!conflict || !chosenField) return;
+
+    setReviewDecisions((prev) => {
+      const next = { ...prev };
+      for (const cand of conflict.candidates) {
+        next[cand.field_id] = {
+          status: cand.field_id === chosenFieldId ? "accepted" : "rejected",
+        };
+      }
+      return next;
+    });
+    applyFormPatch(
+      { [fieldName]: chosenField.normalized_value },
+      { [fieldName]: "extracted" }
+    );
+  };
+
+  const handleKeepManualConflict = (fieldName: string) => {
+    setDismissedManualConflicts((prev) => {
+      const next = new Set(prev);
+      next.add(fieldName);
+      return next;
+    });
+    setReviewDecisions((prev) => {
+      const next = { ...prev };
+      for (const field of allExtractedFields) {
+        if (field.field_name === fieldName) {
+          next[field.field_id] = { status: "rejected" };
+        }
+      }
+      return next;
+    });
+  };
+
+  const handleRemoveDocument = (documentId: string) => {
+    const removedDoc = uploadedDocuments.find((d) => d.document_id === documentId);
+    const remainingDocs = uploadedDocuments.filter((d) => d.document_id !== documentId);
+    setUploadedDocuments(remainingDocs);
+
+    if (removedDoc) {
+      const remainingFieldIds = new Set(
+        remainingDocs.flatMap((d) => d.extracted_fields.map((f) => f.field_id))
+      );
+      const removedFieldIds = new Set(removedDoc.extracted_fields.map((f) => f.field_id));
+
+      const clearValues: Record<string, unknown> = {};
+      const clearSources: Record<string, undefined> = {};
+
+      for (const f of removedDoc.extracted_fields) {
+        const hadAcceptedFromRemoved = reviewDecisions[f.field_id]?.status === "accepted";
+        const stillProvidedElsewhere = remainingDocs.some((d) =>
+          d.extracted_fields.some(
+            (other) =>
+              other.field_name === f.field_name &&
+              reviewDecisions[other.field_id]?.status === "accepted"
+          )
+        );
+        if (
+          hadAcceptedFromRemoved &&
+          !stillProvidedElsewhere &&
+          fieldSources[f.field_name] === "extracted"
+        ) {
+          clearValues[f.field_name] = "";
+          clearSources[f.field_name] = undefined;
+        }
+      }
+
+      setReviewDecisions((prev) => {
+        const next: Record<string, FieldReviewDecision> = {};
+        for (const [k, v] of Object.entries(prev)) {
+          if (!removedFieldIds.has(k) && remainingFieldIds.has(k)) {
+            next[k] = v;
+          }
+        }
+        return next;
+      });
+
+      if (Object.keys(clearValues).length > 0) {
+        applyFormPatch(clearValues, clearSources);
+      }
+    }
+  };
+
+  const handleClearAllDocuments = () => {
+    const clearValues: Record<string, unknown> = {};
+    const clearSources: Record<string, undefined> = {};
+    for (const [fieldName, src] of Object.entries(fieldSources)) {
+      if (src === "extracted") {
+        clearValues[fieldName] = "";
+        clearSources[fieldName] = undefined;
+      }
+    }
+    clearDocumentWorkspace();
+    if (Object.keys(clearValues).length > 0) {
+      applyFormPatch(clearValues, clearSources);
+    }
+  };
+
+  const handleFormFieldChange = (fieldName: string, value: unknown) => {
+    setFormValues((prev) => ({ ...prev, [fieldName]: value }));
+    setFieldSources((prev) => {
+      const next = { ...prev };
+      const isEmpty = value === undefined || value === null || String(value).trim() === "";
+      if (isEmpty) {
+        delete next[fieldName];
+      } else if (next[fieldName] === "extracted" || next[fieldName] === "edited") {
+        next[fieldName] = "edited";
+      } else {
+        next[fieldName] = "manual";
+      }
+      return next;
+    });
+  };
+
+  const handleRegisterDetectedPatient = async (details: {
+    name: string;
+    patientCode?: string;
+    dateOfBirth?: string;
+    gender?: "male" | "female";
+  }) => {
+    try {
+      const res = await createPatient.mutateAsync({
+        name: details.name,
+        patient_code: details.patientCode || undefined,
+        date_of_birth: details.dateOfBirth || undefined,
+        gender: details.gender || undefined,
+      });
+      setSelectedPatient(res.data);
+    } catch {
+      if (details.patientCode) {
+        try {
+          const fallback = await createPatient.mutateAsync({
+            name: details.name,
+            date_of_birth: details.dateOfBirth || undefined,
+            gender: details.gender || undefined,
+          });
+          setSelectedPatient(fallback.data);
+        } catch {
+          // User can select existing patient directly in Step 1
+        }
+      }
+    }
+  };
+
+  const handleResetFormAll = () => {
+    setFormValues({});
+    setFieldSources({});
+  };
 
   const handleSubmit = async (formData: Record<string, unknown>) => {
     if (!selectedPatient) return;
@@ -142,6 +451,8 @@ export function PredictionWorkspacePage() {
                   onClick={() => {
                     setSelectedSpecialty(spec.name);
                     setLatestResult(null);
+                    clearDocumentWorkspace();
+                    handleResetFormAll();
                     navigate(`/predict/${spec.name}`, { replace: true });
                   }}
                   className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -161,12 +472,45 @@ export function PredictionWorkspacePage() {
 
       {/* 12-Column Split Clinical Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Column (7 cols): Patient Intake + Dynamic Schema Form */}
+        {/* Left Column (7 cols): Patient Intake + Report Intelligence + Dynamic Schema Form */}
         <div className="xl:col-span-7 space-y-5">
           <PatientSelector
             selectedPatient={selectedPatient}
             onSelect={setSelectedPatient}
           />
+
+          {(documentProfile || selectedSpecialty === "cardiology") && (
+            <>
+              <ReportUploadPanel
+                specialtyLabel={specialtyMeta.label}
+                profile={documentProfile}
+                documents={uploadedDocuments}
+                isExtracting={extractDocuments.isPending}
+                extractError={extractDocuments.isError ? extractDocuments.error.message : null}
+                onExtractFiles={handleExtractFiles}
+                onRemoveDocument={handleRemoveDocument}
+                onClearAllDocuments={handleClearAllDocuments}
+              />
+
+              <ExtractionReviewPanel
+                schema={schema}
+                extractedFields={allExtractedFields}
+                additionalFindings={additionalFindings}
+                conflicts={docConflicts}
+                manualConflicts={manualConflicts}
+                decisions={reviewDecisions}
+                onAcceptField={handleAcceptField}
+                onRejectField={handleRejectField}
+                onAcceptAllSafe={handleAcceptAllSafe}
+                onResolveDocConflict={handleResolveDocConflict}
+                onKeepManualConflict={handleKeepManualConflict}
+                onUseExtractedForManualConflict={handleAcceptField}
+                hasSelectedPatient={!!selectedPatient}
+                isRegisteringPatient={createPatient.isPending}
+                onRegisterDetectedPatient={handleRegisterDetectedPatient}
+              />
+            </>
+          )}
 
           <div className="surface-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-border">
@@ -216,6 +560,10 @@ export function PredictionWorkspacePage() {
                 onSubmit={handleSubmit}
                 isLoading={createPrediction.isPending}
                 disabled={!selectedPatient}
+                externalPatch={externalPatch}
+                fieldSources={fieldSources}
+                onFieldChange={handleFormFieldChange}
+                onResetAll={handleResetFormAll}
               />
             )}
 

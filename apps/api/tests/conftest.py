@@ -52,11 +52,18 @@ async def db_session(test_session_factory) -> AsyncGenerator[AsyncSession, None]
 @pytest_asyncio.fixture
 async def api_client(test_session_factory) -> AsyncGenerator[AsyncClient, None]:
     """Yield an httpx AsyncClient wired to the FastAPI app + isolated test DB."""
-    # Ensure CardiologyModule is registered even when ASGITransport skips lifespan
+    # Ensure CardiologyModule and CardiologyDocumentExtractor are registered even when ASGITransport skips lifespan
     if not registry.has("cardiology"):
         from app.specialties.cardiology.module import CardiologyModule
 
         registry.register("cardiology", CardiologyModule())
+
+    from app.documents.registry import document_registry
+
+    if not document_registry.has("cardiology"):
+        from app.specialties.cardiology.documents import CardiologyDocumentExtractor
+
+        document_registry.register(CardiologyDocumentExtractor())
 
     async def override_get_db() -> AsyncGenerator[AsyncSession, None]:
         async with test_session_factory() as session:
