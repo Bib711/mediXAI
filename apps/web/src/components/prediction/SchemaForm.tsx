@@ -1,15 +1,25 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Play, RotateCcw, Upload } from "lucide-react";
 import type { SchemaProperty, SpecialtySchema } from "../../api/types";
+import type { FieldSource } from "./documentMerge";
+
+export interface SchemaExternalPatch {
+  seq: number;
+  values: Record<string, unknown>;
+}
 
 interface SchemaFormProps {
   schema: SpecialtySchema;
   onSubmit: (data: Record<string, unknown>) => void;
   isLoading: boolean;
   disabled?: boolean;
+  externalPatch?: SchemaExternalPatch | null;
+  fieldSources?: Record<string, FieldSource>;
+  onFieldChange?: (fieldName: string, value: unknown) => void;
+  onResetAll?: () => void;
 }
 
 function buildDynamicZodSchema(schema: SpecialtySchema) {
@@ -72,6 +82,10 @@ export function SchemaForm({
   onSubmit,
   isLoading,
   disabled = false,
+  externalPatch = null,
+  fieldSources,
+  onFieldChange,
+  onResetAll,
 }: SchemaFormProps) {
   const properties = schema.properties ?? {};
   const zodSchema = useMemo(() => buildDynamicZodSchema(schema), [schema]);
@@ -81,11 +95,23 @@ export function SchemaForm({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<Record<string, unknown>>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(zodSchema) as any,
   });
+
+  useEffect(() => {
+    if (!externalPatch) return;
+    for (const [fieldName, val] of Object.entries(externalPatch.values)) {
+      const nextVal = val === null || val === undefined ? "" : val;
+      setValue(fieldName, nextVal, {
+        shouldValidate: nextVal !== "",
+        shouldDirty: true,
+      });
+    }
+  }, [externalPatch, setValue]);
 
   const handleFormSubmit = (values: Record<string, unknown>) => {
     if (isLoading || disabled) return;
@@ -118,6 +144,14 @@ export function SchemaForm({
                 (prop.enum && prop.enum.length > 0);
               const isFile = widget === "file" || prop.format === "binary";
               const fieldError = errors[key]?.message as string | undefined;
+              const fieldSource = fieldSources?.[key];
+
+              const registerOptions = onFieldChange
+                ? {
+                    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+                      onFieldChange(key, e.target.value),
+                  }
+                : undefined;
 
               return (
                 <div key={key} className="space-y-1.5">
@@ -131,11 +165,26 @@ export function SchemaForm({
                         <span className="ml-1 font-normal text-muted-foreground">({unit})</span>
                       )}
                     </label>
-                    {prop.minimum !== undefined && prop.maximum !== undefined && (
-                      <span className="shrink-0 whitespace-nowrap text-[10px] font-mono text-muted-foreground tabular-nums">
-                        [{prop.minimum}–{prop.maximum}]
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {fieldSource && (
+                        <span
+                          className={`rounded px-1 py-0.5 text-[9px] font-mono uppercase ${
+                            fieldSource === "extracted"
+                              ? "border border-emerald-500/40 bg-emerald-950/40 text-emerald-300"
+                              : fieldSource === "edited"
+                              ? "border border-sky-500/40 bg-sky-950/40 text-sky-300"
+                              : "border border-border bg-card text-muted-foreground"
+                          }`}
+                        >
+                          {fieldSource}
+                        </span>
+                      )}
+                      {prop.minimum !== undefined && prop.maximum !== undefined && (
+                        <span className="shrink-0 whitespace-nowrap text-[10px] font-mono text-muted-foreground tabular-nums">
+                          [{prop.minimum}–{prop.maximum}]
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {isFile ? (
@@ -156,7 +205,7 @@ export function SchemaForm({
                     <select
                       id={`field-${key}`}
                       defaultValue=""
-                      {...register(key)}
+                      {...register(key, registerOptions)}
                       className="clinical-input"
                     >
                       <option value="" disabled>
@@ -180,7 +229,7 @@ export function SchemaForm({
                       type="number"
                       step={prop.type === "integer" ? "1" : "any"}
                       placeholder={unit ? `Value (${unit})` : `Enter ${label}`}
-                      {...register(key)}
+                      {...register(key, registerOptions)}
                       className="clinical-input font-mono tabular-nums"
                     />
                   ) : (
@@ -188,7 +237,7 @@ export function SchemaForm({
                       id={`field-${key}`}
                       type="text"
                       placeholder={`Enter ${label}`}
-                      {...register(key)}
+                      {...register(key, registerOptions)}
                       className="clinical-input"
                     />
                   )}
@@ -214,7 +263,10 @@ export function SchemaForm({
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
         <button
           type="button"
-          onClick={() => reset()}
+          onClick={() => {
+            reset();
+            onResetAll?.();
+          }}
           disabled={isLoading}
           className="btn-secondary"
         >

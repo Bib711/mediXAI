@@ -540,6 +540,104 @@
         }
       }
     },
+    "/api/v1/specialties/{name}/documents/profile": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get supported document extraction profile for a specialty",
+        "description": "Return supported report categories, MIME types, and mapped fields for a specialty.",
+        "operationId": "get_document_profile_api_v1_specialties__name__documents_profile_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Document Profile Api V1 Specialties  Name  Documents Profile Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/{name}/documents/extract": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Upload and extract structured parameters from medical reports",
+        "description": "Process medical reports ephemerally and return verified-pending mapped patient inputs.",
+        "operationId": "extract_specialty_documents_api_v1_specialties__name__documents_extract_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_extract_specialty_documents_api_v1_specialties__name__documents_extract_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Extract Specialty Documents Api V1 Specialties  Name  Documents Extract Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assessments": {
       "get": {
         "tags": [
@@ -840,6 +938,24 @@
         ],
         "title": "AssessmentCreate",
         "description": "Input to create an assessment (prediction request)."
+      },
+      "Body_extract_specialty_documents_api_v1_specialties__name__documents_extract_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "type": "array",
+            "title": "Files",
+            "description": "One to 5 medical report files (PDF, JPG, JPEG, PNG)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "Body_extract_specialty_documents_api_v1_specialties__name__documents_extract_post"
       },
       "FeedbackRequest": {
         "properties": {

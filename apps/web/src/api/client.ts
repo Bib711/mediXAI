@@ -18,6 +18,8 @@ import type {
   SpecialtySchema,
   ModelMetadata,
   AssessmentCreateRequest,
+  SpecialtyDocumentProfile,
+  DocumentExtractionBatch,
   PredictionResponseData,
   AssessmentListItem,
   AssessmentDetail,
@@ -206,6 +208,35 @@ export async function generateReport(
 ): Promise<ApiResponse<ReportData>> {
   const { data } = await api.post<ApiResponse<ReportData>>(
     `/assessments/${assessmentId}/report`
+  );
+  return data;
+}
+
+// ── Document Intelligence ─────────────────────────────────────────
+export async function getDocumentProfile(
+  specialty: string
+): Promise<ApiResponse<SpecialtyDocumentProfile>> {
+  const { data } = await api.get<ApiResponse<SpecialtyDocumentProfile>>(
+    `/specialties/${specialty}/documents/profile`
+  );
+  return data;
+}
+
+export async function extractSpecialtyDocuments(
+  specialty: string,
+  files: File[]
+): Promise<ApiResponse<DocumentExtractionBatch>> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append("files", file);
+  }
+  const { data } = await api.post<ApiResponse<DocumentExtractionBatch>>(
+    `/specialties/${specialty}/documents/extract`,
+    formData,
+    {
+      headers: { "Content-Type": undefined },
+      timeout: 90_000,
+    }
   );
   return data;
 }

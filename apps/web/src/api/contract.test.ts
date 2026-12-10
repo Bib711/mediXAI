@@ -19,6 +19,8 @@ describe("OpenAPI Contract Compatibility", () => {
       ["/api/v1/specialties/{name}/schema", "get"],
       ["/api/v1/specialties/{name}/metadata", "get"],
       ["/api/v1/specialties/{name}/evaluation/{plot_name}", "get"],
+      ["/api/v1/specialties/{name}/documents/profile", "get"],
+      ["/api/v1/specialties/{name}/documents/extract", "post"],
       ["/api/v1/specialties/{name}/predict", "post"],
       ["/api/v1/assessments", "get"],
       ["/api/v1/assessments/{assessment_id}", "get"],

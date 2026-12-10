@@ -21,6 +21,7 @@ export const queryKeys = {
   specialties: ["specialties"] as const,
   specialtySchema: (name: string) => ["specialties", name, "schema"] as const,
   specialtyMetadata: (name: string) => ["specialties", name, "metadata"] as const,
+  documentProfile: (name: string) => ["specialties", name, "document-profile"] as const,
   patients: (search?: string) => ["patients", { search }] as const,
   patient: (id: string) => ["patients", id] as const,
   assessments: (specialty?: string, patientId?: string) =>
@@ -201,5 +202,24 @@ export function useGenerateReport() {
       queryClient.invalidateQueries({ queryKey: queryKeys.assessment(assessmentId) });
       queryClient.invalidateQueries({ queryKey: ["assessments"] });
     },
+  });
+}
+
+export function useDocumentProfile(name: string) {
+  return useQuery({
+    queryKey: queryKeys.documentProfile(name),
+    queryFn: async () => {
+      const res = await api.getDocumentProfile(name);
+      return res.data;
+    },
+    enabled: !!name,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+export function useExtractDocuments(specialty: string) {
+  return useMutation({
+    mutationFn: (files: File[]) => api.extractSpecialtyDocuments(specialty, files),
   });
 }

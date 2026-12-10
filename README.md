@@ -36,7 +36,8 @@ MediXAI helps clinicians review structured patient data, generate uncalibrated d
   - **Pitch-black `shadcn/ui`-inspired interface** with an instant **Light / Dark mode toggle**, built using Geist + JetBrains Mono (`tabular-nums`) and crisp Lucide vector icons.
   - **Landing Page (`/`):** Platform capabilities, verified Cardiology performance summary, 4-department overview, and clinical workflow guide.
   - **Clinical Overview (`/dashboard`):** Live FastAPI health telemetry, registered patient/assessment counts, and recent clinical assessments table (bound strictly to real persisted data).
-  - **Split Prediction Workspace (`/predict/:specialty`):** Inline patient search/registration paired with a dynamic form generated from backend Pydantic JSON Schema (`GET /api/v1/specialties/{name}/schema`), plus a sticky panel showing the prediction verdict, uncalibrated probability gauge, low-probability alert (`< 65%`), diverging SHAP feature attribution chart, and HITL feedback controls.
+  - **Split Prediction Workspace (`/predict/:specialty`):** Inline patient search/registration paired with a dynamic form generated from backend Pydantic JSON Schema (`GET /api/v1/specialties/{name}/schema`), an optional **Medical Report Upload & Extraction Review workflow** (PDF/JPG/JPEG/PNG with digital-first text extraction, selective OCR, unit normalization, manual-vs-report conflict resolution, 1-click patient linking, and provenance badges), plus a sticky panel showing the prediction verdict, uncalibrated probability gauge, low-probability alert (`< 65%`), diverging SHAP feature attribution chart, and HITL feedback controls.
+  - **Modular Multi-Specialty Document Intelligence Engine (`apps/api/app/documents/`):** Shared upload validation, `pypdf` digital text extraction, selective `pypdfium2` + `RapidOCR` image OCR, conflict detection, and pluggable `SpecialtyDocumentExtractor` registry implemented for Cardiology (extensible cleanly to Neurology, Pulmonology, and Osteology without external OS binaries).
   - **Assessment Report & 2-Page PDF Export (`/results/:assessmentId`):** Dedicated clinical print stylesheet producing a clean, high-contrast two-page report (Page 1: patient header, probability split, gauge, expanded 13-parameter summary; Page 2: SHAP analysis, disclaimer, recorded clinician feedback) regardless of active Light/Dark theme.
   - **Assessment History (`/history`) & Model Performance (`/models`):** Filterable audit records, SHA-256 artifact provenance, preprocessing pipeline steps, known limitations, confusion matrix, ROC curve, and SHAP summary plots.
 - **Modular Monolith Backend (`apps/api`):**
@@ -67,8 +68,10 @@ MediXAI models four fixed clinical departments behind a shared `SpecialtyModule`
 
 ```mermaid
 flowchart LR
-  Browser["React 18 + Vite + Tailwind UI (apps/web)"] -->|HTTP JSON + X-Request-ID| API["FastAPI Modular Monolith (/api/v1)"]
-  API --> Routes["Thin Routes (health, auth, patients, specialties, assessments, feedback, reports)"]
+  Browser["React 18 + Vite + Tailwind UI (apps/web)"] -->|HTTP JSON / Multipart + X-Request-ID| API["FastAPI Modular Monolith (/api/v1)"]
+  API --> Routes["Thin Routes (health, auth, patients, specialties, documents, assessments, feedback, reports)"]
+  Routes --> DocEngine["Shared Document Intelligence (pypdf + pypdfium2 + RapidOCR)"]
+  DocEngine --> DocReg["DocumentExtractorRegistry & CardiologyDocumentExtractor"]
   Routes --> Schemas["Pydantic v2 Schemas & OpenAPI Contract"]
   Routes --> Services["Services (Prediction, Feedback, Patient, Auth, Report)"]
   Services --> Registry["SpecialtyRegistry & SpecialtyModule ABC"]
@@ -93,6 +96,7 @@ See [docs/architecture.md](docs/architecture.md) and [DECISIONS.md](DECISIONS.md
 | **Frontend** | React `18.3.1`, TypeScript `5.7.2`, Vite `6.4.4`, Tailwind CSS `3.4.19`, React Router `7.18.4`, TanStack Query `5.107.1`, React Hook Form `7.91.0`, Zod `4.6.7`, Recharts `3.10.1`, Framer Motion `14.14.0`, Axios, Lucide React |
 | **Backend API** | Python `3.11+` (tested `3.12.5`), FastAPI `0.115.6`, Pydantic `2.9.2`, Uvicorn `0.34.0`, SQLAlchemy Async `2.0.36`, `aiosqlite` `0.20.0`, Alembic `1.14.1` |
 | **ML & XAI** | scikit-learn `1.6.1`, SHAP `0.46.0`, pandas `2.2.3`, numpy `1.26.4`, joblib `1.4.2`, matplotlib `3.10.0`, seaborn `0.13.2` |
+| **Document Intelligence** | `pypdf` `>=5.0`, `pypdfium2` `>=4.30`, `rapidocr-onnxruntime` `>=1.4.0`, `opencv-python`, `Pillow` (zero external OS binaries) |
 | **QA & Tooling** | `pytest` `8.3.4`, `pytest-asyncio`, `httpx`, `ruff` `0.9.4`, Vitest `2.1.8`, Testing Library |
 
 ---
@@ -105,12 +109,13 @@ mediXAI/
 │   ├── api/                        # FastAPI modular monolith backend
 │   │   ├── alembic/                # Database migrations (11 SRS ER tables)
 │   │   ├── app/
-│   │   │   ├── api/routes/         # HTTP routes (/api/v1/*)
+│   │   │   ├── api/routes/         # HTTP routes (/api/v1/* including documents/extract)
 │   │   │   ├── core/               # Config, errors, logging, middleware, SpecialtyRegistry
+│   │   │   ├── documents/          # Shared validation, digital PDF/OCR engine, normalizer & pipeline
 │   │   │   ├── domain/             # SQLAlchemy models & Pydantic schemas
 │   │   │   ├── repository/         # Async data access repositories
 │   │   │   ├── services/           # Business workflows & HITL logic
-│   │   │   └── specialties/        # Pluggable SpecialtyModule base & cardiology module
+│   │   │   └── specialties/        # Pluggable SpecialtyModule & Cardiology document extractor
 │   │   ├── tests/                  # pytest unit, workflow, and failure-path tests
 │   │   ├── .env.example
 │   │   ├── requirements.txt        # Core API dependencies
@@ -136,6 +141,7 @@ mediXAI/
 │   ├── artifacts/cardiology/       # Pre-trained model.joblib & metadata.json
 │   ├── evaluation/cardiology/      # Confusion matrix, ROC curve, SHAP plots
 │   └── metadata/cardiology.json    # Model provenance, metrics, and limitations
+├── samples/                        # Synthetic Cardiology hospital checkup PDF for instant testing
 ├── scripts/                        # Dataset download, offline training & OpenAPI export scripts
 ├── DECISIONS.md                    # Architecture & technical decision log
 └── PROJECT_HANDOVER.md             # Phase 1 completion & handover record
@@ -235,8 +241,8 @@ Open **`http://localhost:5173`** in your browser.
 1. On **`http://localhost:5173`**, explore the **Landing Page** and use the top-right Sun/Moon toggle to switch between **Pitch-Black Dark Mode** and **Light Mode**.
 2. Click **Open Workspace** (`/dashboard`) and confirm the top header shows **API Connected** (`medixai-api`, `SQLite · v1`).
 3. Click **New Prediction** (`/predict/cardiology`):
-   - Click **New Patient** and register a synthetic/demo patient (e.g., `Case Subject A`).
-   - Enter the 13 Cardiology parameters and click **Run AI Assessment**.
+   - **Option A (Upload Medical Report):** Drop or browse a clinical report (`PDF`, `PNG`, `JPG` — try [samples/Rajesh_Kumar_Hospital_Cardiology_Checkup_Sample.pdf](samples/Rajesh_Kumar_Hospital_Cardiology_Checkup_Sample.pdf)), click **Extract Parameters**, optionally click **Register & Select Patient**, verify/edit readings or resolve conflicts, click **Confirm Safe Fields**, and run **Run AI Assessment**.
+   - **Option B (Manual Entry):** Click **New Patient** to register a synthetic/demo patient, enter the 13 Cardiology parameters manually, and click **Run AI Assessment**.
    - Inspect the uncalibrated probability gauge, class probability bars, and **Top Feature Attributions (SHAP)** chart on the right panel.
    - Submit **Accept / Reject / Correct** feedback (saved as `pending`) and click **Full Report** → **Print / Download PDF** to generate a two-page PDF clinical summary.
 
@@ -297,6 +303,8 @@ apps\api\.venv\Scripts\python scripts\generate_openapi.py
 | `GET` | `/api/v1/specialties/{name}/schema` | Fetch live Pydantic JSON Schema for dynamic UI forms |
 | `GET` | `/api/v1/specialties/{name}/metadata` | Model provenance, metrics, preprocessing steps, limitations |
 | `GET` | `/api/v1/specialties/{name}/evaluation/{plot_name}` | Serve static confusion matrix, ROC, and SHAP PNG plots |
+| `GET` | `/api/v1/specialties/{name}/documents/profile` | Fetch supported report types and field mapping schema |
+| `POST` | `/api/v1/specialties/{name}/documents/extract` | Ephemerally process PDF/JPG/PNG reports into verified-pending inputs |
 | `POST` | `/api/v1/specialties/{name}/predict` | Run validated inference, SHAP explanation, and DB persistence |
 | `GET` | `/api/v1/assessments` | List persisted clinical assessments (with specialty filter) |
 | `GET` | `/api/v1/assessments/{assessment_id}` | Retrieve full assessment, patient context, SHAP, feedback, report |
