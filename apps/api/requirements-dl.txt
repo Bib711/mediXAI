@@ -1,0 +1,14 @@
+# Core Deep Learning dependencies for Pulmonology (CPU inference + GPU training compatible)
+# Compatible with Python 3.12.10 and numpy==1.26.4 (from requirements.txt).
+#
+# Windows local CPU install (installs compact ~200 MB CPU wheels without CUDA libs):
+#   pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchvision==0.20.1
+#   pip install --no-cache-dir -r apps/api/requirements-dl.txt
+#
+# Google Colab GPU install:
+#   pip install -r apps/api/requirements-dl.txt -r apps/api/requirements-dl-colab.txt
+
+torch>=2.5.1,<2.6.0
+torchvision>=0.20.1,<0.21.0
+PyYAML>=6.0.2,<7.0.0
+tqdm>=4.66.0,<5.0.0

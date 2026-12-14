@@ -21,6 +21,7 @@ import type {
   SpecialtyDocumentProfile,
   DocumentExtractionBatch,
   PredictionResponseData,
+  PulmonologyPredictionData,
   AssessmentListItem,
   AssessmentDetail,
   FeedbackRequest,
@@ -67,6 +68,32 @@ api.interceptors.response.use(
     return Promise.reject(new Error(String(message)));
   }
 );
+
+export const REVIEWER_TOKEN_STORAGE_KEY = "medixai.reviewer.token";
+
+api.interceptors.request.use((config) => {
+  try {
+    if (typeof window !== "undefined") {
+      const token = window.sessionStorage.getItem(REVIEWER_TOKEN_STORAGE_KEY);
+      if (token && config.headers) {
+        const hasAuth =
+          typeof config.headers.get === "function"
+            ? Boolean(config.headers.get("Authorization"))
+            : Boolean((config.headers as Record<string, unknown>).Authorization);
+        if (!hasAuth) {
+          if (typeof config.headers.set === "function") {
+            config.headers.set("Authorization", `Bearer ${token}`);
+          } else {
+            (config.headers as Record<string, string>).Authorization = `Bearer ${token}`;
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+  return config;
+});
 
 // ── Health ──────────────────────────────────────────
 export async function getHealth(): Promise<HealthResponse> {
@@ -145,7 +172,14 @@ export async function getSpecialtyMetadata(
 
 export function getEvaluationPlotUrl(
   specialty: string,
-  plotName: "confusion_matrix" | "roc_curve" | "shap_summary" | "shap_bar"
+  plotName:
+    | "confusion_matrix"
+    | "roc_curve"
+    | "pr_curve"
+    | "calibration_curve"
+    | "per_class_metrics"
+    | "shap_summary"
+    | "shap_bar"
 ): string {
   return `${BASE_URL}/specialties/${encodeURIComponent(specialty)}/evaluation/${plotName}`;
 }
@@ -236,6 +270,23 @@ export async function extractSpecialtyDocuments(
     {
       headers: { "Content-Type": undefined },
       timeout: 90_000,
+    }
+  );
+  return data;
+}
+
+export async function predictPulmonologyImage(
+  file: File
+): Promise<ApiResponse<PulmonologyPredictionData>> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await api.post<ApiResponse<PulmonologyPredictionData>>(
+    "/specialties/pulmonology/predict-image",
+    formData,
+    {
+      params: { explain: true },
+      headers: { "Content-Type": undefined },
+      timeout: 60_000,
     }
   );
   return data;

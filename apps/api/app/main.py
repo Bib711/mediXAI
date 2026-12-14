@@ -32,14 +32,25 @@ async def _seed_model_registry_record(module) -> None:
         model_repo = ModelRepository(session)
         version_repo = ModelVersionRepository(session)
 
+        input_type = "image" if meta.specialty in {"pulmonology", "neurology"} else "clinical"
+        framework = "pytorch" if "PyTorch" in meta.model_type else "scikit-learn"
+        description = (
+            ", ".join(meta.supported_conditions)
+            if meta.supported_conditions
+            else f"Research demo ({meta.model_type})"
+        )
+        version_status = (
+            "draft" if meta.specialty == "pulmonology" and meta.status != "deployed" else "deployed"
+        )
+
         db_model = await model_repo.get_by_specialty(meta.specialty)
         if not db_model:
             db_model = await model_repo.create({
                 "model_name": f"{meta.specialty.title()} {meta.model_type}",
                 "specialty": meta.specialty,
-                "input_type": "clinical",
-                "description": ", ".join(meta.supported_conditions),
-                "framework": "scikit-learn",
+                "input_type": input_type,
+                "description": description,
+                "framework": framework,
                 "is_active": True,
             })
             existing_versions: set[str] = set()
@@ -56,7 +67,7 @@ async def _seed_model_registry_record(module) -> None:
                     "class_distribution": meta.class_distribution,
                 },
                 "evaluation_metrics": meta.metrics,
-                "status": "deployed",
+                "status": version_status,
                 "artifact_hash": meta.artifact_hash,
             })
 
@@ -97,6 +108,25 @@ async def lifespan(app: FastAPI):
         logger.warning(f"Cardiology model not found, skipping: {e}")
     except Exception as e:
         logger.error(f"Failed to load cardiology module: {e}")
+
+    live_settings = get_settings()
+    if live_settings.pulmonology_demo_enabled:
+        try:
+            from app.specialties.pulmonology.module import PulmonologyModule
+
+            pulm = (
+                registry.get("pulmonology")
+                if registry.has("pulmonology")
+                else PulmonologyModule(allow_research_demo=True)
+            )
+            if not registry.has("pulmonology"):
+                registry.register("pulmonology", pulm)
+            await _seed_model_registry_record(pulm)
+            logger.info("Pulmonology research demo module registered successfully")
+        except FileNotFoundError as e:
+            logger.warning(f"Pulmonology model not found, skipping demo registration: {e}")
+        except Exception as e:
+            logger.error(f"Failed to load pulmonology research demo module: {e}")
 
     yield
 

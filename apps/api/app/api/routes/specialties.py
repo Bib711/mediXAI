@@ -32,6 +32,9 @@ router = APIRouter(prefix="/specialties", tags=["specialties"])
 ALLOWED_EVALUATION_PLOTS = {
     "confusion_matrix": "confusion_matrix.png",
     "roc_curve": "roc_curve.png",
+    "pr_curve": "pr_curve.png",
+    "calibration_curve": "calibration_curve.png",
+    "per_class_metrics": "per_class_metrics.png",
     "shap_summary": "shap_summary.png",
     "shap_bar": "shap_bar.png",
 }
@@ -40,6 +43,7 @@ ALLOWED_EVALUATION_PLOTS = {
 @router.get("", summary="List available specialties")
 async def list_specialties() -> dict[str, Any]:
     """Return all fixed departments with live active vs planned status."""
+    settings = get_settings()
     static_lookup = {s.id: s for s in SPECIALTIES}
     specialties = []
     seen: set[str] = set()
@@ -47,19 +51,56 @@ async def list_specialties() -> dict[str, Any]:
     # Active registered modules first (ordered per SPECIALTIES if known)
     for spec in SPECIALTIES:
         seen.add(spec.id)
+        if spec.id == "pulmonology" and not settings.pulmonology_demo_enabled:
+            specialties.append({
+                "name": spec.id,
+                "display_name": spec.name,
+                "modality": spec.modality,
+                "description": spec.description,
+                "status": spec.status,
+                "input_mode": "image",
+                "demo_enabled": False,
+                "clinical_release_status": "withheld",
+                "model_version": None,
+                "model_type": None,
+                "supported_conditions": [],
+                "research_labels": [],
+            })
+            continue
+
         if registry.has(spec.id):
             module = registry.get(spec.id)
             try:
                 metadata = module.get_metadata()
+                is_demo = spec.id == "pulmonology"
+                research_labels = (
+                    list(module.ordered_labels) if hasattr(module, "ordered_labels") else []
+                )
+                release_status = (
+                    "withheld"
+                    if is_demo
+                    and not getattr(module, "release_summary", {}).get(
+                        "is_clinically_releasable", False
+                    )
+                    else metadata.status
+                )
                 specialties.append({
                     "name": spec.id,
                     "display_name": spec.name,
                     "modality": spec.modality,
-                    "description": spec.description,
+                    "description": (
+                        f"Thoracic pathology screening research demo ({len(research_labels)} findings · Not for clinical use)."
+                        if is_demo
+                        else spec.description
+                    ),
                     "status": "active",
+                    "input_mode": "image" if is_demo else "tabular",
+                    "demo_enabled": is_demo,
+                    "clinical_release_status": release_status,
                     "model_version": metadata.model_version,
                     "model_type": metadata.model_type,
                     "supported_conditions": metadata.supported_conditions,
+                    "research_labels": research_labels,
                 })
             except Exception:
                 specialties.append({
@@ -68,6 +109,8 @@ async def list_specialties() -> dict[str, Any]:
                     "modality": spec.modality,
                     "description": spec.description,
                     "status": "error",
+                    "input_mode": "tabular",
+                    "demo_enabled": False,
                     "model_version": None,
                     "model_type": None,
                     "supported_conditions": [],
@@ -79,6 +122,8 @@ async def list_specialties() -> dict[str, Any]:
                 "modality": spec.modality,
                 "description": spec.description,
                 "status": spec.status,
+                "input_mode": "tabular",
+                "demo_enabled": False,
                 "model_version": None,
                 "model_type": None,
                 "supported_conditions": [],
@@ -166,6 +211,13 @@ async def get_evaluation_plot(name: str, plot_name: str, request: Request):
         os.path.join(os.path.dirname(__file__), "..", "..", "..", settings.model_base_path)
     )
     plot_path = os.path.join(base_path, "evaluation", name, filename)
+    if not os.path.isfile(plot_path):
+        module = registry.get(name)
+        mod_eval_dir = getattr(module, "evaluation_dir", None)
+        if mod_eval_dir is not None:
+            candidate_plot = os.path.join(str(mod_eval_dir), filename)
+            if os.path.isfile(candidate_plot):
+                plot_path = candidate_plot
     if not os.path.isfile(plot_path):
         return error_response(
             404,

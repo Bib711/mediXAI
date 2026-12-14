@@ -1,7 +1,10 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_API_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
@@ -14,10 +17,26 @@ class Settings(BaseSettings):
         default="sqlite+aiosqlite:///./medixai.db", alias="MEDIXAI_DATABASE_URL"
     )
     model_base_path: str = Field(default="../../models", alias="MEDIXAI_MODEL_PATH")
+    pulmonology_demo_enabled: bool = Field(
+        default=False, alias="MEDIXAI_PULMONOLOGY_DEMO_ENABLED"
+    )
+    pulmonology_model_dir: str = Field(
+        default="../../models/artifacts/pulmonology/1.0.0-nih-full-v3",
+        alias="MEDIXAI_PULMONOLOGY_MODEL_DIR",
+    )
+    pulmonology_device: str = Field(default="cpu", alias="MEDIXAI_PULMONOLOGY_DEVICE")
+    pulmonology_feedback_db_path: str = Field(
+        default="./pulmonology_feedback.db",
+        alias="MEDIXAI_PULMONOLOGY_FEEDBACK_DB_PATH",
+    )
     log_level: str = Field(default="INFO", alias="MEDIXAI_LOG_LEVEL")
     app_name: str = Field(default="MediXAI API", alias="MEDIXAI_APP_NAME")
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
+    model_config = SettingsConfigDict(
+        env_file=(str(_API_ENV_FILE), ".env"),
+        extra="ignore",
+        populate_by_name=True,
+    )
 
     @property
     def allowed_origin_list(self) -> list[str]:

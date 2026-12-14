@@ -18,16 +18,38 @@ interface ModelInfoCardProps {
   metadata: ModelMetadata;
 }
 
-const EVAL_PLOTS = [
+const CARDIOLOGY_PLOTS = [
   { key: "confusion_matrix", label: "Confusion Matrix" },
   { key: "roc_curve", label: "ROC Curve" },
   { key: "shap_summary", label: "SHAP Global Summary" },
   { key: "shap_bar", label: "Mean |SHAP| Importance" },
 ] as const;
 
+const PULMONOLOGY_PLOTS = [
+  { key: "roc_curve", label: "Validation ROC Curves" },
+  { key: "pr_curve", label: "Validation PR Curves" },
+  { key: "calibration_curve", label: "Validation Calibration Curves" },
+  { key: "per_class_metrics", label: "Per-Class Validation Metrics" },
+] as const;
+
+function formatMetricDisplay(key: string, value: number): string {
+  if (key === "cpu_latency_ms") return `${value.toFixed(1)} ms`;
+  if (key === "evaluated_class_count") return `${Math.round(value)}`;
+  if (key === "cv_std") return `±${(value * 100).toFixed(1)}%`;
+  return `${(value * 100).toFixed(1)}%`;
+}
+
 export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
   const specialtyMeta = getSpecialtyMeta(metadata.specialty);
   const [failedPlots, setFailedPlots] = useState<Record<string, boolean>>({});
+  const plotsToRender =
+    metadata.specialty === "pulmonology" ? PULMONOLOGY_PLOTS : CARDIOLOGY_PLOTS;
+  const conditionsSummary =
+    metadata.supported_conditions.length > 0
+      ? metadata.supported_conditions.join(", ")
+      : specialtyMeta.modality;
+  const displayedLimitations =
+    metadata.specialty === "pulmonology" ? [] : metadata.known_limitations;
 
   return (
     <motion.div
@@ -54,8 +76,13 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
                 {specialtyMeta.label} — {metadata.model_type}
               </h3>
               <p className="text-xs text-muted-foreground">
-                Version <span className="font-mono">v{metadata.model_version}</span> ·{" "}
-                {metadata.supported_conditions.join(", ")}
+                Version{" "}
+                <span className="font-mono">
+                  {/^\d/.test(metadata.model_version)
+                    ? `v${metadata.model_version}`
+                    : metadata.model_version}
+                </span>{" "}
+                · {conditionsSummary}
               </p>
             </div>
           </div>
@@ -89,9 +116,7 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
                     {metricLabel(key)}
                   </p>
                   <p className="mt-1 font-display text-lg font-semibold text-foreground tabular-nums">
-                    {key === "cv_std"
-                      ? `±${(value * 100).toFixed(1)}%`
-                      : `${(value * 100).toFixed(1)}%`}
+                    {formatMetricDisplay(key, value)}
                   </p>
                 </div>
               ))}
@@ -122,7 +147,10 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
                 {new Date(metadata.training_date).toLocaleDateString()}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Method: {metadata.xai_method.toUpperCase()} TreeExplainer
+                Method:{" "}
+                {metadata.xai_method === "shap"
+                  ? "SHAP TreeExplainer"
+                  : metadata.xai_method.toUpperCase()}
               </p>
             </div>
 
@@ -137,7 +165,7 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
           </div>
 
           {/* Preprocessing & Known Limitations */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className={cn("grid grid-cols-1 gap-6", displayedLimitations.length > 0 && "md:grid-cols-2")}>
             <div>
               <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2.5">
                 Fitted Preprocessing Pipeline
@@ -151,22 +179,24 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
               </ol>
             </div>
 
-            <div>
-              <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2.5 flex items-center gap-1.5">
-                <AlertCircle size={13} /> Known Limitations
-              </h4>
-              <ul className="space-y-1.5">
-                {metadata.known_limitations.map((lim, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed"
-                  >
-                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
-                    {lim}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {displayedLimitations.length > 0 && (
+              <div>
+                <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2.5 flex items-center gap-1.5">
+                  <AlertCircle size={13} /> Known Limitations
+                </h4>
+                <ul className="space-y-1.5">
+                  {displayedLimitations.map((lim, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed"
+                    >
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
+                      {lim}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -181,7 +211,7 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {EVAL_PLOTS.map((plot) => (
+          {plotsToRender.map((plot) => (
             <div key={plot.key} className="rounded-lg border border-border bg-background p-3">
               <p className="text-xs font-medium text-foreground mb-2">{plot.label}</p>
               {failedPlots[plot.key] ? (

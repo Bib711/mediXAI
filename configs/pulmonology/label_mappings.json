@@ -1,0 +1,455 @@
+{
+  "schema_version": "1.0.0",
+  "module": "pulmonology",
+  "encoding_convention": {
+    "positive": 1,
+    "negative": 0,
+    "uncertain_or_missing_masked": -1,
+    "notes": "Values equal to -1 MUST have loss_mask = 0 during training and MUST be excluded from metric computation for that label. Missing labels are NEVER converted to 0."
+  },
+  "default_uncertain_policy": "mask",
+  "non_merging_rules": [
+    {
+      "rule_id": "NM-001",
+      "statement": "lung_mass must NOT be conflated with suspicious_lung_tumor or lung cancer diagnosis.",
+      "rationale": "Radiographic mass (>3 cm) has benign and malignant differentials; definitive diagnosis requires CT and tissue biopsy."
+    },
+    {
+      "rule_id": "NM-002",
+      "statement": "lung_opacity must NOT be merged into pneumonia.",
+      "rationale": "Opacity is a nonspecific radiographic finding encompassing pneumonia, edema, atelectasis, hemorrhage, and infarction."
+    },
+    {
+      "rule_id": "NM-003",
+      "statement": "emphysema must NOT be merged into copd_radiographic_signs or treated as clinical COPD diagnosis.",
+      "rationale": "Emphysema is a structural/radiographic finding; clinical COPD diagnosis requires spirometry (post-bronchodilator FEV1/FVC < 0.70)."
+    },
+    {
+      "rule_id": "NM-004",
+      "statement": "No Finding in one dataset only sets labels explicitly annotated by that dataset to 0.",
+      "rationale": "For example, NIH ChestX-ray14 does not annotate tuberculosis, lung_cavity, or lung_cyst; NIH 'No Finding' leaves those labels masked (-1), not negative (0)."
+    },
+    {
+      "rule_id": "NM-005",
+      "statement": "VinDr-CXR 'Nodule/Mass' and CheXpert 'Lung Lesion' must NOT be split into fine-grained lung_nodule or lung_mass.",
+      "rationale": "Only NIH ChestX-ray14 distinguishes Nodule vs Mass; VinDr and CheXpert populate the broader composite lung_nodule_or_mass target while masking fine-grained lung_nodule and lung_mass."
+    },
+    {
+      "rule_id": "NM-006",
+      "statement": "CheXpert 'Pleural Other' must NOT be merged into pleural_thickening.",
+      "rationale": "'Pleural Other' aggregates heterogeneous pleural findings (thickening, plaque, calcification, fibrosis) not 1:1 equivalent to pleural_thickening."
+    },
+    {
+      "rule_id": "NM-007",
+      "statement": "Asthma and Pulmonary Embolism are excluded from chest X-ray screening outputs.",
+      "rationale": "Standard chest radiographs lack sensitivity/specificity and none of the candidate datasets provide reliable ground-truth annotations."
+    }
+  ],
+  "canonical_labels": [
+    {
+      "id": "atelectasis",
+      "display_name": "Atelectasis",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Volume loss / collapse of lung parenchyma.",
+      "expose_priority": "core",
+      "source_datasets": ["nih_chestxray14", "chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "cardiomegaly",
+      "display_name": "Cardiomegaly",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Enlarged cardiac silhouette; reliable primarily on upright PA projections rather than portable AP views.",
+      "expose_priority": "core",
+      "source_datasets": ["nih_chestxray14", "chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "consolidation",
+      "display_name": "Consolidation",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Alveolar airspace filling (infectious, inflammatory, or non-infectious).",
+      "expose_priority": "core",
+      "source_datasets": ["nih_chestxray14", "chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "pulmonary_edema",
+      "display_name": "Pulmonary Edema",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Interstitial or alveolar fluid accumulation.",
+      "expose_priority": "core",
+      "source_datasets": ["nih_chestxray14", "chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "pleural_effusion",
+      "display_name": "Pleural Effusion",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Fluid collection in the pleural space.",
+      "expose_priority": "core",
+      "source_datasets": ["nih_chestxray14", "chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "pneumonia",
+      "display_name": "Pneumonia Pattern",
+      "semantic_type": "disease_impression",
+      "clinical_note": "Radiographic impression compatible with pneumonia; requires clinical/microbiological correlation.",
+      "expose_priority": "core",
+      "source_datasets": ["nih_chestxray14", "chexpert", "vindr_cxr", "kermany_pneumonia"]
+    },
+    {
+      "id": "pneumothorax",
+      "display_name": "Pneumothorax",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Air in the pleural cavity; high clinical urgency finding.",
+      "expose_priority": "core",
+      "source_datasets": ["nih_chestxray14", "chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "infiltration",
+      "display_name": "Pulmonary Infiltration",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Nonspecific radiographic infiltrate (not annotated in CheXpert).",
+      "expose_priority": "extended",
+      "source_datasets": ["nih_chestxray14", "vindr_cxr"]
+    },
+    {
+      "id": "emphysema",
+      "display_name": "Emphysema Pattern",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Hyperinflation/lucency pattern; radiographic sign only, does not diagnose clinical COPD.",
+      "expose_priority": "extended",
+      "source_datasets": ["nih_chestxray14", "vindr_cxr"]
+    },
+    {
+      "id": "pulmonary_fibrosis",
+      "display_name": "Pulmonary Fibrosis",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Reticular/fibrotic parenchymal scarring.",
+      "expose_priority": "extended",
+      "source_datasets": ["nih_chestxray14", "vindr_cxr"]
+    },
+    {
+      "id": "pleural_thickening",
+      "display_name": "Pleural Thickening",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Focal or diffuse thickening of the pleura.",
+      "expose_priority": "extended",
+      "source_datasets": ["nih_chestxray14", "vindr_cxr"]
+    },
+    {
+      "id": "hernia",
+      "display_name": "Diaphragmatic / Hiatal Hernia",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Rare finding (~227 cases in NIH); subject to strict minimum-support release gating.",
+      "expose_priority": "conditional_low_support",
+      "source_datasets": ["nih_chestxray14"]
+    },
+    {
+      "id": "lung_nodule",
+      "display_name": "Lung Nodule",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Focal pulmonary lesion <=3 cm (annotated separately only in NIH).",
+      "expose_priority": "extended",
+      "source_datasets": ["nih_chestxray14"]
+    },
+    {
+      "id": "lung_mass",
+      "display_name": "Lung Mass",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Pulmonary lesion >3 cm; benign or malignant differential (annotated separately only in NIH).",
+      "expose_priority": "extended",
+      "source_datasets": ["nih_chestxray14"]
+    },
+    {
+      "id": "lung_nodule_or_mass",
+      "display_name": "Pulmonary Nodule / Mass / Lesion",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Harmonized focal lung lesion class across NIH (Nodule|Mass), VinDr (Nodule/Mass), and CheXpert (Lung Lesion).",
+      "expose_priority": "core",
+      "source_datasets": ["nih_chestxray14", "chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "lung_opacity",
+      "display_name": "Lung Opacity",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Nonspecific increased parenchymal attenuation; distinct from pneumonia.",
+      "expose_priority": "core",
+      "source_datasets": ["chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "interstitial_lung_disease",
+      "display_name": "Interstitial Lung Disease Pattern (ILD)",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Diffuse interstitial pattern; HRCT required for ILD subtyping.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "lung_cavity",
+      "display_name": "Lung Cavity",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Gas-filled lucency within consolidation/mass/nodule.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "lung_cyst",
+      "display_name": "Lung Cyst",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Thin-walled air-containing parenchymal lucency.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "pulmonary_calcification",
+      "display_name": "Thoracic / Pulmonary Calcification",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Calcific density annotated in VinDr-CXR.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "tuberculosis",
+      "display_name": "Tuberculosis Screening Pattern",
+      "semantic_type": "disease_impression",
+      "clinical_note": "Radiographic signs compatible with pulmonary TB; microbiological testing (GeneXpert/sputum) required.",
+      "expose_priority": "specialist_tb",
+      "source_datasets": ["shenzhen_tb", "montgomery_tb", "vindr_cxr"]
+    },
+    {
+      "id": "enlarged_cardiomediastinum",
+      "display_name": "Enlarged Cardiomediastinum",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Widened cardiomediastinal contour.",
+      "expose_priority": "extended",
+      "source_datasets": ["chexpert"]
+    },
+    {
+      "id": "aortic_enlargement",
+      "display_name": "Aortic Enlargement",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Prominent or tortuous thoracic aorta silhouette.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "mediastinal_shift",
+      "display_name": "Mediastinal Shift",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Displacement of mediastinal structures.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "enlarged_pulmonary_artery",
+      "display_name": "Enlarged Pulmonary Artery",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Prominent central pulmonary arterial shadow.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "rib_or_clavicle_fracture",
+      "display_name": "Thoracic Bone Fracture",
+      "semantic_type": "radiographic_finding",
+      "clinical_note": "Rib, clavicle, or thoracic skeletal fracture.",
+      "expose_priority": "extended",
+      "source_datasets": ["chexpert", "vindr_cxr"]
+    },
+    {
+      "id": "copd_radiographic_signs",
+      "display_name": "COPD-Related Radiographic Impression",
+      "semantic_type": "radiographic_impression_disclaimer_required",
+      "clinical_note": "Mapped strictly from VinDr-CXR global 'COPD' impression. Cannot establish COPD without spirometry.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "suspicious_lung_tumor",
+      "display_name": "Suspicious Thoracic Mass / Tumor Impression",
+      "semantic_type": "radiographic_impression_disclaimer_required",
+      "clinical_note": "Mapped strictly from VinDr-CXR global 'Lung tumor' impression. Does NOT diagnose malignancy; CT and biopsy required.",
+      "expose_priority": "conditional_vindr",
+      "source_datasets": ["vindr_cxr"]
+    },
+    {
+      "id": "support_devices",
+      "display_name": "Support Devices",
+      "semantic_type": "clinical_context_non_disease",
+      "clinical_note": "Lines, tubes, pacemakers, or catheters; included to audit and reduce shortcut confounding.",
+      "expose_priority": "auxiliary_confounder",
+      "source_datasets": ["chexpert"]
+    }
+  ],
+  "dataset_mappings": {
+    "nih_chestxray14": {
+      "original_14_canonical_labels": [
+        "atelectasis",
+        "cardiomegaly",
+        "consolidation",
+        "pulmonary_edema",
+        "pleural_effusion",
+        "pneumonia",
+        "pneumothorax",
+        "infiltration",
+        "emphysema",
+        "pulmonary_fibrosis",
+        "pleural_thickening",
+        "hernia",
+        "lung_nodule",
+        "lung_mass"
+      ],
+      "derived_composite_labels": {
+        "lung_nodule_or_mass": "Derived logical OR of original NIH labels Nodule and Mass for multi-dataset harmonization (CheXpert Lung Lesion, VinDr Nodule/Mass); NOT an independent original 15th NIH dataset label."
+      },
+      "annotated_canonical_labels": [
+        "atelectasis",
+        "cardiomegaly",
+        "consolidation",
+        "pulmonary_edema",
+        "pleural_effusion",
+        "pneumonia",
+        "pneumothorax",
+        "infiltration",
+        "emphysema",
+        "pulmonary_fibrosis",
+        "pleural_thickening",
+        "hernia",
+        "lung_nodule",
+        "lung_mass",
+        "lung_nodule_or_mass"
+      ],
+      "direct_map": {
+        "Atelectasis": ["atelectasis"],
+        "Cardiomegaly": ["cardiomegaly"],
+        "Consolidation": ["consolidation"],
+        "Edema": ["pulmonary_edema"],
+        "Effusion": ["pleural_effusion"],
+        "Pneumonia": ["pneumonia"],
+        "Pneumothorax": ["pneumothorax"],
+        "Infiltration": ["infiltration"],
+        "Emphysema": ["emphysema"],
+        "Fibrosis": ["pulmonary_fibrosis"],
+        "Pleural_Thickening": ["pleural_thickening"],
+        "Hernia": ["hernia"],
+        "Nodule": ["lung_nodule", "lung_nodule_or_mass"],
+        "Mass": ["lung_mass", "lung_nodule_or_mass"]
+      },
+      "no_finding_token": "No Finding",
+      "uncertain_policy": "not_applicable",
+      "evidence": "Wang et al. (2017) CVPR NLP-mined 14 labels + No Finding in Data_Entry_2017.csv; 1024x1024 PNGs."
+    },
+    "chexpert": {
+      "annotated_canonical_labels": [
+        "atelectasis",
+        "cardiomegaly",
+        "consolidation",
+        "pulmonary_edema",
+        "pleural_effusion",
+        "pneumonia",
+        "pneumothorax",
+        "lung_nodule_or_mass",
+        "lung_opacity",
+        "enlarged_cardiomediastinum",
+        "rib_or_clavicle_fracture",
+        "support_devices"
+      ],
+      "direct_map": {
+        "Atelectasis": ["atelectasis"],
+        "Cardiomegaly": ["cardiomegaly"],
+        "Consolidation": ["consolidation"],
+        "Edema": ["pulmonary_edema"],
+        "Pleural Effusion": ["pleural_effusion"],
+        "Pneumonia": ["pneumonia"],
+        "Pneumothorax": ["pneumothorax"],
+        "Lung Lesion": ["lung_nodule_or_mass"],
+        "Lung Opacity": ["lung_opacity"],
+        "Enlarged Cardiomediastinum": ["enlarged_cardiomediastinum"],
+        "Fracture": ["rib_or_clavicle_fracture"],
+        "Support Devices": ["support_devices"]
+      },
+      "ignored_source_columns": ["Pleural Other"],
+      "no_finding_column": "No Finding",
+      "uncertain_value": -1.0,
+      "uncertain_policy_default": "mask",
+      "blank_value_policy": "zero_for_chexpert_annotated_columns",
+      "evidence": "Irvin et al. (2019) AAAI CheXpert rule-based labeler (1=positive, 0=negative, -1=uncertain, blank=unmentioned -> 0 for CheXpert-annotated columns while non-CheXpert labels remain masked -1)."
+    },
+    "vindr_cxr": {
+      "annotated_canonical_labels": [
+        "atelectasis",
+        "cardiomegaly",
+        "consolidation",
+        "pulmonary_edema",
+        "pleural_effusion",
+        "pneumonia",
+        "pneumothorax",
+        "infiltration",
+        "emphysema",
+        "pulmonary_fibrosis",
+        "pleural_thickening",
+        "lung_nodule_or_mass",
+        "lung_opacity",
+        "interstitial_lung_disease",
+        "lung_cavity",
+        "lung_cyst",
+        "pulmonary_calcification",
+        "tuberculosis",
+        "aortic_enlargement",
+        "mediastinal_shift",
+        "enlarged_pulmonary_artery",
+        "rib_or_clavicle_fracture",
+        "copd_radiographic_signs",
+        "suspicious_lung_tumor"
+      ],
+      "direct_map": {
+        "Atelectasis": ["atelectasis"],
+        "Cardiomegaly": ["cardiomegaly"],
+        "Consolidation": ["consolidation"],
+        "Edema": ["pulmonary_edema"],
+        "Pleural effusion": ["pleural_effusion"],
+        "Pneumonia": ["pneumonia"],
+        "Pneumothorax": ["pneumothorax"],
+        "Infiltration": ["infiltration"],
+        "Emphysema": ["emphysema"],
+        "Pulmonary fibrosis": ["pulmonary_fibrosis"],
+        "Pleural thickening": ["pleural_thickening"],
+        "Nodule/Mass": ["lung_nodule_or_mass"],
+        "Lung opacity": ["lung_opacity"],
+        "ILD": ["interstitial_lung_disease"],
+        "Lung cavity": ["lung_cavity"],
+        "Lung cyst": ["lung_cyst"],
+        "Calcification": ["pulmonary_calcification"],
+        "Tuberculosis": ["tuberculosis"],
+        "Aortic enlargement": ["aortic_enlargement"],
+        "Mediastinal shift": ["mediastinal_shift"],
+        "Enlarged PA": ["enlarged_pulmonary_artery"],
+        "Rib fracture": ["rib_or_clavicle_fracture"],
+        "Clavicle fracture": ["rib_or_clavicle_fracture"],
+        "COPD": ["copd_radiographic_signs"],
+        "Lung tumor": ["suspicious_lung_tumor"]
+      },
+      "ignored_source_labels": ["Other lesion", "Other diseases"],
+      "no_finding_token": "No finding",
+      "multi_reader_aggregation_rule": "Training set has 3 independent radiologists per scan (configurable majority >=2/3 or any >=1/3); test set has 5-radiologist consensus.",
+      "evidence": "Nguyen et al. (2022) Scientific Data VinDr-CXR v1.0.0 (22 local bbox labels + 6 global impressions)."
+    },
+    "shenzhen_tb": {
+      "annotated_canonical_labels": ["tuberculosis"],
+      "binary_target": "tuberculosis",
+      "normal_sets_annotated_negative": true,
+      "evidence": "Jaeger et al. (2014) IEEE TMI NLM Shenzhen CXR set (336 TB, 326 Normal PA radiographs); non-TB findings unannotated -> masked (-1)."
+    },
+    "montgomery_tb": {
+      "annotated_canonical_labels": ["tuberculosis"],
+      "binary_target": "tuberculosis",
+      "normal_sets_annotated_negative": true,
+      "evidence": "Jaeger et al. (2014) IEEE TMI NLM Montgomery County CXR set (58 TB, 80 Normal PA radiographs); non-TB findings unannotated -> masked (-1)."
+    },
+    "kermany_pneumonia": {
+      "annotated_canonical_labels": ["pneumonia"],
+      "binary_target": "pneumonia",
+      "pediatric_only": true,
+      "include_in_adult_general_training_by_default": false,
+      "evidence": "Kermany et al. (2018) Cell pediatric cohort (ages 1-5, AP views); kept isolated as pediatric benchmark / optional ablation due to age and projection domain shift."
+    }
+  }
+}
