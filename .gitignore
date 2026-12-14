@@ -74,6 +74,8 @@ models/artifacts/*
 !models/artifacts/pulmonology/.gitkeep
 !models/artifacts/pulmonology/metadata.json
 models/artifacts/pulmonology/*/
+!models/artifacts/pulmonology/joint15-tbx11k/
+!models/artifacts/pulmonology/joint15-tbx11k/**
 models/evaluation/*
 !models/evaluation/.gitkeep
 !models/evaluation/cardiology/

@@ -17,6 +17,7 @@ cd apps/api
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1        # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt -r requirements-ml.txt -r requirements-dev.txt
+pip install --index-url https://download.pytorch.org/whl/cpu -r requirements-dl.txt
 Copy-Item .env.example .env          # Linux/macOS: cp .env.example .env
 ```
 
