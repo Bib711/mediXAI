@@ -1,0 +1,57 @@
+{
+  "comparison_split": "official TBX11K validation; cutoff fit on an internal training split",
+  "training_target": "active tuberculosis including active-and-latent; latent-only excluded",
+  "calibration_sensitivity_target": 0.9090909090909091,
+  "pilot_frozen_cutoff": {
+    "cutoff": 0.7,
+    "auroc": 0.8693256630509749,
+    "average_precision": 0.5409558835255635,
+    "sensitivity": 0.8780487804878049,
+    "specificity": 0.6484575835475579,
+    "false_positives": {
+      "healthy": {
+        "flagged": 118,
+        "negative": 800
+      },
+      "sick_non_tb": {
+        "flagged": 429,
+        "negative": 756
+      }
+    }
+  },
+  "pilot_matched_calibration_sensitivity": {
+    "cutoff": 0.7655186763418667,
+    "auroc": 0.8693256630509749,
+    "average_precision": 0.5409558835255635,
+    "sensitivity": 0.8475609756097561,
+    "specificity": 0.7217223650385605,
+    "false_positives": {
+      "healthy": {
+        "flagged": 83,
+        "negative": 800
+      },
+      "sick_non_tb": {
+        "flagged": 350,
+        "negative": 756
+      }
+    }
+  },
+  "updated_tb_output": {
+    "cutoff": 0.18710273504257202,
+    "auroc": 0.9745634522540598,
+    "average_precision": 0.9082356303160609,
+    "sensitivity": 0.8841463414634146,
+    "specificity": 0.967866323907455,
+    "false_positives": {
+      "healthy": {
+        "flagged": 7,
+        "negative": 800
+      },
+      "sick_non_tb": {
+        "flagged": 43,
+        "negative": 756
+      }
+    }
+  },
+  "unchanged_other_logits": 14
+}

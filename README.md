@@ -184,6 +184,7 @@ cd apps\api
 python -m venv .venv
 .\.venv\Scripts\python -m pip install --upgrade pip
 .\.venv\Scripts\pip install -r requirements.txt -r requirements-ml.txt -r requirements-dev.txt
+.\.venv\Scripts\pip install --index-url https://download.pytorch.org/whl/cpu -r requirements-dl.txt
 Copy-Item .env.example .env
 .\.venv\Scripts\alembic upgrade head
 .\.venv\Scripts\uvicorn app.main:app --reload --port 8000
@@ -199,6 +200,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt -r requirements-ml.txt -r requirements-dev.txt
+pip install --index-url https://download.pytorch.org/whl/cpu -r requirements-dl.txt
 cp .env.example .env
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000

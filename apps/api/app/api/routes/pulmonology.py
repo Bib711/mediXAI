@@ -26,7 +26,6 @@ from app.services.pulmonology_feedback_service import (
     PulmonologyFeedbackRequest,
     PulmonologyFeedbackService,
 )
-from app.specialties.pulmonology.module import PulmonologyModule
 from app.specialties.pulmonology.review_store import get_pulmonology_ticket_store
 from app.specialties.pulmonology.validator import validate_cxr_upload
 
@@ -63,6 +62,8 @@ async def predict_pulmonology_image(
             "pulmonology",
             "Pulmonology model is not loaded.",
         )
+
+    from app.specialties.pulmonology.module import PulmonologyModule
 
     module = registry.get("pulmonology")
     if not isinstance(module, PulmonologyModule):

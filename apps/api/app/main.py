@@ -124,9 +124,14 @@ async def lifespan(app: FastAPI):
             await _seed_model_registry_record(pulm)
             logger.info("Pulmonology research demo module registered successfully")
         except FileNotFoundError as e:
-            logger.warning(f"Pulmonology model not found, skipping demo registration: {e}")
+            logger.warning(f"Pulmonology model not found, skipping registration: {e}")
+        except ModuleNotFoundError as e:
+            logger.warning(
+                f"Pulmonology DL dependency missing ({e}); install with "
+                "'pip install --index-url https://download.pytorch.org/whl/cpu -r requirements-dl.txt'"
+            )
         except Exception as e:
-            logger.error(f"Failed to load pulmonology research demo module: {e}")
+            logger.error(f"Failed to load pulmonology module: {e}")
 
     yield
 

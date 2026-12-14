@@ -18,10 +18,10 @@ class Settings(BaseSettings):
     )
     model_base_path: str = Field(default="../../models", alias="MEDIXAI_MODEL_PATH")
     pulmonology_demo_enabled: bool = Field(
-        default=False, alias="MEDIXAI_PULMONOLOGY_DEMO_ENABLED"
+        default=True, alias="MEDIXAI_PULMONOLOGY_DEMO_ENABLED"
     )
     pulmonology_model_dir: str = Field(
-        default="../../models/artifacts/pulmonology/1.0.0-nih-full-v3",
+        default="../../models/artifacts/pulmonology/joint15-tbx11k",
         alias="MEDIXAI_PULMONOLOGY_MODEL_DIR",
     )
     pulmonology_device: str = Field(default="cpu", alias="MEDIXAI_PULMONOLOGY_DEVICE")
