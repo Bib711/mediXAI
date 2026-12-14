@@ -8,6 +8,7 @@ import type { SpecialtyInfo } from "../../api/types";
 export function SpecialtyCard({ specialty }: { specialty: SpecialtyInfo }) {
   const meta = getSpecialtyMeta(specialty.name);
   const isActive = specialty.status === "active";
+  const isDemo = Boolean(specialty.demo_enabled) && specialty.name !== "pulmonology";
   const displayName = specialty.display_name ?? meta.label;
   const modality = specialty.modality ?? meta.modality;
   const description = specialty.description ?? meta.description;
@@ -33,7 +34,12 @@ export function SpecialtyCard({ specialty }: { specialty: SpecialtyInfo }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-lg font-semibold text-foreground">{displayName}</h3>
-            {isActive ? (
+            {isActive && isDemo ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                Research Demo
+              </span>
+            ) : isActive ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Active
@@ -54,7 +60,10 @@ export function SpecialtyCard({ specialty }: { specialty: SpecialtyInfo }) {
               <>
                 <span className="text-border">·</span>
                 <span className="font-mono text-foreground">
-                  v{specialty.model_version} ({specialty.model_type})
+                  {/^\d/.test(specialty.model_version)
+                    ? `v${specialty.model_version}`
+                    : specialty.model_version}{" "}
+                  ({specialty.model_type})
                 </span>
               </>
             )}
@@ -65,7 +74,7 @@ export function SpecialtyCard({ specialty }: { specialty: SpecialtyInfo }) {
       {isActive ? (
         <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-border">
           <Link to={`/predict/${specialty.name}`} className="btn-primary">
-            Open Prediction Workspace
+            {isDemo ? "Open Research Demo" : "Open Prediction Workspace"}
             <ArrowRight size={13} />
           </Link>
           <Link to={`/models/${specialty.name}`} className="btn-secondary">

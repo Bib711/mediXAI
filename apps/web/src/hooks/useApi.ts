@@ -8,12 +8,14 @@ import {
   type UseQueryOptions,
 } from "@tanstack/react-query";
 import * as api from "../api/client";
+import * as pulmonologyReviewApi from "../api/pulmonologyReview";
 import type {
   HealthResponse,
   PatientCreate,
   PatientUpdate,
   AssessmentCreateRequest,
   FeedbackRequest,
+  PulmonologyFeedbackRequest,
 } from "../api/types";
 
 export const queryKeys = {
@@ -50,14 +52,14 @@ export function useSpecialties() {
   });
 }
 
-export function useSpecialtySchema(name: string) {
+export function useSpecialtySchema(name: string, enabled = true) {
   return useQuery({
     queryKey: queryKeys.specialtySchema(name),
     queryFn: async () => {
       const res = await api.getSpecialtySchema(name);
       return res.data;
     },
-    enabled: !!name,
+    enabled: !!name && enabled,
     staleTime: 5 * 60_000,
   });
 }
@@ -205,14 +207,14 @@ export function useGenerateReport() {
   });
 }
 
-export function useDocumentProfile(name: string) {
+export function useDocumentProfile(name: string, enabled = true) {
   return useQuery({
     queryKey: queryKeys.documentProfile(name),
     queryFn: async () => {
       const res = await api.getDocumentProfile(name);
       return res.data;
     },
-    enabled: !!name,
+    enabled: !!name && enabled,
     staleTime: 5 * 60_000,
     retry: false,
   });
@@ -221,5 +223,18 @@ export function useDocumentProfile(name: string) {
 export function useExtractDocuments(specialty: string) {
   return useMutation({
     mutationFn: (files: File[]) => api.extractSpecialtyDocuments(specialty, files),
+  });
+}
+
+export function usePredictPulmonologyImage() {
+  return useMutation({
+    mutationFn: (file: File) => api.predictPulmonologyImage(file),
+  });
+}
+
+export function useSubmitPulmonologyFeedback() {
+  return useMutation({
+    mutationFn: (body: PulmonologyFeedbackRequest) =>
+      pulmonologyReviewApi.submitPulmonologyFeedback(body),
   });
 }

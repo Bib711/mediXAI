@@ -540,6 +540,49 @@
         }
       }
     },
+    "/api/v1/specialties/pulmonology/predict-image": {
+      "post": {
+        "tags": [
+          "pulmonology"
+        ],
+        "summary": "Run ephemeral Pulmonology research demo inference on a chest X-ray image",
+        "description": "Validate and infer calibrated research scores for a chest X-ray without logging or persistence.",
+        "operationId": "predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Predict Pulmonology Image Api V1 Specialties Pulmonology Predict Image Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/specialties/{name}/documents/profile": {
       "get": {
         "tags": [
@@ -956,6 +999,21 @@
           "files"
         ],
         "title": "Body_extract_specialty_documents_api_v1_specialties__name__documents_extract_post"
+      },
+      "Body_predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File",
+            "description": "Chest X-ray image file in JPEG (.jpg, .jpeg) or PNG (.png) format."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post"
       },
       "FeedbackRequest": {
         "properties": {

@@ -15,9 +15,11 @@ import {
   useDocumentProfile,
   useExtractDocuments,
   useGenerateReport,
+  usePredictPulmonologyImage,
   useSpecialties,
   useSpecialtyMetadata,
   useSpecialtySchema,
+  useSubmitPulmonologyFeedback,
 } from "../hooks/useApi";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
@@ -39,12 +41,25 @@ import {
 import { PredictionResultCard } from "../components/prediction/PredictionResultCard";
 import { ExplanationView } from "../components/prediction/ExplanationView";
 import { FeedbackForm } from "../components/prediction/FeedbackForm";
+import { PulmonologyUploadPanel } from "../components/pulmonology/PulmonologyUploadPanel";
+import { PulmonologyResultsPanel } from "../components/pulmonology/PulmonologyResultsPanel";
+import {
+  clearStoredReviewerSession,
+  createPulmonologyDemoSession,
+  getStoredReviewerSession,
+  isReviewerExplicitlySignedOut,
+  setStoredReviewerSession,
+} from "../api/pulmonologyReview";
 import { getSpecialtyMeta } from "../lib/constants";
 import type {
   ExtractedField,
   Patient,
   PredictionResponseData,
   ProcessedDocument,
+  PulmonologyFeedbackData,
+  PulmonologyFeedbackRequest,
+  PulmonologyPredictionData,
+  ReviewerSession,
 } from "../api/types";
 
 export function PredictionWorkspacePage() {
@@ -78,21 +93,65 @@ export function PredictionWorkspacePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeSpecialty, firstActiveName]);
 
+  const isPulmonology = selectedSpecialty === "pulmonology";
+  const selectedSpecInfo = allSpecialties.find((s) => s.name === selectedSpecialty);
+  const isPulmonologyDemoActive =
+    isPulmonology &&
+    selectedSpecInfo?.status === "active" &&
+    selectedSpecInfo?.demo_enabled !== false;
+
+  const [pulmonologyResult, setPulmonologyResult] = useState<{
+    data: PulmonologyPredictionData;
+    processingTime?: number | null;
+  } | null>(null);
+  const [pulmonologyReview, setPulmonologyReview] = useState<PulmonologyFeedbackData | null>(null);
+  const [reviewerSession, setReviewerSession] = useState<ReviewerSession | null>(() =>
+    getStoredReviewerSession()
+  );
+
   const {
     data: schema,
     isLoading: loadingSchema,
     isError: schemaError,
     error: schemaErr,
     refetch: refetchSchema,
-  } = useSpecialtySchema(selectedSpecialty);
+  } = useSpecialtySchema(selectedSpecialty, !isPulmonology);
 
-  const { data: metadata } = useSpecialtyMetadata(selectedSpecialty);
-  const { data: documentProfile } = useDocumentProfile(selectedSpecialty);
+  const { data: metadata } = useSpecialtyMetadata(
+    selectedSpecialty,
+  );
+  const { data: documentProfile } = useDocumentProfile(selectedSpecialty, !isPulmonology);
 
   const createPrediction = useCreatePrediction();
   const createPatient = useCreatePatient();
   const generateReport = useGenerateReport();
   const extractDocuments = useExtractDocuments(selectedSpecialty);
+  const predictPulmonologyImage = usePredictPulmonologyImage();
+  const submitPulmonologyFeedback = useSubmitPulmonologyFeedback();
+
+  useEffect(() => {
+    if (!isPulmonologyDemoActive) return;
+    const existing = getStoredReviewerSession();
+    if (existing) {
+      setReviewerSession(existing);
+      return;
+    }
+    if (isReviewerExplicitlySignedOut()) return;
+
+    let cancelled = false;
+    void createPulmonologyDemoSession()
+      .then((res) => {
+        if (cancelled) return;
+        setStoredReviewerSession(res.data);
+        setReviewerSession(res.data);
+      })
+      .catch(() => {
+        // Keep unauthenticated state cleanly if session endpoint is disabled or offline.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isPulmonologyDemoActive]);
 
   const [uploadedDocuments, setUploadedDocuments] = useState<ProcessedDocument[]>([]);
   const [reviewDecisions, setReviewDecisions] = useState<Record<string, FieldReviewDecision>>({});
@@ -405,6 +464,47 @@ export function PredictionWorkspacePage() {
     }
   };
 
+  const handlePulmonologySubmit = async (file: File) => {
+    setPulmonologyResult(null);
+    setPulmonologyReview(null);
+    submitPulmonologyFeedback.reset();
+    try {
+      const res = await predictPulmonologyImage.mutateAsync(file);
+      setPulmonologyResult({
+        data: res.data,
+        processingTime: res.meta?.processing_time_ms,
+      });
+    } catch {
+      // Displayed via predictPulmonologyImage.error
+    }
+  };
+
+  const clearPulmonologyWorkspace = () => {
+    setPulmonologyResult(null);
+    setPulmonologyReview(null);
+    predictPulmonologyImage.reset();
+    submitPulmonologyFeedback.reset();
+  };
+
+  const handleSignOutReviewer = () => {
+    clearStoredReviewerSession(true);
+    setReviewerSession(null);
+  };
+
+  const handleSignInDemoReviewer = async () => {
+    const res = await createPulmonologyDemoSession();
+    setStoredReviewerSession(res.data);
+    setReviewerSession(res.data);
+  };
+
+  const handleSubmitPulmonologyReview = async (
+    payload: PulmonologyFeedbackRequest
+  ): Promise<PulmonologyFeedbackData> => {
+    const res = await submitPulmonologyFeedback.mutateAsync(payload);
+    setPulmonologyReview(res.data);
+    return res.data;
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Row: Title + Compact Specialty Selector Tabs */}
@@ -414,7 +514,9 @@ export function PredictionWorkspacePage() {
             Prediction Workspace
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Schema-driven assessment with real-time SHAP feature attribution and clinician sign-off.
+            {isPulmonology
+              ? "Chest X-ray evaluation workspace with multi-label scoring, Grad-CAM/LIME explanations, and clinician review."
+              : "Schema-driven assessment with real-time SHAP feature attribution and clinician sign-off."}
           </p>
         </div>
 
@@ -451,6 +553,7 @@ export function PredictionWorkspacePage() {
                   onClick={() => {
                     setSelectedSpecialty(spec.name);
                     setLatestResult(null);
+                    clearPulmonologyWorkspace();
                     clearDocumentWorkspace();
                     handleResetFormAll();
                     navigate(`/predict/${spec.name}`, { replace: true });
@@ -461,8 +564,19 @@ export function PredictionWorkspacePage() {
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      spec.demo_enabled && spec.name !== "pulmonology"
+                        ? "bg-amber-500"
+                        : "bg-accent-500"
+                    }`}
+                  />
                   <span>{spec.display_name ?? meta.label}</span>
+                  {spec.demo_enabled && spec.name !== "pulmonology" && (
+                    <span className="rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-mono uppercase text-amber-700 dark:text-amber-300">
+                      Demo
+                    </span>
+                  )}
                 </button>
               );
             })
@@ -470,8 +584,59 @@ export function PredictionWorkspacePage() {
         </div>
       </div>
 
-      {/* 12-Column Split Clinical Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      {isPulmonology ? (
+        loadingSpecs ? (
+          <LoadingState text="Checking Pulmonology availability..." />
+        ) : !isPulmonologyDemoActive ? (
+          <EmptyState
+            title="Pulmonology Workspace Unavailable"
+            action={
+              <Link to="/predict/cardiology" className="btn-primary">
+                Return to Cardiology Workspace
+              </Link>
+            }
+          >
+            Pulmonology chest X-ray inference is not currently enabled in this configuration. Set{" "}
+            <code className="font-mono">MEDIXAI_PULMONOLOGY_DEMO_ENABLED=true</code> locally and
+            restart the FastAPI server to enable it.
+          </EmptyState>
+        ) : (
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div className="xl:col-span-7 space-y-5">
+              <PulmonologyUploadPanel
+                modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
+                labelCount={selectedSpecInfo?.research_labels?.length ?? 14}
+                releaseNote={metadata?.known_limitations?.[0]}
+                isSubmitting={predictPulmonologyImage.isPending}
+                serverError={
+                  predictPulmonologyImage.isError
+                    ? predictPulmonologyImage.error.message
+                    : null
+                }
+                onSubmitFile={handlePulmonologySubmit}
+                onClearAll={clearPulmonologyWorkspace}
+              />
+            </div>
+
+            <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5">
+              <PulmonologyResultsPanel
+                result={pulmonologyResult}
+                modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
+                modelType={metadata?.model_type ?? selectedSpecInfo?.model_type}
+                labelCount={selectedSpecInfo?.research_labels?.length ?? 14}
+                reviewerSession={reviewerSession}
+                onSignOutReviewer={handleSignOutReviewer}
+                onSignInDemoReviewer={handleSignInDemoReviewer}
+                onSubmitReview={handleSubmitPulmonologyReview}
+                recordedReview={pulmonologyReview}
+                onReviewRecorded={setPulmonologyReview}
+              />
+            </div>
+          </div>
+        )
+      ) : (
+        /* 12-Column Split Clinical Workspace */
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left Column (7 cols): Patient Intake + Report Intelligence + Dynamic Schema Form */}
         <div className="xl:col-span-7 space-y-5">
           <PatientSelector
@@ -677,14 +842,23 @@ export function PredictionWorkspacePage() {
           )}
         </div>
       </div>
+      )}
 
       {/* Subtle footer status row */}
       {metadata && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground pt-2 border-t border-border">
           <span className="inline-flex items-center gap-1.5">
             <Activity size={12} className="text-accent-500" />
-            Model: {metadata.model_type} v{metadata.model_version} ·{" "}
-            {schema ? `${Object.keys(schema.properties ?? {}).length} schema features` : metadata.xai_method.toUpperCase()}
+            Model: {metadata.model_type}{" "}
+            {/^\d/.test(metadata.model_version)
+              ? `v${metadata.model_version}`
+              : metadata.model_version}{" "}
+            ·{" "}
+            {isPulmonology
+              ? `${selectedSpecInfo?.research_labels?.length ?? 14} findings`
+              : schema
+              ? `${Object.keys(schema.properties ?? {}).length} schema features`
+              : metadata.xai_method.toUpperCase()}
           </span>
           <span>
             Dataset: {metadata.dataset_name} ({metadata.dataset_size} records)

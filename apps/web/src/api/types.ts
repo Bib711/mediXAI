@@ -106,9 +106,13 @@ export interface SpecialtyInfo {
   modality?: string;
   description?: string;
   status: "active" | "planned" | "not_configured" | "error";
+  input_mode?: "tabular" | "image";
+  demo_enabled?: boolean;
+  clinical_release_status?: string;
   model_version?: string | null;
   model_type?: string | null;
   supported_conditions?: string[];
+  research_labels?: string[];
 }
 
 export interface SchemaProperty {
@@ -398,4 +402,101 @@ export interface DocumentExtractionBatch {
   conflicts: DocumentConflict[];
   suggested_values: Record<string, number | string>;
   warnings: string[];
+}
+
+// ── Pulmonology Research Demo ───────────────────────
+export interface PulmonologyScoreItem {
+  label_id: string;
+  display_name: string;
+  calibrated_score: number;
+  raw_logit: number;
+  temperature: number;
+  bias: number;
+  frozen_threshold: number;
+  above_frozen_threshold: boolean;
+  clinical_release_status: string;
+  clinical_release_reasons: string[];
+}
+
+export interface PulmonologyPredictionSummary {
+  headline_status: "threshold_met" | "below_threshold";
+  headline_label: string;
+  cutoff_label?: string;
+  top_finding_above_cutoff?: boolean;
+  top_finding: PulmonologyScoreItem | null;
+  cleared_findings?: PulmonologyScoreItem[];
+  other_cleared_findings: PulmonologyScoreItem[];
+  cleared_count: number;
+  total_findings: number;
+}
+
+export interface PulmonologyPredictionData {
+  review_id?: string;
+  specialty: string;
+  mode: string;
+  demo_banner: string;
+  clinical_release_approved: boolean;
+  release_status: string;
+  release_note: string;
+  model_version: string;
+  backbone: string;
+  device: string;
+  artifact_hash: string;
+  preprocessing: {
+    resolution: number;
+    normalization: string;
+    preserve_aspect_ratio: boolean;
+    pad_value: number;
+    mask_border_fraction: number;
+  };
+  ordered_labels: string[];
+  scores: PulmonologyScoreItem[];
+  ranked_scores?: PulmonologyScoreItem[];
+  summary?: PulmonologyPredictionSummary;
+  calibrated_scores: Record<string, number>;
+  image_explanation?: {
+    label_id: string;
+    grad_cam: string | null;
+    lime: string | null;
+    lime_status?: "ok" | "unreliable" | "unavailable";
+    lime_fit_r2?: number | null;
+    lime_score_range?: number | null;
+    lime_message?: string | null;
+  } | null;
+  disclaimers: string[];
+}
+
+export type PulmonologyReviewDecision = "accept" | "reject" | "correct";
+
+export interface PulmonologyFeedbackRequest {
+  review_id: string;
+  decision: PulmonologyReviewDecision;
+  corrected_finding?: string | null;
+  comments?: string | null;
+}
+
+export interface PulmonologyFeedbackData {
+  feedback_id: string;
+  review_id: string;
+  finding_label_id: string;
+  finding_display_name: string;
+  score: number;
+  model_version: string;
+  artifact_hash: string;
+  decision: PulmonologyReviewDecision;
+  corrected_finding: string | null;
+  comments: string | null;
+  reviewer_id: string;
+  review_status: string;
+  created_at: string;
+}
+
+export interface ReviewerSession {
+  token: string;
+  user: {
+    user_id: string;
+    name: string;
+    email: string;
+    role: string;
+  };
 }

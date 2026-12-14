@@ -23,6 +23,7 @@ apps/web/vitest.config.d.ts
 
 # Runtime databases, generated reports, and logs
 *.db
+*.db-journal
 *.db-shm
 *.db-wal
 *.sqlite
@@ -37,10 +38,15 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+/mediXAI/
 
 # Future medical imaging raw media, clinical report uploads & external large datasets
 datasets/
+data/chest_xray/
+data/pulmonology/
 uploads/
+storage/
+.kaggle/
 *.pdf
 !samples/*.pdf
 *.dcm
@@ -49,15 +55,30 @@ uploads/
 *.png
 *.jpg
 *.jpeg
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.tar.gz
+*.zip
 
 # Model Artifacts & Evaluation Outputs
 # Track Phase 1 Cardiology artifact & evaluation plots for out-of-the-box predictions;
-# ignore future heavier specialty models/plots by default unless explicitly tracked.
+# ignore heavy deep-learning checkpoints while allowing pulmonology metadata/plots when approved.
 models/artifacts/*
 !models/artifacts/.gitkeep
 !models/artifacts/cardiology/
 !models/artifacts/cardiology/**
+!models/artifacts/pulmonology/
+!models/artifacts/pulmonology/.gitkeep
+!models/artifacts/pulmonology/metadata.json
+models/artifacts/pulmonology/*/
 models/evaluation/*
 !models/evaluation/.gitkeep
 !models/evaluation/cardiology/
 !models/evaluation/cardiology/**
+!models/evaluation/pulmonology/
+!models/evaluation/pulmonology/.gitkeep
+models/evaluation/pulmonology/*/
+!models/evaluation/pulmonology/*.png

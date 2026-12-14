@@ -1,0 +1,14 @@
+# Extended Deep Learning & Dataset Preparation dependencies for Google Colab GPU training
+# and optional architecture/medical-pretraining experiments.
+# Install on Colab GPU (with default CUDA PyTorch wheels) or an optional research environment:
+#   pip install torch==2.5.1 torchvision==0.20.1 "numpy<2.0"
+#   pip install -r apps/api/requirements-dl-colab.txt
+
+timm>=1.0.9,<2.0.0
+torchxrayvision==1.5.7
+pydicom>=2.4.4,<3.1.0
+scikit-image>=0.24.0,<0.26.0
+imagehash==4.3.2
+iterative-stratification==0.1.9
+PyYAML>=6.0.2,<7.0.0
+tqdm>=4.66.0,<5.0.0

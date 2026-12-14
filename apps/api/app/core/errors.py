@@ -72,6 +72,24 @@ class DocumentPayloadTooLargeError(DocumentProcessingError):
         super().__init__(message=message, code="payload_too_large")
 
 
+class UnauthorizedError(MediXAIError):
+    """Raised when authentication credentials are missing or invalid."""
+    def __init__(self, message: str = "Authentication required"):
+        super().__init__(message=message, code="unauthorized")
+
+
+class ResourceNotFoundError(MediXAIError):
+    """Raised when a requested resource cannot be found."""
+    def __init__(self, message: str = "Resource not found"):
+        super().__init__(message=message, code="not_found")
+
+
+class ConflictError(MediXAIError):
+    """Raised when a request conflicts with existing recorded state."""
+    def __init__(self, message: str = "Resource conflict"):
+        super().__init__(message=message, code="conflict")
+
+
 # --- Error Response Helper ---
 
 def error_response(
@@ -114,6 +132,9 @@ async def medixai_error_handler(request: Request, exc: MediXAIError) -> JSONResp
         "document_error": 400,
         "unsupported_media_type": 415,
         "payload_too_large": 413,
+        "unauthorized": 401,
+        "not_found": 404,
+        "conflict": 409,
     }
     status_code = status_map.get(exc.code, 500)
     details = getattr(exc, "details", None)
