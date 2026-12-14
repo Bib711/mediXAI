@@ -76,6 +76,5 @@ export const NAV_LINKS = [
 ] as const;
 
 export const PLANNED_MILESTONES = [
-  { label: "Feedback Verification" },
-  { label: "Model Retraining" },
+  { label: "Model Retraining Execution" },
 ] as const;

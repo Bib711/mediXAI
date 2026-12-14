@@ -25,7 +25,7 @@ import time
 from typing import Any
 
 from app.core.config import get_settings
-from app.core.errors import ConflictError, FeedbackError
+from app.core.errors import ConflictError, FeedbackError, ResourceNotFoundError
 
 _API_ROOT = Path(__file__).resolve().parents[3]
 
@@ -169,6 +169,24 @@ class PulmonologyFeedbackRepository:
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_pulm_fb_reviewer ON pulmonology_feedback(reviewer_id)"
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS pulmonology_training_queue (
+                data_id TEXT PRIMARY KEY,
+                feedback_id TEXT NOT NULL UNIQUE,
+                finding_label_id TEXT NOT NULL,
+                finding_display_name TEXT NOT NULL,
+                score REAL NOT NULL,
+                model_version TEXT NOT NULL,
+                artifact_hash TEXT NOT NULL,
+                decision TEXT NOT NULL,
+                target_label TEXT NOT NULL,
+                comments TEXT,
+                verified_by TEXT NOT NULL,
+                added_at TEXT NOT NULL
+            )
+            """
+        )
         conn.commit()
         self._initialized = True
 
@@ -259,6 +277,132 @@ class PulmonologyFeedbackRepository:
                 if row is None:
                     raise RuntimeError("Inserted Pulmonology feedback row could not be read back.")
                 return self._row_to_dict(row)
+            finally:
+                conn.close()
+
+    def list_feedback(self, status: str | None = None) -> list[dict[str, Any]]:
+        """List de-identified Pulmonology clinician reviews newest-first."""
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_schema_locked(conn)
+                if status:
+                    rows = conn.execute(
+                        "SELECT * FROM pulmonology_feedback WHERE review_status = ? ORDER BY created_at DESC",
+                        (status,),
+                    ).fetchall()
+                else:
+                    rows = conn.execute(
+                        "SELECT * FROM pulmonology_feedback ORDER BY created_at DESC"
+                    ).fetchall()
+                return [self._row_to_dict(r) for r in rows]
+            finally:
+                conn.close()
+
+    def verify_feedback(
+        self,
+        feedback_id: str,
+        *,
+        new_status: str,
+        verified_by: str,
+        data_id: str,
+        added_at: str,
+    ) -> dict[str, Any]:
+        """Update Pulmonology review verification status and enqueue verified labels for future training."""
+        if new_status not in {"verified", "rejected"}:
+            raise FeedbackError("Verification status must be 'verified' or 'rejected'.")
+
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_schema_locked(conn)
+                row = conn.execute(
+                    "SELECT * FROM pulmonology_feedback WHERE feedback_id = ?",
+                    (feedback_id,),
+                ).fetchone()
+                if row is None:
+                    raise ResourceNotFoundError(
+                        f"Pulmonology feedback '{feedback_id}' not found."
+                    )
+
+                conn.execute(
+                    "UPDATE pulmonology_feedback SET review_status = ? WHERE feedback_id = ?",
+                    (new_status, feedback_id),
+                )
+
+                if new_status == "verified":
+                    target_label = (
+                        str(row["corrected_finding"]).strip()
+                        if row["corrected_finding"]
+                        else str(row["finding_display_name"])
+                    )
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO pulmonology_training_queue (
+                            data_id,
+                            feedback_id,
+                            finding_label_id,
+                            finding_display_name,
+                            score,
+                            model_version,
+                            artifact_hash,
+                            decision,
+                            target_label,
+                            comments,
+                            verified_by,
+                            added_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            data_id,
+                            str(row["feedback_id"]),
+                            str(row["finding_label_id"]),
+                            str(row["finding_display_name"]),
+                            float(row["score"]),
+                            str(row["model_version"]),
+                            str(row["artifact_hash"]),
+                            str(row["decision"]),
+                            target_label,
+                            str(row["comments"]) if row["comments"] is not None else None,
+                            verified_by,
+                            added_at,
+                        ),
+                    )
+                conn.commit()
+                updated = conn.execute(
+                    "SELECT * FROM pulmonology_feedback WHERE feedback_id = ?",
+                    (feedback_id,),
+                ).fetchone()
+                return self._row_to_dict(updated)  # type: ignore[arg-type]
+            finally:
+                conn.close()
+
+    def list_training_data(self) -> list[dict[str, Any]]:
+        """List verified Pulmonology entries queued for future retraining (zero patient PII)."""
+        with self._lock:
+            conn = self._connect()
+            try:
+                self._ensure_schema_locked(conn)
+                rows = conn.execute(
+                    "SELECT * FROM pulmonology_training_queue ORDER BY added_at DESC"
+                ).fetchall()
+                return [
+                    {
+                        "data_id": str(r["data_id"]),
+                        "feedback_id": str(r["feedback_id"]),
+                        "finding_label_id": str(r["finding_label_id"]),
+                        "finding_display_name": str(r["finding_display_name"]),
+                        "score": float(r["score"]),
+                        "model_version": str(r["model_version"]),
+                        "artifact_hash": str(r["artifact_hash"]),
+                        "decision": str(r["decision"]),
+                        "target_label": str(r["target_label"]),
+                        "comments": str(r["comments"]) if r["comments"] is not None else None,
+                        "verified_by": str(r["verified_by"]),
+                        "added_at": str(r["added_at"]),
+                    }
+                    for r in rows
+                ]
             finally:
                 conn.close()
 

@@ -51,6 +51,7 @@ import {
   setStoredReviewerSession,
 } from "../api/pulmonologyReview";
 import { getSpecialtyMeta } from "../lib/constants";
+import { useAuth } from "../contexts/AuthContext";
 import type {
   ExtractedField,
   Patient,
@@ -100,14 +101,40 @@ export function PredictionWorkspacePage() {
     selectedSpecInfo?.status === "active" &&
     selectedSpecInfo?.demo_enabled !== false;
 
+  const { user, token, logout } = useAuth();
   const [pulmonologyResult, setPulmonologyResult] = useState<{
     data: PulmonologyPredictionData;
     processingTime?: number | null;
   } | null>(null);
   const [pulmonologyReview, setPulmonologyReview] = useState<PulmonologyFeedbackData | null>(null);
-  const [reviewerSession, setReviewerSession] = useState<ReviewerSession | null>(() =>
-    getStoredReviewerSession()
-  );
+  const [reviewerSession, setReviewerSession] = useState<ReviewerSession | null>(() => {
+    if (token && user) {
+      return {
+        token,
+        user: {
+          user_id: user.user_id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+      };
+    }
+    return getStoredReviewerSession();
+  });
+
+  useEffect(() => {
+    if (token && user) {
+      setReviewerSession({
+        token,
+        user: {
+          user_id: user.user_id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+      });
+    }
+  }, [token, user]);
 
   const {
     data: schema,
@@ -469,7 +496,10 @@ export function PredictionWorkspacePage() {
     setPulmonologyReview(null);
     submitPulmonologyFeedback.reset();
     try {
-      const res = await predictPulmonologyImage.mutateAsync(file);
+      const res = await predictPulmonologyImage.mutateAsync({
+        file,
+        patientId: selectedPatient?.patient_id,
+      });
       setPulmonologyResult({
         data: res.data,
         processingTime: res.meta?.processing_time_ms,
@@ -487,6 +517,7 @@ export function PredictionWorkspacePage() {
   };
 
   const handleSignOutReviewer = () => {
+    logout();
     clearStoredReviewerSession(true);
     setReviewerSession(null);
   };
@@ -603,6 +634,34 @@ export function PredictionWorkspacePage() {
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             <div className="xl:col-span-7 space-y-5">
+              <PatientSelector
+                selectedPatient={selectedPatient}
+                onSelect={setSelectedPatient}
+              />
+
+              {pulmonologyResult?.data.assessment_id && (
+                <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3 border-emerald-500/30 bg-emerald-950/20">
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+                    <div>
+                      <p className="font-semibold text-foreground">
+                        Saved to Doctor Portal for{" "}
+                        {pulmonologyResult.data.patient?.name ?? selectedPatient?.name ?? "Patient"}
+                      </p>
+                      <p className="text-[11px] font-mono text-muted-foreground">
+                        Assessment ID: {pulmonologyResult.data.assessment_id.slice(0, 12)} (Patient details remain restricted to Doctor Portal)
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to={`/results/${pulmonologyResult.data.assessment_id}`}
+                    className="btn-secondary text-xs py-1.5 px-3"
+                  >
+                    Open Saved Report <ArrowRight size={12} />
+                  </Link>
+                </div>
+              )}
+
               <PulmonologyUploadPanel
                 modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
                 labelCount={selectedSpecInfo?.research_labels?.length ?? 14}

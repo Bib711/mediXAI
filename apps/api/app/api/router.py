@@ -9,6 +9,7 @@ from app.api.routes.documents import router as documents_router
 from app.api.routes.predictions import router as assessments_router
 from app.api.routes.feedback import router as feedback_router
 from app.api.routes.reports import router as reports_router
+from app.api.routes.admin import router as admin_router
 
 
 def build_router() -> APIRouter:
@@ -22,4 +23,5 @@ def build_router() -> APIRouter:
     router.include_router(assessments_router)
     router.include_router(feedback_router)
     router.include_router(reports_router)
+    router.include_router(admin_router)
     return router

@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { NAV_LINKS, PLANNED_MILESTONES } from "../lib/constants";
+import { useAuth } from "../contexts/AuthContext";
 import { cn } from "../lib/utils";
 
 const iconMap: Record<string, LucideIcon> = {
@@ -30,6 +31,7 @@ interface SidebarProps {
 
 export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const location = useLocation();
+  const { isAdmin } = useAuth();
 
   return (
     <>
@@ -109,9 +111,40 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
 
           <div className="pt-5">
             <p className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              Planned Milestones
+              Governance & Admin
             </p>
             <div className="space-y-1">
+              {isAdmin ? (
+                <NavLink
+                  to="/admin"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    cn(
+                      "flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] transition-colors",
+                      isActive
+                        ? "bg-muted text-foreground font-medium"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                    )
+                  }
+                >
+                  <span className="flex items-center gap-2.5 truncate">
+                    <ShieldCheck size={15} strokeWidth={1.75} className="shrink-0 text-emerald-400" />
+                    <span className="truncate">Admin Review & Training</span>
+                  </span>
+                </NavLink>
+              ) : (
+                <Link
+                  to="/login?portal=admin"
+                  onClick={onClose}
+                  className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <Lock size={12} strokeWidth={1.75} className="shrink-0" />
+                    <span className="truncate">Admin Governance Login</span>
+                  </span>
+                </Link>
+              )}
+
               {PLANNED_MILESTONES.map((item) => (
                 <div
                   key={item.label}

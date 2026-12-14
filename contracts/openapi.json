@@ -112,6 +112,29 @@
         }
       }
     },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Get currently authenticated user profile",
+        "description": "Return profile details for the active Bearer-authenticated user.",
+        "operationId": "get_me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Me Api V1 Auth Me Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/patients": {
       "post": {
         "tags": [
@@ -545,14 +568,110 @@
         "tags": [
           "pulmonology"
         ],
-        "summary": "Run ephemeral Pulmonology research demo inference on a chest X-ray image",
+        "summary": "Run Pulmonology chest X-ray inference (ephemeral by default, or persisted for Doctor Portal when patient_id is provided)",
         "description": "Validate and infer calibrated research scores for a chest X-ray without logging or persistence.",
         "operationId": "predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post",
+        "parameters": [
+          {
+            "name": "explain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Explain"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional patient ID to save this Pulmonology assessment in the Doctor Portal.",
+              "title": "Patient Id"
+            },
+            "description": "Optional patient ID to save this Pulmonology assessment in the Doctor Portal."
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/Body_predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Predict Pulmonology Image Api V1 Specialties Pulmonology Predict Image Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/pulmonology/demo-session": {
+      "post": {
+        "tags": [
+          "pulmonology"
+        ],
+        "summary": "Obtain active local demo clinician session token (development only)",
+        "description": "Issue a Bearer token for the seeded local demo clinician in development mode only.",
+        "operationId": "create_pulmonology_demo_session_api_v1_specialties_pulmonology_demo_session_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Create Pulmonology Demo Session Api V1 Specialties Pulmonology Demo Session Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/pulmonology/feedback": {
+      "post": {
+        "tags": [
+          "pulmonology"
+        ],
+        "summary": "Submit authenticated clinician review for an ephemeral Pulmonology inference",
+        "description": "Persist clinician review bound server-side to the exact inference ticket and reviewer.",
+        "operationId": "submit_pulmonology_feedback_api_v1_specialties_pulmonology_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PulmonologyFeedbackRequest"
               }
             }
           },
@@ -565,7 +684,51 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "title": "Response Predict Pulmonology Image Api V1 Specialties Pulmonology Predict Image Post"
+                  "title": "Response Submit Pulmonology Feedback Api V1 Specialties Pulmonology Feedback Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/pulmonology/feedback/{review_id}": {
+      "get": {
+        "tags": [
+          "pulmonology"
+        ],
+        "summary": "Fetch recorded Pulmonology clinician review by opaque review ID",
+        "description": "Return the persisted clinician review for ``review_id`` (authenticated clinicians only).",
+        "operationId": "get_pulmonology_feedback_api_v1_specialties_pulmonology_feedback__review_id__get",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Pulmonology Feedback Api V1 Specialties Pulmonology Feedback  Review Id  Get"
                 }
               }
             }
@@ -954,10 +1117,353 @@
           }
         }
       }
+    },
+    "/api/v1/admin/reviews": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List de-identified clinician reviews for admin verification",
+        "description": "Return de-identified Cardiology and Pulmonology clinician reviews (no patient PII).",
+        "operationId": "list_admin_reviews_api_v1_admin_reviews_get",
+        "parameters": [
+          {
+            "name": "specialty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Specialty"
+            }
+          },
+          {
+            "name": "review_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response List Admin Reviews Api V1 Admin Reviews Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reviews/{specialty}/{feedback_id}/verify": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Verify or reject a clinician review and store verified items for future retraining",
+        "description": "Verify or reject feedback; verified items are persisted in the de-identified training queue.",
+        "operationId": "verify_admin_review_api_v1_admin_reviews__specialty___feedback_id__verify_post",
+        "parameters": [
+          {
+            "name": "specialty",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Specialty"
+            }
+          },
+          {
+            "name": "feedback_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Feedback Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Verify Admin Review Api V1 Admin Reviews  Specialty   Feedback Id  Verify Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/training-data": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List verified de-identified reviews stored for future model retraining",
+        "description": "Return verified training queue entries across specialties (strictly stripped of patient PII).",
+        "operationId": "list_admin_training_data_api_v1_admin_training_data_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response List Admin Training Data Api V1 Admin Training Data Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/patients": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List registered patients for Admin directory maintenance",
+        "description": "List patient directory records (strictly Admin-only; separated from AI reviews/training queues).",
+        "operationId": "list_admin_patients_api_v1_admin_patients_get",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search by name or PAT-code",
+              "title": "Search"
+            },
+            "description": "Search by name or PAT-code"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response List Admin Patients Api V1 Admin Patients Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/patients/{patient_id}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update patient record details as Admin",
+        "description": "Update registered patient demographics or clinical history (Admin-only).",
+        "operationId": "update_admin_patient_api_v1_admin_patients__patient_id__put",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Update Admin Patient Api V1 Admin Patients  Patient Id  Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Delete a patient and cascade-delete linked clinical records",
+        "description": "Delete a patient record and cascade-remove linked assessments, feedback, and reports (Admin-only).",
+        "operationId": "delete_admin_patient_api_v1_admin_patients__patient_id__delete",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Delete Admin Patient Api V1 Admin Patients  Patient Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdminVerifyRequest": {
+        "properties": {
+          "review_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "rejected"
+            ],
+            "title": "Review Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "review_status"
+        ],
+        "title": "AdminVerifyRequest",
+        "description": "Admin decision payload for verifying a clinician review."
+      },
       "AssessmentCreate": {
         "properties": {
           "patient_id": {
@@ -1203,13 +1709,49 @@
           "name": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
               },
               {
                 "type": "null"
               }
             ],
             "title": "Name"
+          },
+          "patient_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Code"
+          },
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(male|female|other)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
           },
           "phone": {
             "anyOf": [
@@ -1247,6 +1789,52 @@
         },
         "type": "object",
         "title": "PatientUpdate"
+      },
+      "PulmonologyFeedbackRequest": {
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Review Id"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision",
+            "description": "accept | reject | correct"
+          },
+          "corrected_finding": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Finding"
+          },
+          "comments": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "review_id",
+          "decision"
+        ],
+        "title": "PulmonologyFeedbackRequest",
+        "description": "Clinician review submission bound server-side to an opaque ``review_id``."
       },
       "RegisterRequest": {
         "properties": {

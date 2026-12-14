@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import InputValidationError
-from app.dependencies import get_db, get_request_id
+from app.dependencies import get_authenticated_user, get_db, get_request_id
 from app.domain.schemas import LoginRequest, RegisterRequest
 from app.services.auth_service import AuthService
 
@@ -56,3 +56,27 @@ async def login(
         raise InputValidationError(str(e))
 
     return {"status": "success", "data": result, "meta": {"request_id": request_id}}
+
+
+@router.get("/me", summary="Get currently authenticated user profile")
+async def get_me(
+    request: Request,
+    current_user: dict[str, Any] = Depends(get_authenticated_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Return profile details for the active Bearer-authenticated user."""
+    user = await AuthService(db).get_user_by_id(current_user["id"])
+    return {
+        "status": "success",
+        "data": (
+            AuthService._user_to_dict(user)
+            if user is not None
+            else {
+                "user_id": current_user["id"],
+                "name": current_user["display_name"],
+                "role": current_user["role"],
+                "is_active": True,
+            }
+        ),
+        "meta": {"request_id": get_request_id(request)},
+    }

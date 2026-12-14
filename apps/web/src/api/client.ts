@@ -27,6 +27,8 @@ import type {
   FeedbackRequest,
   FeedbackData,
   ReportData,
+  AdminReviewItem,
+  AdminTrainingQueueData,
 } from "./types";
 
 export const BASE_URL =
@@ -116,7 +118,19 @@ export async function register(
   return data;
 }
 
-// ── Patients ────────────────────────────────────────
+export async function getCurrentUserProfile(): Promise<
+  ApiResponse<{
+    user_id: string;
+    name: string;
+    email: string;
+    role: string;
+    department?: string;
+    is_active: boolean;
+  }>
+> {
+  const { data } = await api.get("/auth/me");
+  return data;
+}
 export async function createPatient(body: PatientCreate): Promise<ApiResponse<Patient>> {
   const { data } = await api.post<ApiResponse<Patient>>("/patients", body);
   return data;
@@ -276,7 +290,8 @@ export async function extractSpecialtyDocuments(
 }
 
 export async function predictPulmonologyImage(
-  file: File
+  file: File,
+  patientId?: string
 ): Promise<ApiResponse<PulmonologyPredictionData>> {
   const formData = new FormData();
   formData.append("file", file);
@@ -284,10 +299,82 @@ export async function predictPulmonologyImage(
     "/specialties/pulmonology/predict-image",
     formData,
     {
-      params: { explain: true },
+      params: {
+        explain: true,
+        ...(patientId ? { patient_id: patientId } : {}),
+      },
       headers: { "Content-Type": undefined },
       timeout: 60_000,
     }
+  );
+  return data;
+}
+
+// ── Admin Governance (Requires Admin Role Bearer Token) ────────
+export async function getAdminReviews(params?: {
+  specialty?: string;
+  review_status?: string;
+}): Promise<ApiListResponse<AdminReviewItem> & { total: number }> {
+  const { data } = await api.get<ApiListResponse<AdminReviewItem> & { total: number }>(
+    "/admin/reviews",
+    { params }
+  );
+  return data;
+}
+
+export async function verifyAdminReview(
+  specialty: string,
+  feedbackId: string,
+  reviewStatus: "verified" | "rejected"
+): Promise<
+  ApiResponse<{ specialty: string; feedback_id: string; review_status: string }>
+> {
+  const { data } = await api.post(
+    `/admin/reviews/${encodeURIComponent(specialty)}/${encodeURIComponent(feedbackId)}/verify`,
+    { review_status: reviewStatus }
+  );
+  return data;
+}
+
+export async function getAdminTrainingData(): Promise<
+  ApiResponse<AdminTrainingQueueData>
+> {
+  const { data } = await api.get<ApiResponse<AdminTrainingQueueData>>(
+    "/admin/training-data"
+  );
+  return data;
+}
+
+export async function getAdminPatients(params?: {
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<ApiListResponse<Patient> & { total: number }> {
+  const { data } = await api.get<ApiListResponse<Patient> & { total: number }>(
+    "/admin/patients",
+    { params }
+  );
+  return data;
+}
+
+export async function updateAdminPatient(
+  patientId: string,
+  body: PatientUpdate
+): Promise<ApiResponse<Patient>> {
+  const { data } = await api.put<ApiResponse<Patient>>(
+    `/admin/patients/${encodeURIComponent(patientId)}`,
+    body
+  );
+  return data;
+}
+
+export async function deleteAdminPatient(
+  patientId: string
+): Promise<
+  ApiResponse<{ patient_id: string; deleted_assessments: number; deleted_feedback: number }>
+> {
+  const { data } = await api.delete(
+    `/admin/patients/${encodeURIComponent(patientId)}`
   );
   return data;
 }

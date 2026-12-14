@@ -86,6 +86,8 @@ export function LandingPage() {
 
   const specialties =
     liveSpecialties && liveSpecialties.length > 0 ? liveSpecialties : FALLBACK_SPECIALTIES;
+  const pulmActive = specialties.some((s) => s.name === "pulmonology" && s.status === "active");
+  const { data: pulmMeta } = useSpecialtyMetadata("pulmonology", pulmActive);
 
   const accuracyPct = cardioMeta?.metrics?.accuracy
     ? `${(cardioMeta.metrics.accuracy * 100).toFixed(1)}%`
@@ -139,8 +141,11 @@ export function LandingPage() {
             >
               {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
             </button>
-            <Link to="/dashboard" className="btn-secondary hidden sm:inline-flex py-1.5 px-3">
-              Open Workspace
+            <Link to="/login?portal=doctor" className="btn-secondary hidden sm:inline-flex py-1.5 px-3">
+              Doctor Portal
+            </Link>
+            <Link to="/login?portal=admin" className="btn-secondary hidden sm:inline-flex py-1.5 px-3">
+              Admin Login
             </Link>
             <Link to="/predict/cardiology" className="btn-primary py-1.5 px-3.5">
               Launch Cardiology
@@ -334,6 +339,104 @@ export function LandingPage() {
                   </Link>
                 ) : (
                   <div key={spec.name}>{cardBody}</div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Active Models & Supported Conditions */}
+        <section id="model-conditions" className="border-b border-border">
+          <div className="mx-auto max-w-7xl px-4 sm:px-8 py-14 sm:py-16 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                  Model Provenance & Conditions
+                </p>
+                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-foreground">
+                  Active Models, Conditions & Disclaimers
+                </h2>
+              </div>
+              <Link
+                to="/models"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground hover:underline"
+              >
+                Inspect Full Evaluation Plots <ArrowRight size={13} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {[
+                { name: "cardiology", meta: cardioMeta },
+                ...(pulmActive ? [{ name: "pulmonology", meta: pulmMeta }] : []),
+              ].map(({ name, meta }) => {
+                const uiMeta = getSpecialtyMeta(name);
+                const specInfo = specialties.find((s) => s.name === name);
+                const conditions =
+                  meta?.supported_conditions && meta.supported_conditions.length > 0
+                    ? meta.supported_conditions
+                    : (specInfo?.research_labels ?? []).map((lbl) =>
+                        lbl
+                          .split("_")
+                          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                          .join(" ")
+                      );
+                const isResearchList =
+                  (!meta?.supported_conditions || meta.supported_conditions.length === 0) &&
+                  conditions.length > 0;
+                return (
+                  <div key={name} className="surface-card p-6 space-y-4">
+                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`flex h-9 w-9 items-center justify-center rounded-lg border ${uiMeta.badgeBgClass} ${uiMeta.badgeTextClass}`}
+                        >
+                          <SpecialtyIcon name={uiMeta.iconName} size={16} />
+                        </div>
+                        <div>
+                          <h3 className="font-display text-base font-semibold text-foreground">
+                            {uiMeta.label}
+                          </h3>
+                          <p className="text-[11px] font-mono text-muted-foreground">
+                            {meta ? `${meta.model_type} · v${meta.model_version}` : uiMeta.modality}
+                          </p>
+                        </div>
+                      </div>
+                      {meta && (
+                        <span className="rounded border border-border bg-background px-2 py-0.5 text-[10px] font-mono uppercase text-muted-foreground">
+                          XAI: {meta.xai_method}
+                        </span>
+                      )}
+                    </div>
+
+                    {meta && (
+                      <>
+                        <div className="space-y-1.5">
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                            {isResearchList
+                              ? `Evaluated Conditions (${conditions.length})`
+                              : `Supported Conditions (${conditions.length})`}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {conditions.map((c) => (
+                              <span
+                                key={c}
+                                className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-foreground"
+                              >
+                                {c}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        {meta.known_limitations.length > 0 && (
+                          <p className="text-[11px] text-muted-foreground leading-relaxed pt-2 border-t border-border">
+                            {meta.known_limitations[0]}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
                 );
               })}
             </div>

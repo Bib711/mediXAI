@@ -4,7 +4,7 @@ import logging
 import time
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -12,15 +12,21 @@ from app.core.errors import (
     MediXAIError,
     ModelNotAvailableError,
     PredictionError,
+    ResourceNotFoundError,
     UnauthorizedError,
 )
 from app.core.registry import registry
 from app.dependencies import (
     get_authenticated_reviewer,
+    get_current_user,
     get_db,
     get_optional_authenticated_reviewer,
     get_request_id,
 )
+from app.repository.assessment_repo import AssessmentRepository
+from app.repository.audit_repo import AuditLogRepository
+from app.repository.model_repo import ModelRepository
+from app.repository.patient_repo import PatientRepository
 from app.services.auth_service import AuthService
 from app.services.pulmonology_feedback_service import (
     PulmonologyFeedbackRequest,
@@ -36,16 +42,22 @@ router = APIRouter(prefix="/specialties/pulmonology", tags=["pulmonology"])
 
 @router.post(
     "/predict-image",
-    summary="Run ephemeral Pulmonology research demo inference on a chest X-ray image",
+    summary="Run Pulmonology chest X-ray inference (ephemeral by default, or persisted for Doctor Portal when patient_id is provided)",
 )
 async def predict_pulmonology_image(
     request: Request,
     explain: bool = False,
+    patient_id: str | None = Query(
+        default=None,
+        description="Optional patient ID to save this Pulmonology assessment in the Doctor Portal.",
+    ),
     file: UploadFile = File(
         ...,
         description="Chest X-ray image file in JPEG (.jpg, .jpeg) or PNG (.png) format.",
     ),
     optional_reviewer: dict[str, Any] | None = Depends(get_optional_authenticated_reviewer),
+    current_user: dict[str, Any] = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Validate and infer calibrated research scores for a chest X-ray without logging or persistence."""
     request_id = get_request_id(request)
@@ -62,6 +74,13 @@ async def predict_pulmonology_image(
             "pulmonology",
             "Pulmonology model is not loaded.",
         )
+
+    cleaned_patient_id = patient_id.strip() if patient_id else None
+    linked_patient = None
+    if cleaned_patient_id:
+        linked_patient = await PatientRepository(db).get_by_id(cleaned_patient_id)
+        if linked_patient is None:
+            raise ResourceNotFoundError(f"Patient '{cleaned_patient_id}' not found.")
 
     from app.specialties.pulmonology.module import PulmonologyModule
 
@@ -97,9 +116,96 @@ async def predict_pulmonology_image(
     processing_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
     ticket = get_pulmonology_ticket_store().issue_from_prediction(
         result,
-        reviewer_id=optional_reviewer["id"] if optional_reviewer else None,
+        reviewer_id=optional_reviewer["id"] if optional_reviewer else current_user["id"],
     )
     result["review_id"] = ticket.review_id
+
+    if linked_patient is not None:
+        summary = result.get("summary") or {}
+        ranked = result.get("ranked_scores") or result.get("scores") or []
+        top_finding = summary.get("top_finding") or (ranked[0] if ranked else {})
+        top_label = str(top_finding.get("display_name") or "Chest X-ray Analysis")
+        top_score = float(top_finding.get("calibrated_score") or 0.0)
+        positive_hits = [s for s in ranked if s.get("above_frozen_threshold")]
+
+        db_model = await ModelRepository(db).get_by_specialty("pulmonology")
+        version_id = None
+        if db_model and db_model.versions:
+            matched = [v for v in db_model.versions if v.version_number == result.get("model_version")]
+            version_id = matched[0].model_version_id if matched else db_model.versions[0].model_version_id
+
+        class_probs = {
+            str(s["display_name"]): round(float(s["calibrated_score"]) * 100.0, 1)
+            for s in ranked[:5]
+        }
+        threshold = float(top_finding.get("frozen_threshold") or 0.5)
+        input_summary = {
+            "Modality": "Chest X-ray",
+            "Top Finding": f"{top_label} ({round(top_score * 100.0, 1)}%)",
+            "Positive Threshold Hits": len(positive_hits),
+            "Evaluation Model": str(result.get("model_version") or "DenseNet121"),
+        }
+        assessment_repo = AssessmentRepository(db)
+        saved_assessment = await assessment_repo.create(
+            {
+                "patient_id": linked_patient.patient_id,
+                "doctor_id": current_user["id"],
+                "specialty": "pulmonology",
+                "input_type": "image",
+                "model_version_id": version_id,
+                "input_summary": input_summary,
+                "prediction": (
+                    f"{top_label} (Elevated Score)" if len(positive_hits) > 0 else f"Below Threshold ({top_label})"
+                ),
+                "prediction_class": 1 if len(positive_hits) > 0 else 0,
+                "probability": round(top_score * 100.0, 2),
+                "class_probabilities": class_probs,
+                "low_confidence_flag": top_score < threshold,
+                "flag_threshold": threshold,
+            }
+        )
+        contributions = [
+            {
+                "feature": str(s["label_id"]),
+                "display_name": str(s["display_name"]),
+                "value": round(float(s["calibrated_score"]), 4),
+                "direction": "positive" if s.get("above_frozen_threshold") else "negative",
+            }
+            for s in ranked[:8]
+        ]
+        positive_names = ", ".join(str(s["display_name"]) for s in positive_hits[:4])
+        exp_text = (
+            f"Top chest X-ray calibrated signal: {top_label} ({round(top_score * 100.0, 1)}%). "
+            + (
+                f"Findings above operating threshold: {positive_names}."
+                if positive_names
+                else "No thoracic findings exceeded their operating threshold."
+            )
+        )
+        await assessment_repo.save_explanation(
+            {
+                "assessment_id": saved_assessment.assessment_id,
+                "method": "gradcam_lime" if explain else "calibrated_scores",
+                "feature_contributions": contributions,
+                "explanation_text": exp_text,
+            }
+        )
+        await AuditLogRepository(db).create(
+            {
+                "user_id": current_user["id"],
+                "action": "pulmonology_assessment_saved",
+                "entity_type": "assessment",
+                "entity_id": saved_assessment.assessment_id,
+                "ip_address": request.client.host if request.client else None,
+            }
+        )
+        result["assessment_id"] = saved_assessment.assessment_id
+        result["patient"] = {
+            "patient_id": linked_patient.patient_id,
+            "patient_code": linked_patient.patient_code,
+            "name": linked_patient.name,
+            "gender": linked_patient.gender,
+        }
 
     # Log strictly operational telemetry; never log filenames, bytes, pixels, or patient identifiers.
     logger.info(

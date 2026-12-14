@@ -8,7 +8,7 @@ from collections.abc import AsyncGenerator
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import UnauthorizedError
+from app.core.errors import ForbiddenError, UnauthorizedError
 from app.database import async_session_factory
 from app.services.auth_service import AuthService
 
@@ -26,13 +26,17 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             raise
 
 
-def get_current_user() -> dict:
-    """Return a fixed demo user.
-    
-    This is a placeholder for future RBAC integration.
-    The seam is here so we can swap in real auth (JWT, OAuth, etc.)
-    without changing route signatures.
-    """
+async def get_current_user(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Resolve authenticated Bearer user when present, or fall back to seeded demo doctor."""
+    auth_header = request.headers.get("Authorization")
+    if auth_header:
+        resolved = await _resolve_user_from_auth_header(auth_header, db, required=True)
+        assert resolved is not None
+        return resolved
+
     return {
         "id": "demo-doctor",
         "role": "doctor",
@@ -100,6 +104,36 @@ async def get_optional_authenticated_reviewer(
         return await _resolve_user_from_auth_header(auth_header, db, required=False)
     except UnauthorizedError:
         return None
+
+
+async def get_authenticated_user(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Strictly require an authenticated active user (doctor, clinician, or admin)."""
+    user = await _resolve_user_from_auth_header(
+        request.headers.get("Authorization"),
+        db,
+        required=True,
+    )
+    assert user is not None
+    return user
+
+
+async def get_authenticated_admin(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Strictly require an authenticated user with the 'admin' role."""
+    user = await _resolve_user_from_auth_header(
+        request.headers.get("Authorization"),
+        db,
+        required=True,
+    )
+    assert user is not None
+    if user["role"] != "admin":
+        raise ForbiddenError("Administrator credentials required to access this resource.")
+    return user
 
 
 def get_request_id(request: Request) -> str | None:

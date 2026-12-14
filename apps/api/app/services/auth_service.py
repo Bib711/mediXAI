@@ -90,6 +90,26 @@ class AuthService:
 
         return user
 
+    async def seed_default_users(self) -> None:
+        """Ensure seeded local doctor and admin accounts exist cleanly."""
+        await self.seed_demo_user()
+        stmt = select(User).where(User.email == "admin@medixai.local")
+        result = await self._session.execute(stmt)
+        admin = result.scalar_one_or_none()
+        if not admin:
+            admin = User(
+                user_id="admin-user",
+                name="System Admin",
+                email="admin@medixai.local",
+                password_hash=_hash_password("admin123"),
+                role="admin",
+                department="Governance",
+            )
+            self._session.add(admin)
+            await self._session.flush()
+            await self._session.commit()
+            logger.info("Default admin user seeded.")
+
     @staticmethod
     def _user_to_dict(user: User) -> dict[str, Any]:
         return {

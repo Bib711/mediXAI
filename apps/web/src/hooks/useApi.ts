@@ -30,6 +30,10 @@ export const queryKeys = {
     ["assessments", { specialty, patientId }] as const,
   assessment: (id: string) => ["assessments", id] as const,
   feedback: (assessmentId: string) => ["assessments", assessmentId, "feedback"] as const,
+  adminReviews: (specialty?: string, reviewStatus?: string) =>
+    ["admin", "reviews", { specialty, reviewStatus }] as const,
+  adminTrainingData: ["admin", "training-data"] as const,
+  adminPatients: (search?: string) => ["admin", "patients", { search }] as const,
 };
 
 export function useHealth(options?: Partial<UseQueryOptions<HealthResponse>>) {
@@ -64,14 +68,14 @@ export function useSpecialtySchema(name: string, enabled = true) {
   });
 }
 
-export function useSpecialtyMetadata(name: string) {
+export function useSpecialtyMetadata(name: string, enabled = true) {
   return useQuery({
     queryKey: queryKeys.specialtyMetadata(name),
     queryFn: async () => {
       const res = await api.getSpecialtyMetadata(name);
       return res.data;
     },
-    enabled: !!name,
+    enabled: !!name && enabled,
     staleTime: 5 * 60_000,
     retry: false,
   });
@@ -227,14 +231,97 @@ export function useExtractDocuments(specialty: string) {
 }
 
 export function usePredictPulmonologyImage() {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (file: File) => api.predictPulmonologyImage(file),
+    mutationFn: ({ file, patientId }: { file: File; patientId?: string }) =>
+      api.predictPulmonologyImage(file, patientId),
+    onSuccess: (_res, vars) => {
+      if (vars.patientId) {
+        queryClient.invalidateQueries({ queryKey: ["assessments"] });
+        queryClient.invalidateQueries({ queryKey: ["patients"] });
+      }
+    },
   });
 }
 
 export function useSubmitPulmonologyFeedback() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: PulmonologyFeedbackRequest) =>
       pulmonologyReviewApi.submitPulmonologyFeedback(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
+    },
+  });
+}
+
+export function useAdminReviews(specialty?: string, reviewStatus?: string) {
+  return useQuery({
+    queryKey: queryKeys.adminReviews(specialty, reviewStatus),
+    queryFn: async () => api.getAdminReviews({ specialty, review_status: reviewStatus }),
+  });
+}
+
+export function useVerifyAdminReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      specialty,
+      feedbackId,
+      reviewStatus,
+    }: {
+      specialty: string;
+      feedbackId: string;
+      reviewStatus: "verified" | "rejected";
+    }) => api.verifyAdminReview(specialty, feedbackId, reviewStatus),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.adminTrainingData });
+      queryClient.invalidateQueries({ queryKey: ["assessments"] });
+    },
+  });
+}
+
+export function useAdminTrainingData() {
+  return useQuery({
+    queryKey: queryKeys.adminTrainingData,
+    queryFn: async () => {
+      const res = await api.getAdminTrainingData();
+      return res.data;
+    },
+  });
+}
+
+export function useAdminPatients(search?: string) {
+  return useQuery({
+    queryKey: queryKeys.adminPatients(search),
+    queryFn: async () => api.getAdminPatients({ search: search || undefined }),
+  });
+}
+
+export function useUpdateAdminPatient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ patientId, body }: { patientId: string; body: PatientUpdate }) =>
+      api.updateAdminPatient(patientId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "patients"] });
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
+      queryClient.invalidateQueries({ queryKey: ["assessments"] });
+    },
+  });
+}
+
+export function useDeleteAdminPatient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (patientId: string) => api.deleteAdminPatient(patientId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "patients"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.adminTrainingData });
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
+      queryClient.invalidateQueries({ queryKey: ["assessments"] });
+    },
   });
 }

@@ -2,10 +2,10 @@
 import uuid
 from typing import Any
 
-from sqlalchemy import select, func
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domain.models import Patient
+from app.domain.models import Assessment, Explanation, Feedback, Patient, Report, RetrainingData
 from app.repository.base import BaseRepository
 
 
@@ -56,7 +56,52 @@ class PatientRepository(BaseRepository[Patient]):
         if not patient:
             return None
         for key, value in data.items():
-            if value is not None and hasattr(patient, key):
+            if hasattr(patient, key):
                 setattr(patient, key, value)
         await self._session.flush()
         return patient
+
+    async def delete_cascade(self, patient_id: str) -> dict[str, Any] | None:
+        """Delete a patient and cascade-remove linked clinical assessments, feedback, reports, and training rows."""
+        patient = await self.get_by_id(patient_id)
+        if not patient:
+            return None
+
+        assess_rows = await self._session.execute(
+            select(Assessment.assessment_id).where(Assessment.patient_id == patient_id)
+        )
+        assessment_ids = [row[0] for row in assess_rows.all()]
+
+        deleted_feedback = 0
+        if assessment_ids:
+            fb_rows = await self._session.execute(
+                select(Feedback.feedback_id).where(Feedback.assessment_id.in_(assessment_ids))
+            )
+            feedback_ids = [row[0] for row in fb_rows.all()]
+            deleted_feedback = len(feedback_ids)
+
+            if feedback_ids:
+                await self._session.execute(
+                    delete(RetrainingData).where(RetrainingData.feedback_id.in_(feedback_ids))
+                )
+            await self._session.execute(
+                delete(Feedback).where(Feedback.assessment_id.in_(assessment_ids))
+            )
+            await self._session.execute(
+                delete(Explanation).where(Explanation.assessment_id.in_(assessment_ids))
+            )
+            await self._session.execute(
+                delete(Report).where(Report.assessment_id.in_(assessment_ids))
+            )
+            await self._session.execute(
+                delete(Assessment).where(Assessment.assessment_id.in_(assessment_ids))
+            )
+
+        await self._session.execute(delete(Patient).where(Patient.patient_id == patient_id))
+        await self._session.flush()
+
+        return {
+            "patient_id": patient_id,
+            "deleted_assessments": len(assessment_ids),
+            "deleted_feedback": deleted_feedback,
+        }

@@ -82,9 +82,12 @@ export interface PatientCreate {
 
 export interface PatientUpdate {
   name?: string;
-  phone?: string;
-  address?: string;
-  medical_history?: string;
+  patient_code?: string;
+  date_of_birth?: string | null;
+  gender?: "male" | "female" | "other" | null;
+  phone?: string | null;
+  address?: string | null;
+  medical_history?: string | null;
 }
 
 export interface Patient {
@@ -432,6 +435,13 @@ export interface PulmonologyPredictionSummary {
 
 export interface PulmonologyPredictionData {
   review_id?: string;
+  assessment_id?: string;
+  patient?: {
+    patient_id: string;
+    patient_code: string;
+    name: string;
+    gender?: string | null;
+  } | null;
   specialty: string;
   mode: string;
   demo_banner: string;
@@ -498,5 +508,47 @@ export interface ReviewerSession {
     name: string;
     email: string;
     role: string;
+  };
+}
+
+// ── Admin Governance (Strictly Zero Patient PII) ───────────────────
+export interface AdminReviewItem {
+  specialty: string;
+  feedback_id: string;
+  source_ref: string;
+  decision: string;
+  predicted_label: string;
+  predicted_score?: number | null;
+  corrected_label?: string | null;
+  comments?: string | null;
+  review_status: "pending" | "verified" | "rejected" | string;
+  doctor_ref: string;
+  model_version?: string | null;
+  clinical_snapshot: Record<string, unknown>;
+  created_at?: string | null;
+}
+
+export interface AdminTrainingItem {
+  data_id: string;
+  specialty: string;
+  feedback_id: string;
+  source_ref?: string | null;
+  data_type: string;
+  target_label?: string | null;
+  original_prediction?: string | null;
+  predicted_score?: number | null;
+  decision?: string | null;
+  comments?: string | null;
+  model_version?: string | null;
+  clinical_snapshot: Record<string, unknown>;
+  added_at?: string | null;
+}
+
+export interface AdminTrainingQueueData {
+  items: AdminTrainingItem[];
+  summary: {
+    total: number;
+    cardiology_count: number;
+    pulmonology_count: number;
   };
 }

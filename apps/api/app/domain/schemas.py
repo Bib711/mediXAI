@@ -80,10 +80,21 @@ class PatientCreate(BaseModel):
 
 
 class PatientUpdate(BaseModel):
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    patient_code: str | None = None
+    date_of_birth: str | None = None
+    gender: str | None = Field(default=None, pattern="^(male|female|other)$")
     phone: str | None = None
     address: str | None = None
     medical_history: str | None = None
+
+    @field_validator("gender", mode="before")
+    @classmethod
+    def normalize_gender(cls, v: Any) -> Any:
+        if isinstance(v, str):
+            cleaned = v.strip().lower()
+            return cleaned or None
+        return v
 
 
 class PatientResponse(BaseModel):

@@ -1,6 +1,7 @@
-import { Link, useLocation } from "react-router-dom";
-import { Menu, Moon, Plus, Sun } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { LogOut, Menu, Moon, Plus, ShieldCheck, Sun } from "lucide-react";
 import { useTheme } from "../contexts/ThemeContext";
+import { useAuth } from "../contexts/AuthContext";
 import { useHealth } from "../hooks/useApi";
 
 interface HeaderProps {
@@ -14,14 +15,23 @@ function getRouteSectionTitle(pathname: string): string {
   if (pathname.startsWith("/history")) return "Assessment History";
   if (pathname.startsWith("/models")) return "Model Performance";
   if (pathname.startsWith("/system")) return "System Architecture";
+  if (pathname.startsWith("/admin")) return "Admin Governance";
   return "Overview";
 }
 
 export function Header({ onMenuClick }: HeaderProps) {
   const { data: health, isError } = useHealth();
   const { theme, toggleTheme } = useTheme();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const sectionTitle = getRouteSectionTitle(pathname);
+
+  const initials = (user?.name ?? "Guest")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part: string) => part[0]?.toUpperCase() ?? "")
+    .join("");
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 backdrop-blur-sm px-4 sm:px-8 no-print">
@@ -76,16 +86,48 @@ export function Header({ onMenuClick }: HeaderProps) {
           {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
         </button>
 
-        {/* Clinician RBAC seam chip */}
-        <div
-          className="hidden md:flex items-center gap-2 rounded-full border border-border bg-background px-2.5 py-1"
-          title="Demo Doctor role active (RBAC seam)"
-        >
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-muted text-[9px] font-mono font-semibold text-foreground">
-            DD
-          </span>
-          <span className="text-[11px] font-medium text-muted-foreground">Dr. Demo</span>
-        </div>
+        {/* Active DB Authenticated User Chip */}
+        {isAuthenticated && user ? (
+          <div className="flex items-center gap-1.5">
+            {isAdmin && !pathname.startsWith("/admin") && (
+              <Link
+                to="/admin"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-950/30 px-2.5 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-900/40"
+              >
+                <ShieldCheck size={12} />
+                <span>Admin</span>
+              </Link>
+            )}
+            <div
+              className="hidden md:flex items-center gap-2 rounded-full border border-border bg-background px-2.5 py-1"
+              title={`${user.email} (${user.role})`}
+            >
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-muted text-[9px] font-mono font-semibold text-foreground">
+                {initials}
+              </span>
+              <span className="text-[11px] font-medium text-foreground">{user.name}</span>
+              <span className="rounded border border-border px-1 text-[9px] font-mono uppercase text-muted-foreground">
+                {user.role}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate("/login", { replace: true });
+              }}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <LogOut size={14} />
+            </button>
+          </div>
+        ) : (
+          <Link to="/login" className="btn-secondary py-1.5 px-3 text-[11px]">
+            Sign In
+          </Link>
+        )}
 
         {!pathname.startsWith("/predict") && (
           <Link to="/predict/cardiology" className="btn-primary hidden sm:inline-flex py-1.5 px-3">

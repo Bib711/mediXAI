@@ -78,6 +78,12 @@ class UnauthorizedError(MediXAIError):
         super().__init__(message=message, code="unauthorized")
 
 
+class ForbiddenError(MediXAIError):
+    """Raised when authenticated user lacks required portal or role privileges."""
+    def __init__(self, message: str = "Insufficient privileges"):
+        super().__init__(message=message, code="forbidden")
+
+
 class ResourceNotFoundError(MediXAIError):
     """Raised when a requested resource cannot be found."""
     def __init__(self, message: str = "Resource not found"):
@@ -133,6 +139,7 @@ async def medixai_error_handler(request: Request, exc: MediXAIError) -> JSONResp
         "unsupported_media_type": 415,
         "payload_too_large": 413,
         "unauthorized": 401,
+        "forbidden": 403,
         "not_found": 404,
         "conflict": 409,
     }

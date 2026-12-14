@@ -83,11 +83,11 @@ async def lifespan(app: FastAPI):
     # Create all tables
     await init_db()
 
-    # Seed demo user
+    # Seed default doctor and admin users
     from app.services.auth_service import AuthService
     async with async_session_factory() as session:
         auth = AuthService(session)
-        await auth.seed_demo_user()
+        await auth.seed_default_users()
 
     # Register specialty modules
     from app.core.registry import registry
