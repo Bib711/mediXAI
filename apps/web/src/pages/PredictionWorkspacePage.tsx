@@ -1,25 +1,29 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
   CheckCircle2,
+  FileCheck2,
   FileText,
   Loader2,
   Lock,
   Sparkles,
 } from "lucide-react";
+import * as api from "../api/client";
 import {
   useCreatePatient,
   useCreatePrediction,
   useDocumentProfile,
   useExtractDocuments,
   useGenerateReport,
+  usePatientReports,
   usePredictPulmonologyImage,
   useSpecialties,
   useSpecialtyMetadata,
   useSpecialtySchema,
   useSubmitPulmonologyFeedback,
+  useUploadPatientIntakeReport,
 } from "../hooks/useApi";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
@@ -41,7 +45,10 @@ import {
 import { PredictionResultCard } from "../components/prediction/PredictionResultCard";
 import { ExplanationView } from "../components/prediction/ExplanationView";
 import { FeedbackForm } from "../components/prediction/FeedbackForm";
-import { PulmonologyUploadPanel } from "../components/pulmonology/PulmonologyUploadPanel";
+import {
+  PulmonologyUploadPanel,
+  type PreloadedPulmonologyIntakeFile,
+} from "../components/pulmonology/PulmonologyUploadPanel";
 import { PulmonologyResultsPanel } from "../components/pulmonology/PulmonologyResultsPanel";
 import {
   clearStoredReviewerSession,
@@ -66,14 +73,23 @@ import type {
 export function PredictionWorkspacePage() {
   const { specialty: routeSpecialty } = useParams<{ specialty?: string }>();
   const navigate = useNavigate();
+  const { user, token, logout, isDoctor, activeDepartment } = useAuth();
+
+  const normalizedRouteSpecialty = routeSpecialty?.trim().toLowerCase();
+  const isDepartmentBlocked = Boolean(
+    isDoctor &&
+      activeDepartment &&
+      normalizedRouteSpecialty &&
+      normalizedRouteSpecialty !== activeDepartment
+  );
 
   const { data: specialties, isLoading: loadingSpecs } = useSpecialties();
   const allSpecialties = specialties ?? [];
   const activeSpecialties = allSpecialties.filter((s) => s.status === "active");
-  const firstActiveName = activeSpecialties[0]?.name ?? "";
+  const firstActiveName = activeDepartment ?? activeSpecialties[0]?.name ?? "";
 
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>(
-    routeSpecialty ?? "cardiology"
+    normalizedRouteSpecialty ?? activeDepartment ?? "cardiology"
   );
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [latestResult, setLatestResult] = useState<{
@@ -83,8 +99,10 @@ export function PredictionWorkspacePage() {
   } | null>(null);
 
   useEffect(() => {
-    if (routeSpecialty) {
-      setSelectedSpecialty(routeSpecialty);
+    if (normalizedRouteSpecialty) {
+      setSelectedSpecialty(normalizedRouteSpecialty);
+    } else if (activeDepartment) {
+      setSelectedSpecialty(activeDepartment);
     } else if (
       firstActiveName &&
       !activeSpecialties.some((s) => s.name === selectedSpecialty)
@@ -92,7 +110,11 @@ export function PredictionWorkspacePage() {
       setSelectedSpecialty(firstActiveName);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routeSpecialty, firstActiveName]);
+  }, [normalizedRouteSpecialty, activeDepartment, firstActiveName]);
+
+  if (!normalizedRouteSpecialty && isDoctor && activeDepartment) {
+    return <Navigate to={`/predict/${activeDepartment}`} replace />;
+  }
 
   const isPulmonology = selectedSpecialty === "pulmonology";
   const selectedSpecInfo = allSpecialties.find((s) => s.name === selectedSpecialty);
@@ -101,7 +123,6 @@ export function PredictionWorkspacePage() {
     selectedSpecInfo?.status === "active" &&
     selectedSpecInfo?.demo_enabled !== false;
 
-  const { user, token, logout } = useAuth();
   const [pulmonologyResult, setPulmonologyResult] = useState<{
     data: PulmonologyPredictionData;
     processingTime?: number | null;
@@ -116,6 +137,10 @@ export function PredictionWorkspacePage() {
           name: user.name,
           email: user.email,
           role: user.role,
+          department: user.department ?? null,
+          authorized_departments: user.authorized_departments ?? null,
+          department_confirmed: user.department_confirmed ?? true,
+          registration_number: user.registration_number ?? null,
         },
       };
     }
@@ -131,6 +156,10 @@ export function PredictionWorkspacePage() {
           name: user.name,
           email: user.email,
           role: user.role,
+          department: user.department ?? null,
+          authorized_departments: user.authorized_departments ?? null,
+          department_confirmed: user.department_confirmed ?? true,
+          registration_number: user.registration_number ?? null,
         },
       });
     }
@@ -142,12 +171,16 @@ export function PredictionWorkspacePage() {
     isError: schemaError,
     error: schemaErr,
     refetch: refetchSchema,
-  } = useSpecialtySchema(selectedSpecialty, !isPulmonology);
+  } = useSpecialtySchema(selectedSpecialty, !isPulmonology && !isDepartmentBlocked);
 
   const { data: metadata } = useSpecialtyMetadata(
     selectedSpecialty,
+    !isDepartmentBlocked
   );
-  const { data: documentProfile } = useDocumentProfile(selectedSpecialty, !isPulmonology);
+  const { data: documentProfile } = useDocumentProfile(
+    selectedSpecialty,
+    !isPulmonology && !isDepartmentBlocked
+  );
 
   const createPrediction = useCreatePrediction();
   const createPatient = useCreatePatient();
@@ -155,6 +188,11 @@ export function PredictionWorkspacePage() {
   const extractDocuments = useExtractDocuments(selectedSpecialty);
   const predictPulmonologyImage = usePredictPulmonologyImage();
   const submitPulmonologyFeedback = useSubmitPulmonologyFeedback();
+  const uploadIntakeReport = useUploadPatientIntakeReport();
+  const { data: selectedPatientReports } = usePatientReports(
+    selectedPatient?.patient_id,
+    Boolean(selectedPatient && !isDepartmentBlocked)
+  );
 
   useEffect(() => {
     if (!isPulmonologyDemoActive) return;
@@ -188,6 +226,11 @@ export function PredictionWorkspacePage() {
   const [formValues, setFormValues] = useState<Record<string, unknown>>({});
   const [fieldSources, setFieldSources] = useState<Record<string, FieldSource>>({});
   const [externalPatch, setExternalPatch] = useState<SchemaExternalPatch | null>(null);
+  const [intakeLoadedBanner, setIntakeLoadedBanner] = useState<string | null>(null);
+  const [pulmonologyPreloaded, setPulmonologyPreloaded] =
+    useState<PreloadedPulmonologyIntakeFile | null>(null);
+  const [pulmonologyIntakeSuccess, setPulmonologyIntakeSuccess] = useState<string | null>(null);
+  const appliedIntakeKeyRef = useRef<string | null>(null);
 
   const specialtyMeta = getSpecialtyMeta(selectedSpecialty);
 
@@ -464,6 +507,131 @@ export function PredictionWorkspacePage() {
     }
   };
 
+  const handlePulmonologySaveIntakeOnly = async (
+    file: File,
+    symptoms: Record<string, string>
+  ) => {
+    if (!selectedPatient) return;
+    setPulmonologyIntakeSuccess(null);
+    const res = await uploadIntakeReport.mutateAsync({
+      patientId: selectedPatient.patient_id,
+      file,
+      symptoms,
+    });
+    const saved = res.data.reports?.[0];
+    if (saved) {
+      setPulmonologyPreloaded({
+        reportId: saved.report_id,
+        file,
+        symptoms,
+      });
+      setPulmonologyIntakeSuccess(
+        `Attached "${saved.filename}" to ${selectedPatient.name} (${selectedPatient.patient_code}).`
+      );
+    }
+  };
+
+  useEffect(() => {
+    const pid = selectedPatient?.patient_id;
+    const key = pid ? `${selectedSpecialty}:${pid}` : null;
+    if (!pid) {
+      appliedIntakeKeyRef.current = null;
+      setIntakeLoadedBanner(null);
+      setPulmonologyPreloaded(null);
+      setPulmonologyIntakeSuccess(null);
+      return;
+    }
+
+    if (appliedIntakeKeyRef.current && appliedIntakeKeyRef.current !== key) {
+      setIntakeLoadedBanner(null);
+      setPulmonologyPreloaded(null);
+      setPulmonologyIntakeSuccess(null);
+      clearDocumentWorkspace();
+      handleResetFormAll();
+      setExternalPatch((prev) => ({ seq: (prev?.seq ?? 0) + 1, values: {} }));
+    }
+
+    if (!selectedPatientReports || appliedIntakeKeyRef.current === key) {
+      return;
+    }
+    const reports = selectedPatientReports.data ?? [];
+    appliedIntakeKeyRef.current = key;
+    if (reports.length === 0) return;
+
+    if (isPulmonology) {
+      const cxrReport = reports.find((r) => r.report_kind === "chest_xray" && r.has_file);
+      if (!cxrReport) return;
+      let cancelled = false;
+      void api
+        .fetchPatientReportFileBlob(pid, cxrReport.report_id)
+        .then((blob) => {
+          if (cancelled) return;
+          const file = new File([blob], cxrReport.filename, {
+            type: cxrReport.mime_type || "image/png",
+          });
+          const savedSymptoms =
+            (cxrReport.confirmed_fields?.symptoms as Record<string, string> | undefined) ?? {};
+          setPulmonologyPreloaded({
+            reportId: cxrReport.report_id,
+            file,
+            symptoms: savedSymptoms,
+          });
+          setIntakeLoadedBanner(
+            `Loaded chest X-ray "${cxrReport.filename}" uploaded during patient intake. Review and click Analyze Chest X-Ray to run assessment.`
+          );
+        })
+        .catch(() => undefined);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const docReports = reports.filter(
+      (r) => r.report_kind === "extracted_document" && r.document_payload
+    );
+    if (docReports.length === 0) return;
+
+    const docs = docReports
+      .map((r) => r.document_payload as ProcessedDocument)
+      .filter(Boolean);
+    const mergedConfirmed: Record<string, unknown> = {};
+    for (const r of [...docReports].reverse()) {
+      for (const [k, v] of Object.entries(r.confirmed_fields ?? {})) {
+        if (k !== "symptoms" && v !== undefined && v !== null && v !== "") {
+          mergedConfirmed[k] = v;
+        }
+      }
+    }
+
+    setUploadedDocuments(docs);
+    const nextDecisions: Record<string, FieldReviewDecision> = {};
+    for (const doc of docs) {
+      for (const f of doc.extracted_fields ?? []) {
+        if (Object.prototype.hasOwnProperty.call(mergedConfirmed, f.field_name)) {
+          const val = mergedConfirmed[f.field_name];
+          const isSame = String(val) === String(f.normalized_value);
+          nextDecisions[f.field_id] = isSame
+            ? { status: "accepted" }
+            : { status: "edited", editedValue: val as number | string };
+        }
+      }
+    }
+    setReviewDecisions(nextDecisions);
+
+    const confirmedCount = Object.keys(mergedConfirmed).length;
+    if (confirmedCount > 0) {
+      const sourceUpdates: Record<string, FieldSource> = {};
+      for (const k of Object.keys(mergedConfirmed)) {
+        sourceUpdates[k] = "extracted";
+      }
+      applyFormPatch(mergedConfirmed, sourceUpdates);
+    }
+    setIntakeLoadedBanner(
+      `Loaded ${docs.length} intake report(s) and ${confirmedCount} confirmed parameter(s) from ${selectedPatient.name}'s intake.`
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPatient?.patient_id, selectedSpecialty, isPulmonology, selectedPatientReports]);
+
   const handleResetFormAll = () => {
     setFormValues({});
     setFieldSources({});
@@ -536,13 +704,41 @@ export function PredictionWorkspacePage() {
     return res.data;
   };
 
+  if (isDepartmentBlocked && activeDepartment) {
+    const activeLabel = getSpecialtyMeta(activeDepartment).label;
+    const requestedLabel = getSpecialtyMeta(normalizedRouteSpecialty ?? "").label;
+    return (
+      <div className="max-w-lg mx-auto surface-card p-6 space-y-3 my-8" data-testid="department-access-blocked">
+        <div className="flex items-center gap-2.5 text-red-400">
+          <Lock size={18} />
+          <h2 className="text-sm font-semibold text-foreground">
+            Department Access Restricted
+          </h2>
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Your signed-in doctor account is assigned exclusively to the{" "}
+          <span className="font-semibold text-foreground">{activeLabel}</span> department and
+          cannot access the{" "}
+          <span className="font-semibold text-foreground">{requestedLabel}</span> workspace.
+        </p>
+        <div className="pt-1">
+          <Link to={`/predict/${activeDepartment}`} className="btn-primary text-xs px-3.5 py-2">
+            Open {activeLabel} Workspace
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Top Row: Title + Compact Specialty Selector Tabs */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
-            Prediction Workspace
+            {isDoctor && activeDepartment
+              ? `${getSpecialtyMeta(activeDepartment).label} Prediction Workspace`
+              : "Prediction Workspace"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {isPulmonology
@@ -554,6 +750,11 @@ export function PredictionWorkspacePage() {
         <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card p-1">
           {loadingSpecs ? (
             <span className="px-3 py-1.5 text-xs text-muted-foreground">Loading modules...</span>
+          ) : isDoctor && activeDepartment ? (
+            <span className="inline-flex items-center gap-2 rounded-md bg-muted text-foreground border border-border px-3 py-1.5 text-xs font-medium">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
+              <span>{getSpecialtyMeta(activeDepartment).label} Department</span>
+            </span>
           ) : allSpecialties.length === 0 ? (
             <span className="px-3 py-1.5 text-xs text-amber-600 dark:text-amber-400">
               No specialty modules discovered
@@ -622,8 +823,8 @@ export function PredictionWorkspacePage() {
           <EmptyState
             title="Pulmonology Workspace Unavailable"
             action={
-              <Link to="/predict/cardiology" className="btn-primary">
-                Return to Cardiology Workspace
+              <Link to={activeDepartment ? `/predict/${activeDepartment}` : "/dashboard"} className="btn-primary">
+                Return to Workspace
               </Link>
             }
           >
@@ -638,6 +839,16 @@ export function PredictionWorkspacePage() {
                 selectedPatient={selectedPatient}
                 onSelect={setSelectedPatient}
               />
+
+              {intakeLoadedBanner && (
+                <div
+                  role="status"
+                  className="surface-card p-3.5 flex items-center gap-2.5 border-emerald-500/35 bg-emerald-950/20 text-xs text-emerald-200"
+                >
+                  <FileCheck2 size={15} className="shrink-0 text-emerald-400" />
+                  <span>{intakeLoadedBanner}</span>
+                </div>
+              )}
 
               {pulmonologyResult?.data.assessment_id && (
                 <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3 border-emerald-500/30 bg-emerald-950/20">
@@ -663,6 +874,7 @@ export function PredictionWorkspacePage() {
               )}
 
               <PulmonologyUploadPanel
+                mode="doctor"
                 modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
                 labelCount={selectedSpecInfo?.research_labels?.length ?? 14}
                 releaseNote={metadata?.known_limitations?.[0]}
@@ -670,9 +882,15 @@ export function PredictionWorkspacePage() {
                 serverError={
                   predictPulmonologyImage.isError
                     ? predictPulmonologyImage.error.message
+                    : uploadIntakeReport.isError
+                    ? uploadIntakeReport.error.message
                     : null
                 }
                 onSubmitFile={handlePulmonologySubmit}
+                onSaveToIntake={selectedPatient ? handlePulmonologySaveIntakeOnly : undefined}
+                isSavingIntake={uploadIntakeReport.isPending}
+                intakeSuccessMessage={pulmonologyIntakeSuccess}
+                preloadedIntake={pulmonologyPreloaded}
                 onClearAll={clearPulmonologyWorkspace}
               />
             </div>
@@ -702,6 +920,16 @@ export function PredictionWorkspacePage() {
             selectedPatient={selectedPatient}
             onSelect={setSelectedPatient}
           />
+
+          {intakeLoadedBanner && (
+            <div
+              role="status"
+              className="surface-card p-3.5 flex items-center gap-2.5 border-emerald-500/35 bg-emerald-950/20 text-xs text-emerald-200"
+            >
+              <FileCheck2 size={15} className="shrink-0 text-emerald-400" />
+              <span>{intakeLoadedBanner}</span>
+            </div>
+          )}
 
           {(documentProfile || selectedSpecialty === "cardiology") && (
             <>

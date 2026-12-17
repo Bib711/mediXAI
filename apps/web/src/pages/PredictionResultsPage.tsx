@@ -7,6 +7,7 @@ import { ErrorState } from "../components/common/ErrorState";
 import { PredictionResultCard } from "../components/prediction/PredictionResultCard";
 import { ExplanationView } from "../components/prediction/ExplanationView";
 import { FeedbackForm } from "../components/prediction/FeedbackForm";
+import { normalizeUnitProbability } from "../lib/utils";
 import type { PredictionData } from "../api/types";
 
 export function PredictionResultsPage() {
@@ -40,7 +41,7 @@ export function PredictionResultsPage() {
     label: assessment.prediction,
     prediction_class: assessment.prediction_class,
     probabilities: assessment.class_probabilities ?? {},
-    probability_display: assessment.probability,
+    probability_display: normalizeUnitProbability(assessment.probability),
     low_confidence_flag: assessment.low_confidence_flag,
     flag_threshold: assessment.flag_threshold ?? 0.65,
   };

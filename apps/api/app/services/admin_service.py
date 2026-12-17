@@ -16,6 +16,7 @@ from sqlalchemy.orm import selectinload
 from app.core.errors import FeedbackError, ResourceNotFoundError
 from app.domain.models import Assessment, Feedback, RetrainingData
 from app.repository.audit_repo import AuditLogRepository
+from app.services.auth_service import AuthService, get_enabled_departments
 from app.specialties.pulmonology.review_store import get_pulmonology_feedback_repo
 
 logger = logging.getLogger("medixai")
@@ -283,3 +284,113 @@ class AdminService:
                 "pulmonology_count": len(pulm_rows),
             },
         }
+
+    async def list_doctors(self) -> dict[str, Any]:
+        """List registered clinical doctors along with enabled department IDs."""
+        doctors = await AuthService(self._db).list_doctors()
+        return {
+            "items": doctors,
+            "enabled_departments": get_enabled_departments(),
+        }
+
+    async def create_doctor(
+        self,
+        *,
+        name: str,
+        email: str,
+        password: str,
+        department: str,
+        authorized_departments: list[str] | None = None,
+        registration_number: str | None = None,
+        phone: str | None = None,
+        admin_user: dict[str, Any],
+        ip_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Create a doctor account assigned to a department (requiring first-login confirmation)."""
+        doctor = await AuthService(self._db).register(
+            name=name,
+            email=email,
+            password=password,
+            role="doctor",
+            department=department,
+            authorized_departments=authorized_departments,
+            registration_number=registration_number,
+            phone=phone,
+            department_confirmed=False,
+        )
+        await self._audit_repo.create(
+            {
+                "user_id": admin_user["id"],
+                "action": "admin_doctor_created",
+                "entity_type": "user",
+                "entity_id": doctor["user_id"],
+                "ip_address": ip_address,
+            }
+        )
+        return doctor
+
+    async def list_assistants(self) -> dict[str, Any]:
+        """List registered department assistants along with enabled department IDs."""
+        assistants = await AuthService(self._db).list_assistants()
+        return {
+            "items": assistants,
+            "enabled_departments": get_enabled_departments(),
+        }
+
+    async def create_assistant(
+        self,
+        *,
+        name: str,
+        email: str,
+        password: str,
+        department: str,
+        registration_number: str | None = None,
+        phone: str | None = None,
+        admin_user: dict[str, Any],
+        ip_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Create a department assistant account assigned to an enabled clinical department."""
+        assistant = await AuthService(self._db).register(
+            name=name,
+            email=email,
+            password=password,
+            role="assistant",
+            department=department,
+            registration_number=registration_number,
+            phone=phone,
+            department_confirmed=True,
+        )
+        await self._audit_repo.create(
+            {
+                "user_id": admin_user["id"],
+                "action": "admin_assistant_created",
+                "entity_type": "user",
+                "entity_id": assistant["user_id"],
+                "ip_address": ip_address,
+            }
+        )
+        return assistant
+
+    async def assign_assistant_department(
+        self,
+        *,
+        user_id: str,
+        department: str,
+        admin_user: dict[str, Any],
+        ip_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Assign or reassign a department assistant account to a department."""
+        updated = await AuthService(self._db).assign_assistant_department(
+            user_id=user_id,
+            department=department,
+        )
+        await self._audit_repo.create(
+            {
+                "user_id": admin_user["id"],
+                "action": "admin_assistant_department_assigned",
+                "entity_type": "user",
+                "entity_id": user_id,
+                "ip_address": ip_address,
+            }
+        )
+        return updated

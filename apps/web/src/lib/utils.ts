@@ -5,9 +5,16 @@ export function cn(...inputs: ClassValue[]) {
   return clsx(inputs);
 }
 
-/** Format a probability as a percentage string. */
+/** Normalize a probability/score that may be [0, 1] or legacy [0, 100] into [0, 1]. */
+export function normalizeUnitProbability(p: number): number {
+  if (typeof p !== "number" || !Number.isFinite(p) || p <= 0) return 0;
+  const unit = p > 1 && p <= 100 ? p / 100 : p;
+  return Math.max(0, Math.min(1, unit));
+}
+
+/** Format a probability (0..1 or legacy 0..100) as a bounded 0.0%–100.0% string. */
 export function formatProbability(p: number): string {
-  return `${(p * 100).toFixed(1)}%`;
+  return `${(normalizeUnitProbability(p) * 100).toFixed(1)}%`;
 }
 
 /** Format a date string to locale display. */

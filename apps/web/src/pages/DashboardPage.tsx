@@ -23,11 +23,13 @@ import { ErrorState } from "../components/common/ErrorState";
 import { LoadingState } from "../components/common/LoadingState";
 import { DisclaimerBanner } from "../components/common/DisclaimerBanner";
 import { SpecialtyIcon } from "../components/common/SpecialtyIcon";
-import { formatDate, formatProbability } from "../lib/utils";
+import { useAuth } from "../contexts/AuthContext";
+import { formatDate, formatProbability, normalizeUnitProbability } from "../lib/utils";
 import { getSpecialtyMeta } from "../lib/constants";
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const { isDoctor, activeDepartment } = useAuth();
   const {
     data: health,
     isLoading: healthLoading,
@@ -37,11 +39,23 @@ export function DashboardPage() {
   } = useHealth();
   const { data: specialties } = useSpecialties();
   const { data: patientsData } = usePatients();
-  const { data: assessmentsData } = useAssessments();
+  const { data: assessmentsData } = useAssessments(
+    isDoctor && activeDepartment ? activeDepartment : undefined
+  );
 
-  const activeSpecs = (specialties ?? []).filter((s) => s.status === "active");
+  const scopedSpecialties =
+    isDoctor && activeDepartment
+      ? (specialties ?? []).filter((s) => s.name === activeDepartment)
+      : specialties ?? [];
+  const activeSpecs = scopedSpecialties.filter((s) => s.status === "active");
   const activeSpecialties = activeSpecs.length;
-  const totalSpecialties = (specialties ?? []).length || 4;
+  const totalSpecialties = scopedSpecialties.length || (isDoctor && activeDepartment ? 1 : 4);
+  const workspacePath = activeDepartment
+    ? `/predict/${activeDepartment}`
+    : "/predict/cardiology";
+  const activeDeptLabel = activeDepartment
+    ? getSpecialtyMeta(activeDepartment).label
+    : "Cardiology";
   const activeModelSummary =
     activeSpecs[0]?.model_type && activeSpecs[0]?.model_version
       ? `${getSpecialtyMeta(activeSpecs[0].name).label} ${activeSpecs[0].model_type} v${activeSpecs[0].model_version}`
@@ -69,11 +83,13 @@ export function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link to="/specialties" className="btn-secondary">
-            <Stethoscope size={14} />
-            Explore Specialties
-          </Link>
-          <Link to="/predict/cardiology" className="btn-primary">
+          {!(isDoctor && activeDepartment) && (
+            <Link to="/specialties" className="btn-secondary">
+              <Stethoscope size={14} />
+              Explore Specialties
+            </Link>
+          )}
+          <Link to={workspacePath} className="btn-primary">
             <Plus size={14} />
             New Prediction
           </Link>
@@ -221,8 +237,8 @@ export function DashboardPage() {
           <EmptyState
             title="No clinical activity yet"
             action={
-              <Link to="/predict/cardiology" className="btn-primary">
-                Run First Cardiology Assessment
+              <Link to={workspacePath} className="btn-primary">
+                Run First {activeDeptLabel} Assessment
               </Link>
             }
           >
@@ -250,7 +266,7 @@ export function DashboardPage() {
                       a.prediction_class === 1 ||
                       (a.prediction.toLowerCase().includes("detected") &&
                         !a.prediction.toLowerCase().includes("no "));
-                    const pct = Math.max(0, Math.min(100, (a.probability ?? 0) * 100));
+                    const pct = normalizeUnitProbability(a.probability ?? 0) * 100;
                     return (
                       <tr
                         key={a.assessment_id}

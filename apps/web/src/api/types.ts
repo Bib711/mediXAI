@@ -60,8 +60,54 @@ export interface UserData {
   email: string;
   role: string;
   department?: string | null;
+  authorized_departments?: string[] | null;
+  department_confirmed?: boolean;
+  registration_number?: string | null;
   phone?: string | null;
   is_active: boolean;
+  created_at?: string | null;
+}
+
+export interface AdminCreateDoctorRequest {
+  name: string;
+  email: string;
+  password: string;
+  department: string;
+  authorized_departments?: string[];
+  registration_number?: string | null;
+  phone?: string | null;
+}
+
+export interface AdminCreateAssistantRequest {
+  name: string;
+  email: string;
+  password: string;
+  department: string;
+  registration_number?: string | null;
+  phone?: string | null;
+}
+
+export interface AssignAssistantDepartmentRequest {
+  department: string;
+}
+
+export interface ConfirmDepartmentRequest {
+  department: string;
+}
+
+export interface DemoAccountInfo {
+  label: string;
+  role: "doctor" | "admin";
+  department?: string | null;
+  department_label: string;
+  email: string;
+  password: string;
+  description: string;
+}
+
+export interface DemoAccountsPayload {
+  demo_mode: boolean;
+  accounts: DemoAccountInfo[];
 }
 
 export interface LoginResponseData {
@@ -78,6 +124,7 @@ export interface PatientCreate {
   phone?: string;
   address?: string;
   medical_history?: string;
+  department?: string;
 }
 
 export interface PatientUpdate {
@@ -99,6 +146,7 @@ export interface Patient {
   phone?: string | null;
   address?: string | null;
   medical_history?: string | null;
+  department?: string | null;
   created_at?: string | null;
 }
 
@@ -508,6 +556,10 @@ export interface ReviewerSession {
     name: string;
     email: string;
     role: string;
+    department?: string | null;
+    authorized_departments?: string[] | null;
+    department_confirmed?: boolean;
+    registration_number?: string | null;
   };
 }
 
@@ -551,4 +603,36 @@ export interface AdminTrainingQueueData {
     cardiology_count: number;
     pulmonology_count: number;
   };
+}
+
+// ── Patient Intake Reports & Attached Scans ──────────────────────────────────
+export interface PatientReportRecord {
+  report_id: string;
+  patient_id: string;
+  department: string;
+  uploaded_by?: string | null;
+  report_kind: "extracted_document" | "chest_xray" | string;
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  page_count: number;
+  document_category?: string | null;
+  category_label?: string | null;
+  extraction_method?: string | null;
+  report_date?: string | null;
+  document_payload?: ProcessedDocument | null;
+  confirmed_fields?: Record<string, unknown>;
+  has_file: boolean;
+  created_at?: string | null;
+}
+
+export interface SavePatientExtractedReportsRequest {
+  specialty: string;
+  documents: ProcessedDocument[];
+  confirmed_fields: Record<string, unknown>;
+}
+
+export interface UploadedPatientIntakeResult {
+  reports: PatientReportRecord[];
+  batch: DocumentExtractionBatch | null;
 }

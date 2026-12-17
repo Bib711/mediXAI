@@ -248,6 +248,11 @@ export function PatientSelector({ selectedPatient, onSelect }: PatientSelectorPr
                     {p.patient_code}
                     {p.gender ? ` · ${p.gender}` : ""}
                   </p>
+                  {p.medical_history && (
+                    <p className="text-[10px] text-muted-foreground/80 truncate mt-0.5">
+                      {p.medical_history}
+                    </p>
+                  )}
                 </div>
                 {isSelected && (
                   <CheckCircle2 size={14} className="text-accent-500 shrink-0" />

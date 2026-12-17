@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { cn } from "../../lib/utils";
+import { cn, normalizeUnitProbability } from "../../lib/utils";
 
 interface ProbabilityGaugeProps {
   probability: number;
@@ -21,7 +21,7 @@ export function ProbabilityGauge({
     setMounted(true);
   }, []);
 
-  const clamped = Math.max(0, Math.min(1, probability));
+  const clamped = normalizeUnitProbability(probability);
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - clamped * circumference;

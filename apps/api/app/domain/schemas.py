@@ -34,12 +34,41 @@ class LoginRequest(BaseModel):
 
 
 class RegisterRequest(BaseModel):
-    name: str
-    email: str
-    password: str = Field(min_length=6)
-    role: str = Field(default="doctor", pattern="^(doctor|admin)$")
+    name: str = Field(min_length=1, max_length=200)
+    email: str = Field(min_length=3, max_length=200)
+    password: str = Field(min_length=6, max_length=128)
+    role: str = Field(default="doctor", pattern="^(doctor|assistant|admin)$")
     department: str | None = None
+    authorized_departments: list[str] | None = None
+    registration_number: str | None = Field(default=None, max_length=64)
     phone: str | None = None
+
+
+class AdminCreateDoctorRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    email: str = Field(min_length=3, max_length=200)
+    password: str = Field(min_length=6, max_length=128)
+    department: str = Field(min_length=1, max_length=64)
+    authorized_departments: list[str] | None = None
+    registration_number: str | None = Field(default=None, max_length=64)
+    phone: str | None = None
+
+
+class AdminCreateAssistantRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    email: str = Field(min_length=3, max_length=200)
+    password: str = Field(min_length=6, max_length=128)
+    department: str = Field(min_length=1, max_length=64)
+    registration_number: str | None = Field(default=None, max_length=64)
+    phone: str | None = None
+
+
+class AssignDepartmentRequest(BaseModel):
+    department: str = Field(min_length=1, max_length=64)
+
+
+class ConfirmDepartmentRequest(BaseModel):
+    department: str = Field(min_length=1, max_length=64)
 
 
 class UserResponse(BaseModel):
@@ -48,6 +77,9 @@ class UserResponse(BaseModel):
     email: str
     role: str
     department: str | None = None
+    authorized_departments: list[str] | None = None
+    department_confirmed: bool = True
+    registration_number: str | None = None
     phone: str | None = None
     is_active: bool
     created_at: datetime | None = None
@@ -69,6 +101,7 @@ class PatientCreate(BaseModel):
     phone: str | None = None
     address: str | None = None
     medical_history: str | None = None
+    department: str | None = None
 
     @field_validator("gender", mode="before")
     @classmethod
@@ -106,6 +139,34 @@ class PatientResponse(BaseModel):
     phone: str | None = None
     address: str | None = None
     medical_history: str | None = None
+    department: str | None = None
+    created_at: datetime | None = None
+
+
+class PatientExtractedReportSaveRequest(BaseModel):
+    """Reviewed document extraction batch and confirmed fields saved to patient intake."""
+    specialty: str = Field(min_length=1, max_length=64)
+    documents: list[dict[str, Any]] = Field(min_length=1, max_length=20)
+    confirmed_fields: dict[str, Any] = Field(default_factory=dict)
+
+
+class PatientReportResponse(BaseModel):
+    report_id: str
+    patient_id: str
+    department: str
+    uploaded_by: str | None = None
+    report_kind: str
+    filename: str
+    mime_type: str
+    size_bytes: int
+    page_count: int = 1
+    document_category: str | None = None
+    category_label: str | None = None
+    extraction_method: str | None = None
+    report_date: str | None = None
+    document_payload: dict[str, Any] | None = None
+    confirmed_fields: dict[str, Any] | None = None
+    has_file: bool = False
     created_at: datetime | None = None
 
 

@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { PulmonologyReviewCard } from "./PulmonologyReviewCard";
+import { normalizeUnitProbability } from "../../lib/utils";
 import type {
   PulmonologyFeedbackData,
   PulmonologyFeedbackRequest,
@@ -50,7 +51,7 @@ export function formatFindingName(displayName: string): string {
 }
 
 function formatPctOne(score: number): string {
-  return `${Math.max(0, Math.min(100, score * 100)).toFixed(1)}%`;
+  return `${(normalizeUnitProbability(score) * 100).toFixed(1)}%`;
 }
 
 function formatCutoff(cutoff: number): string {
@@ -416,7 +417,7 @@ export function PulmonologyResultsPanel({
 
         <div className="space-y-2.5" data-testid="pulmonology-scores-list">
           {displayedScores.map((item, rankIdx) => {
-            const pct = Math.max(0, Math.min(100, item.calibrated_score * 100));
+            const pct = normalizeUnitProbability(item.calibrated_score) * 100;
             return (
               <div
                 key={item.label_id}

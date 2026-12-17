@@ -60,5 +60,9 @@ describe("LandingPage", () => {
     expect(screen.getByText("Neurology")).toBeInTheDocument();
     expect(screen.getByText("Pulmonology")).toBeInTheDocument();
     expect(screen.getByText("Osteology")).toBeInTheDocument();
+    expect(screen.getByTestId("hero-pulmonology-card")).toHaveTextContent("0.8409");
+    expect(screen.getByTestId("hero-pulmonology-card")).toHaveTextContent("0.8699");
+    expect(screen.getByTestId("hero-pulmonology-card")).toHaveTextContent("Pulmonary Fibrosis");
+    expect(screen.queryByText(/Launch Cardiology/i)).not.toBeInTheDocument();
   });
 });

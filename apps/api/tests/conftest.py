@@ -32,9 +32,10 @@ async def test_session_factory(tmp_path):
 
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
-    # Seed demo doctor user required by FK on assessments/feedback
+    # Seed demo doctor user required by FK on assessments/feedback + department demo users & admin
     async with factory() as session:
         await AuthService(session).seed_demo_user()
+        await AuthService(session).seed_default_users()
         await session.commit()
 
     yield factory
