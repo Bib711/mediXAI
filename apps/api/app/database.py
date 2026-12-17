@@ -2,8 +2,10 @@
 
 Uses SQLAlchemy 2.0 async with aiosqlite for SQLite.
 """
+import json
 import logging
 
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -32,10 +34,126 @@ async_session_factory = async_sessionmaker(
 )
 
 
+def _ensure_user_department_columns(sync_conn) -> None:
+    """Safely add department & registration columns on pre-existing SQLite DBs."""
+    user_cols = {
+        row[1]
+        for row in sync_conn.exec_driver_sql("PRAGMA table_info(users)").fetchall()
+    }
+    if user_cols:
+        if "authorized_departments" not in user_cols:
+            sync_conn.exec_driver_sql("ALTER TABLE users ADD COLUMN authorized_departments JSON")
+        if "department_confirmed" not in user_cols:
+            sync_conn.exec_driver_sql(
+                "ALTER TABLE users ADD COLUMN department_confirmed BOOLEAN NOT NULL DEFAULT 1"
+            )
+        if "registration_number" not in user_cols:
+            sync_conn.exec_driver_sql("ALTER TABLE users ADD COLUMN registration_number VARCHAR")
+
+    patient_cols = {
+        row[1]
+        for row in sync_conn.exec_driver_sql("PRAGMA table_info(patients)").fetchall()
+    }
+    if patient_cols and "department" not in patient_cols:
+        sync_conn.exec_driver_sql("ALTER TABLE patients ADD COLUMN department VARCHAR")
+
+
+def _backfill_legacy_patient_departments(sync_conn) -> None:
+    """Backfill department onto pre-existing patients that lack a department tag."""
+    tables = {
+        row[0]
+        for row in sync_conn.exec_driver_sql(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()
+    }
+    if "patients" not in tables:
+        return
+
+    rows = sync_conn.exec_driver_sql(
+        "SELECT patient_id FROM patients WHERE department IS NULL OR department = ''"
+    ).fetchall()
+    for (patient_id,) in rows:
+        inferred = None
+        if "assessments" in tables:
+            assess = sync_conn.execute(
+                text(
+                    "SELECT specialty FROM assessments WHERE patient_id = :pid "
+                    "ORDER BY created_at DESC LIMIT 1"
+                ),
+                {"pid": patient_id},
+            ).fetchone()
+            if assess and assess[0]:
+                inferred = str(assess[0]).strip().lower()
+        if not inferred:
+            inferred = "cardiology"
+        sync_conn.execute(
+            text("UPDATE patients SET department = :dept WHERE patient_id = :pid"),
+            {"dept": inferred, "pid": patient_id},
+        )
+
+
+def _normalize_legacy_pulmonology_probabilities(sync_conn) -> None:
+    """Repair legacy persisted Pulmonology assessments stored on a 0..100 scale to 0..1."""
+    tables = {
+        row[0]
+        for row in sync_conn.exec_driver_sql(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()
+    }
+    if "assessments" not in tables:
+        return
+
+    rows = sync_conn.exec_driver_sql(
+        "SELECT assessment_id, probability, class_probabilities "
+        "FROM assessments WHERE specialty = 'pulmonology'"
+    ).fetchall()
+
+    for assessment_id, raw_prob, raw_class_probs in rows:
+        changed = False
+        new_prob = raw_prob
+        if isinstance(raw_prob, (int, float)) and raw_prob > 1.0:
+            new_prob = round(max(0.0, min(1.0, float(raw_prob) / 100.0)), 4)
+            changed = True
+
+        parsed = raw_class_probs
+        if isinstance(raw_class_probs, str):
+            try:
+                parsed = json.loads(raw_class_probs)
+            except Exception:
+                parsed = None
+        new_class_probs = parsed
+        if isinstance(parsed, dict):
+            updated_map: dict[str, float] = {}
+            for k, v in parsed.items():
+                if isinstance(v, (int, float)) and v > 1.0:
+                    updated_map[str(k)] = round(max(0.0, min(1.0, float(v) / 100.0)), 4)
+                    changed = True
+                else:
+                    updated_map[str(k)] = float(v) if isinstance(v, (int, float)) else v
+            new_class_probs = updated_map
+
+        if changed:
+            sync_conn.execute(
+                text(
+                    "UPDATE assessments "
+                    "SET probability = :prob, class_probabilities = :probs "
+                    "WHERE assessment_id = :aid"
+                ),
+                {
+                    "prob": new_prob,
+                    "probs": json.dumps(new_class_probs) if new_class_probs is not None else None,
+                    "aid": assessment_id,
+                },
+            )
+
+
 async def init_db() -> None:
-    """Create all tables. Called on application startup."""
+    """Create all tables and ensure forward-compatible columns. Called on startup."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_ensure_user_department_columns)
+        await conn.run_sync(_backfill_legacy_patient_departments)
+        await conn.run_sync(_normalize_legacy_pulmonology_probabilities)
     logger.info("Database tables created/verified.")
 
 

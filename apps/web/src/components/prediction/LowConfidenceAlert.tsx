@@ -1,5 +1,6 @@
 import { AlertTriangle } from "lucide-react";
 import { motion } from "framer-motion";
+import { normalizeUnitProbability } from "../../lib/utils";
 
 interface LowConfidenceAlertProps {
   probability: number;
@@ -7,6 +8,8 @@ interface LowConfidenceAlertProps {
 }
 
 export function LowConfidenceAlert({ probability, threshold }: LowConfidenceAlertProps) {
+  const unitProb = normalizeUnitProbability(probability);
+  const unitThreshold = normalizeUnitProbability(threshold);
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -20,8 +23,8 @@ export function LowConfidenceAlert({ probability, threshold }: LowConfidenceAler
           Low-Probability Flag Triggered
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed tabular-nums">
-          Highest predicted class probability ({(probability * 100).toFixed(1)}%) is below the
-          configured review threshold ({(threshold * 100).toFixed(0)}%). Additional clinical review
+          Highest predicted class probability ({(unitProb * 100).toFixed(1)}%) is below the
+          configured review threshold ({(unitThreshold * 100).toFixed(0)}%). Additional clinical review
           is strongly recommended.
         </p>
       </div>

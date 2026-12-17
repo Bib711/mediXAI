@@ -55,6 +55,12 @@ const SAMPLE_SHAP_PREVIEW = [
   { label: "Major Vessels", value: 0.075, width: "63%" },
 ];
 
+const SAMPLE_PULMONOLOGY_PREVIEW = [
+  { label: "Pulmonary Fibrosis", value: 0.886, width: "89%" },
+  { label: "Pneumonia Pattern", value: 0.362, width: "36%" },
+  { label: "Pleural Thickening", value: 0.345, width: "35%" },
+];
+
 const PIPELINE_STEPS = [
   {
     step: "STEP 01",
@@ -82,7 +88,10 @@ const PIPELINE_STEPS = [
 export function LandingPage() {
   const { theme, toggleTheme } = useTheme();
   const { data: liveSpecialties } = useSpecialties();
-  const { data: cardioMeta } = useSpecialtyMetadata("cardiology");
+  const { data: cardioMeta } = useSpecialtyMetadata(
+    "cardiology",
+    !liveSpecialties || liveSpecialties.some((s) => s.name === "cardiology")
+  );
 
   const specialties =
     liveSpecialties && liveSpecialties.length > 0 ? liveSpecialties : FALLBACK_SPECIALTIES;
@@ -101,6 +110,21 @@ export function LandingPage() {
     : "UCI Cleveland samples";
   const modelVersion = cardioMeta?.model_version ?? "1.0.0";
   const modelType = cardioMeta?.model_type ?? "RandomForestClassifier";
+
+  const pulmMacroAuroc = pulmMeta?.metrics?.macro_auroc
+    ? pulmMeta.metrics.macro_auroc.toFixed(4)
+    : "0.8409";
+  const pulmMicroAuroc = pulmMeta?.metrics?.micro_auroc
+    ? pulmMeta.metrics.micro_auroc.toFixed(4)
+    : "0.8699";
+  const pulmFindingCount = pulmMeta?.metrics?.evaluated_class_count
+    ? Math.round(pulmMeta.metrics.evaluated_class_count)
+    : 14;
+  const pulmModelVersion = pulmMeta?.model_version ?? "joint15-tbx11k-tb-only";
+  const pulmModelType = (pulmMeta?.model_type ?? "PyTorch DenseNet121").replace(
+    /\s*\([^)]*\)\s*$/,
+    ""
+  );
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -141,14 +165,11 @@ export function LandingPage() {
             >
               {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
             </button>
-            <Link to="/login?portal=doctor" className="btn-secondary hidden sm:inline-flex py-1.5 px-3">
+            <Link to="/login?portal=doctor" className="btn-secondary inline-flex py-1.5 px-3">
               Doctor Portal
             </Link>
             <Link to="/login?portal=admin" className="btn-secondary hidden sm:inline-flex py-1.5 px-3">
               Admin Login
-            </Link>
-            <Link to="/predict/cardiology" className="btn-primary py-1.5 px-3.5">
-              Launch Cardiology
             </Link>
           </div>
         </div>
@@ -180,22 +201,18 @@ export function LandingPage() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link to="/predict/cardiology" className="btn-primary px-5 py-2.5 text-xs font-semibold">
-                  Launch Cardiology
-                  <ArrowRight size={14} />
-                </Link>
                 <Link to="/models/cardiology" className="btn-secondary px-5 py-2.5 text-xs">
                   Explore Model Evidence
                 </Link>
               </div>
             </motion.div>
 
-            {/* Right: Real Provenance & SHAP Evidence Preview */}
+            {/* Right: Real Provenance & XAI Evidence Preview Cards */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: 0.06 }}
-              className="lg:col-span-6"
+              className="lg:col-span-6 space-y-4"
             >
               <div className="surface-card overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-border bg-muted/30">
@@ -248,6 +265,78 @@ export function LandingPage() {
                           <span className="text-foreground font-medium">{item.label}</span>
                           <span className="font-mono text-muted-foreground tabular-nums">
                             +{item.value.toFixed(3)}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                          <div
+                            style={{ width: item.width }}
+                            className="h-full rounded-full bg-foreground"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                data-testid="hero-pulmonology-card"
+                className="surface-card overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-border bg-muted/30">
+                  <div className="flex items-center gap-2 text-xs font-mono text-foreground min-w-0">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-foreground" />
+                    <span className="truncate">
+                      Pulmonology · {pulmModelType} · {pulmModelVersion}
+                    </span>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2 py-0.5 text-[10px] font-mono text-muted-foreground">
+                    <ShieldCheck size={11} className="text-foreground" />
+                    Physician Review Required
+                  </span>
+                </div>
+
+                {/* Hairline-divided verified Pulmonology model metrics */}
+                <div className="grid grid-cols-3 divide-x divide-border border-b border-border">
+                  <div className="p-4 sm:p-5">
+                    <p className="font-display text-xl sm:text-2xl font-semibold text-foreground tabular-nums">
+                      {pulmMacroAuroc}
+                    </p>
+                    <p className="mt-1 text-[11px] font-mono text-muted-foreground">
+                      Macro AUROC
+                    </p>
+                  </div>
+                  <div className="p-4 sm:p-5">
+                    <p className="font-display text-xl sm:text-2xl font-semibold text-foreground tabular-nums">
+                      {pulmMicroAuroc}
+                    </p>
+                    <p className="mt-1 text-[11px] font-mono text-muted-foreground">
+                      Micro AUROC
+                    </p>
+                  </div>
+                  <div className="p-4 sm:p-5">
+                    <p className="font-display text-xl sm:text-2xl font-semibold text-foreground tabular-nums">
+                      {pulmFindingCount}
+                    </p>
+                    <p className="mt-1 text-[11px] font-mono text-muted-foreground truncate">
+                      Thoracic findings
+                    </p>
+                  </div>
+                </div>
+
+                {/* Sample CXR Attribution Preview */}
+                <div className="p-5 space-y-3.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                    <span>Sample Chest X-Ray · Grad-CAM & LIME</span>
+                    <span>calibrated score</span>
+                  </div>
+                  <div className="space-y-3">
+                    {SAMPLE_PULMONOLOGY_PREVIEW.map((item) => (
+                      <div key={item.label} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-foreground font-medium">{item.label}</span>
+                          <span className="font-mono text-muted-foreground tabular-nums">
+                            {item.value.toFixed(3)}
                           </span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">

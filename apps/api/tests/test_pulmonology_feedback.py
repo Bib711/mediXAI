@@ -285,14 +285,23 @@ async def test_pulmonology_feedback_approve_reject_correct_and_validation(
 async def test_pulmonology_feedback_duplicate_retry_unknown_id_and_server_binding(
     api_client, isolated_pulmonology_review_env: Path
 ) -> None:
-    # Register and login a separate clinician
+    # Admin creates and logs in a separate pulmonology clinician who confirms department
+    adm_login = await api_client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@medixai.local", "password": "admin123"},
+    )
+    assert adm_login.status_code == 200
+    adm_headers = {"Authorization": f"Bearer {adm_login.json()['data']['token']}"}
+
     reg = await api_client.post(
         "/api/v1/auth/register",
+        headers=adm_headers,
         json={
             "name": "Dr. Pulm Tester",
             "email": "pulm.tester@medixai.local",
             "password": "testpassword123",
             "role": "doctor",
+            "department": "pulmonology",
         },
     )
     assert reg.status_code == 200
@@ -303,6 +312,12 @@ async def test_pulmonology_feedback_duplicate_retry_unknown_id_and_server_bindin
     assert login.status_code == 200
     ada_id = login.json()["data"]["user"]["user_id"]
     ada_headers = {"Authorization": f"Bearer {login.json()['data']['token']}"}
+    confirm = await api_client.post(
+        "/api/v1/auth/confirm-department",
+        headers=ada_headers,
+        json={"department": "pulmonology"},
+    )
+    assert confirm.status_code == 200
 
     pred = (
         await api_client.post(

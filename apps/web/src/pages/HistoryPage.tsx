@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, Clock, Plus, Search } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 import { useAssessments, useSpecialties } from "../hooks/useApi";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
@@ -14,15 +15,34 @@ import type { AssessmentListItem } from "../api/types";
 
 export function HistoryPage() {
   const navigate = useNavigate();
+  const { isDoctor, activeDepartment } = useAuth();
   const [specialtyFilter, setSpecialtyFilter] = useState<string>("");
   const [query, setQuery] = useState("");
 
+  const effectiveSpecialtyFilter =
+    isDoctor && activeDepartment ? activeDepartment : specialtyFilter || undefined;
+
   const { data: specialtiesData } = useSpecialties();
   const { data, isLoading, isError, error, refetch } = useAssessments(
-    specialtyFilter || undefined
+    effectiveSpecialtyFilter
   );
 
+  const targetWorkspace = activeDepartment
+    ? `/predict/${activeDepartment}`
+    : "/predict/cardiology";
+  const targetLabel = activeDepartment
+    ? getSpecialtyMeta(activeDepartment).label
+    : "Cardiology";
+
   const specialtyOptions = useMemo(() => {
+    if (isDoctor && activeDepartment) {
+      return [
+        {
+          name: activeDepartment,
+          label: getSpecialtyMeta(activeDepartment).label,
+        },
+      ];
+    }
     if (specialtiesData && specialtiesData.length > 0) {
       return specialtiesData.map((s) => ({
         name: s.name,
@@ -33,7 +53,7 @@ export function HistoryPage() {
       name,
       label: m.label,
     }));
-  }, [specialtiesData]);
+  }, [specialtiesData, isDoctor, activeDepartment]);
 
   const filtered = useMemo(() => {
     const items = data?.assessments ?? [];
@@ -148,18 +168,22 @@ export function HistoryPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Audit & Clinical Records"
-        title="Assessment History"
-        description="Persisted predictions linked to patient records, SHAP explanations, and clinician feedback status."
+        title={isDoctor && activeDepartment ? `${targetLabel} Assessment History` : "Assessment History"}
+        description={
+          isDoctor && activeDepartment
+            ? `Persisted ${targetLabel} predictions linked to patient records, explanations, and clinician feedback status.`
+            : "Persisted predictions linked to patient records, SHAP explanations, and clinician feedback status."
+        }
         action={
-          <Link to="/predict/cardiology" className="btn-primary">
+          <Link to={targetWorkspace} className="btn-primary">
             <Plus size={14} /> New Assessment
           </Link>
         }
       />
 
       {/* Filters */}
-      <div className="surface-card p-3.5 flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <div className="surface-card p-3.5 flex flex-col sm:flex-row gap-3 items-center">
+        <div className="relative flex-1 w-full">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
@@ -170,19 +194,25 @@ export function HistoryPage() {
             className="clinical-input pl-9"
           />
         </div>
-        <select
-          value={specialtyFilter}
-          onChange={(e) => setSpecialtyFilter(e.target.value)}
-          aria-label="Filter by specialty"
-          className="clinical-input sm:w-52"
-        >
-          <option value="">All Specialties</option>
-          {specialtyOptions.map((opt) => (
-            <option key={opt.name} value={opt.name}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        {isDoctor && activeDepartment ? (
+          <div className="rounded-lg border border-border bg-muted px-3 py-2 text-xs font-mono text-foreground whitespace-nowrap">
+            Department: {targetLabel}
+          </div>
+        ) : (
+          <select
+            value={specialtyFilter}
+            onChange={(e) => setSpecialtyFilter(e.target.value)}
+            aria-label="Filter by specialty"
+            className="clinical-input sm:w-52"
+          >
+            <option value="">All Specialties</option>
+            {specialtyOptions.map((opt) => (
+              <option key={opt.name} value={opt.name}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {isLoading ? (
@@ -197,8 +227,8 @@ export function HistoryPage() {
         <EmptyState
           title="No matching assessments"
           action={
-            <Link to="/predict/cardiology" className="btn-primary">
-              Run Cardiology Assessment
+            <Link to={targetWorkspace} className="btn-primary">
+              Run {targetLabel} Assessment
             </Link>
           }
         >

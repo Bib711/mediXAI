@@ -1,63 +1,120 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Activity, ArrowLeft, Loader2, Lock, ShieldCheck, Stethoscope, UserPlus } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  Loader2,
+  Lock,
+  ShieldCheck,
+  Stethoscope,
+} from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+import { useDemoAccounts } from "../hooks/useApi";
+import { PasswordInput } from "../components/common/PasswordInput";
+import type { DemoAccountInfo, UserData } from "../api/types";
+
+function resolvePostLoginPath(loggedIn: UserData, fromPath?: string): string {
+  if (loggedIn.role === "admin") {
+    return "/admin";
+  }
+  const activeDept = loggedIn.department?.trim().toLowerCase();
+  if (loggedIn.role === "assistant") {
+    return activeDept ? `/intake/${activeDept}` : "/intake";
+  }
+  if (loggedIn.department_confirmed === false) {
+    return "/setup-department";
+  }
+  if (!activeDept) {
+    return "/dashboard";
+  }
+  if (
+    fromPath &&
+    !fromPath.startsWith("/admin") &&
+    !fromPath.startsWith("/setup-department") &&
+    !fromPath.startsWith("/intake") &&
+    (!fromPath.startsWith("/predict/") || fromPath === `/predict/${activeDept}`)
+  ) {
+    return fromPath;
+  }
+  return `/predict/${activeDept}`;
+}
 
 export function LoginPage() {
-  const { login, registerAndLogin, isAuthenticated, isAdmin } = useAuth();
+  const {
+    login,
+    user,
+    isAuthenticated,
+    isAdmin,
+    isAssistant,
+    activeDepartment,
+    needsDepartmentConfirmation,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const { data: demoPayload } = useDemoAccounts();
 
   const portalParam = searchParams.get("portal");
   const initialPortal: "doctor" | "admin" = portalParam === "admin" ? "admin" : "doctor";
 
-  const [mode, setMode] = useState<"login" | "register">("login");
   const [portalHint, setPortalHint] = useState<"doctor" | "admin">(initialPortal);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [department, setDepartment] = useState("");
-  const [registerRole, setRegisterRole] = useState<"doctor" | "admin">(initialPortal);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setPortalHint(initialPortal);
-    setRegisterRole(initialPortal);
   }, [initialPortal]);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && user) {
+      if (isAdmin) {
+        navigate("/admin", { replace: true });
+        return;
+      }
+      if (isAssistant) {
+        navigate(activeDepartment ? `/intake/${activeDepartment}` : "/intake", {
+          replace: true,
+        });
+        return;
+      }
+      if (needsDepartmentConfirmation) {
+        navigate("/setup-department", { replace: true });
+        return;
+      }
+      const fallback = activeDepartment ? `/predict/${activeDepartment}` : "/dashboard";
+      const fromPath = (location.state as { from?: string } | null)?.from;
       const target =
-        (location.state as { from?: string } | null)?.from ??
-        (isAdmin ? "/admin" : "/dashboard");
+        fromPath &&
+        !fromPath.startsWith("/admin") &&
+        !fromPath.startsWith("/setup-department") &&
+        !fromPath.startsWith("/intake") &&
+        (!fromPath.startsWith("/predict/") ||
+          (activeDepartment ? fromPath === `/predict/${activeDepartment}` : false))
+          ? fromPath
+          : fallback;
       navigate(target, { replace: true });
     }
-  }, [isAuthenticated, isAdmin, navigate, location.state]);
+  }, [
+    isAuthenticated,
+    user,
+    isAdmin,
+    isAssistant,
+    activeDepartment,
+    needsDepartmentConfirmation,
+    navigate,
+    location.state,
+  ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsSubmitting(true);
     try {
-      const loggedIn =
-        mode === "login"
-          ? await login(email, password)
-          : await registerAndLogin({
-              name: name.trim(),
-              email: email.trim(),
-              password,
-              role: registerRole,
-              department: department.trim() || undefined,
-            });
-      const fallbackPath = loggedIn.role === "admin" ? "/admin" : "/dashboard";
+      const loggedIn = await login(email, password);
       const fromPath = (location.state as { from?: string } | null)?.from;
-      const target =
-        fromPath && !(fromPath.startsWith("/admin") && loggedIn.role !== "admin")
-          ? fromPath
-          : fallbackPath;
-      navigate(target, { replace: true });
+      navigate(resolvePostLoginPath(loggedIn, fromPath), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed.");
     } finally {
@@ -65,18 +122,14 @@ export function LoginPage() {
     }
   };
 
-  const fillSeedCredentials = (targetRole: "doctor" | "admin") => {
+  const fillDemoAccount = (acc: DemoAccountInfo) => {
     setError(null);
-    setMode("login");
-    setPortalHint(targetRole);
-    if (targetRole === "admin") {
-      setEmail("admin@medixai.local");
-      setPassword("admin123");
-    } else {
-      setEmail("demo@medixai.local");
-      setPassword("demo123");
-    }
+    setPortalHint(acc.role === "admin" ? "admin" : "doctor");
+    setEmail(acc.email);
+    setPassword(acc.password);
   };
+
+  const demoAccounts = demoPayload?.demo_mode ? demoPayload.accounts : [];
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -103,10 +156,7 @@ export function LoginPage() {
           <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-card p-1">
             <button
               type="button"
-              onClick={() => {
-                setPortalHint("doctor");
-                setRegisterRole("doctor");
-              }}
+              onClick={() => setPortalHint("doctor")}
               className={`flex items-center justify-center gap-2 rounded-lg py-2 px-3 text-xs font-medium transition-colors ${
                 portalHint === "doctor"
                   ? "bg-muted text-foreground border border-border"
@@ -118,10 +168,7 @@ export function LoginPage() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setPortalHint("admin");
-                setRegisterRole("admin");
-              }}
+              onClick={() => setPortalHint("admin")}
               className={`flex items-center justify-center gap-2 rounded-lg py-2 px-3 text-xs font-medium transition-colors ${
                 portalHint === "admin"
                   ? "bg-muted text-foreground border border-border"
@@ -137,51 +184,15 @@ export function LoginPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h1 className="font-display text-xl font-semibold text-foreground">
-                  {mode === "login"
-                    ? portalHint === "admin"
-                      ? "Admin Portal Sign In"
-                      : "Doctor Portal Sign In"
-                    : "Create Local Account"}
+                  {portalHint === "admin" ? "Admin Portal Sign In" : "Doctor Portal Sign In"}
                 </h1>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {portalHint === "admin"
-                    ? "Sign in with Admin credentials to inspect de-identified clinician reviews, approve training data, and view registered model metadata."
-                    : "Sign in with Clinician credentials to manage patients across Cardiology and Pulmonology."}
+                    ? "Sign in with Administrator credentials to provision doctors, review clinician feedback, and manage governance queues."
+                    : "Sign in with your administrator-provisioned clinician credentials to open your department workspace."}
                 </p>
               </div>
               <Lock size={16} className="text-muted-foreground shrink-0 mt-1" />
-            </div>
-
-            <div className="flex border-b border-border text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("login");
-                  setError(null);
-                }}
-                className={`pb-2.5 px-3 font-medium border-b-2 transition-colors ${
-                  mode === "login"
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("register");
-                  setError(null);
-                }}
-                className={`pb-2.5 px-3 font-medium border-b-2 transition-colors inline-flex items-center gap-1.5 ${
-                  mode === "register"
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <UserPlus size={12} />
-                Create Account
-              </button>
             </div>
 
             {error && (
@@ -194,23 +205,6 @@ export function LoginPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
-              {mode === "register" && (
-                <div>
-                  <label htmlFor="auth-name" className="block text-xs font-medium mb-1">
-                    Full Name
-                  </label>
-                  <input
-                    id="auth-name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Dr. Priya Nair"
-                    className="clinical-input"
-                  />
-                </div>
-              )}
-
               <div>
                 <label htmlFor="auth-email" className="block text-xs font-medium mb-1">
                   Email Address
@@ -221,7 +215,11 @@ export function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={portalHint === "admin" ? "admin@medixai.local" : "demo@medixai.local"}
+                  placeholder={
+                    portalHint === "admin"
+                      ? "admin@medixai.local"
+                      : "cardiology.demo@medixai.local"
+                  }
                   className="clinical-input"
                 />
               </div>
@@ -230,9 +228,8 @@ export function LoginPage() {
                 <label htmlFor="auth-password" className="block text-xs font-medium mb-1">
                   Password
                 </label>
-                <input
+                <PasswordInput
                   id="auth-password"
-                  type="password"
                   required
                   minLength={6}
                   value={password}
@@ -241,38 +238,6 @@ export function LoginPage() {
                   className="clinical-input"
                 />
               </div>
-
-              {mode === "register" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="auth-role" className="block text-xs font-medium mb-1">
-                      Account Role
-                    </label>
-                    <select
-                      id="auth-role"
-                      value={registerRole}
-                      onChange={(e) => setRegisterRole(e.target.value as "doctor" | "admin")}
-                      className="clinical-input"
-                    >
-                      <option value="doctor">Doctor</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="auth-dept" className="block text-xs font-medium mb-1">
-                      Department
-                    </label>
-                    <input
-                      id="auth-dept"
-                      type="text"
-                      value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      placeholder="Cardiology"
-                      className="clinical-input"
-                    />
-                  </div>
-                </div>
-              )}
 
               <button
                 type="submit"
@@ -284,39 +249,61 @@ export function LoginPage() {
                     <Loader2 size={14} className="animate-spin" />
                     Authenticating...
                   </>
-                ) : mode === "login" ? (
-                  "Sign In to Workspace"
                 ) : (
-                  "Register & Sign In"
+                  "Sign In to Workspace"
                 )}
               </button>
             </form>
 
-            {/* Quick Local DB Seeded Credentials */}
-            <div className="pt-3 border-t border-border space-y-2">
-              <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                Quick Local Credentials
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => fillSeedCredentials("doctor")}
-                  className="btn-secondary justify-center py-1.5 text-[11px]"
-                >
-                  Fill Doctor Demo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillSeedCredentials("admin")}
-                  className="btn-secondary justify-center py-1.5 text-[11px]"
-                >
-                  Fill Admin Demo
-                </button>
+            <p className="text-[11px] text-muted-foreground">
+              Clinician accounts are created and assigned to departments by your system administrator.
+            </p>
+
+            {/* Labeled Department Demo Accounts (Demo Mode Only) */}
+            {demoPayload?.demo_mode && demoAccounts.length > 0 && (
+              <div
+                className="pt-4 border-t border-border space-y-2.5"
+                data-testid="demo-accounts-panel"
+              >
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                    Demo Accounts (Development Mode)
+                  </p>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                    Demo Only
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {demoAccounts.map((acc) => (
+                    <div
+                      key={acc.email}
+                      className="rounded-lg border border-border bg-muted/40 p-2.5 flex items-center justify-between gap-2.5"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-foreground">
+                            {acc.label}
+                          </span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-border bg-card text-muted-foreground uppercase">
+                            {acc.department ?? "admin"}
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-mono text-muted-foreground truncate mt-0.5">
+                          {acc.email} / {acc.password}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => fillDemoAccount(acc)}
+                        className="btn-secondary shrink-0 px-2.5 py-1.5 text-[11px]"
+                      >
+                        Use Account
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
-                Doctor: demo@medixai.local / demo123 · Admin: admin@medixai.local / admin123
-              </p>
-            </div>
+            )}
           </div>
         </div>
       </main>

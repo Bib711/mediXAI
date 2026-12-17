@@ -13,19 +13,24 @@ import type {
   HealthResponse,
   PatientCreate,
   PatientUpdate,
+  SavePatientExtractedReportsRequest,
   AssessmentCreateRequest,
   FeedbackRequest,
   PulmonologyFeedbackRequest,
+  AdminCreateDoctorRequest,
+  AdminCreateAssistantRequest,
 } from "../api/types";
 
 export const queryKeys = {
   health: ["health"] as const,
+  demoAccounts: ["auth", "demo-accounts"] as const,
   specialties: ["specialties"] as const,
   specialtySchema: (name: string) => ["specialties", name, "schema"] as const,
   specialtyMetadata: (name: string) => ["specialties", name, "metadata"] as const,
   documentProfile: (name: string) => ["specialties", name, "document-profile"] as const,
   patients: (search?: string) => ["patients", { search }] as const,
   patient: (id: string) => ["patients", id] as const,
+  patientReports: (id: string) => ["patients", id, "reports"] as const,
   assessments: (specialty?: string, patientId?: string) =>
     ["assessments", { specialty, patientId }] as const,
   assessment: (id: string) => ["assessments", id] as const,
@@ -34,6 +39,8 @@ export const queryKeys = {
     ["admin", "reviews", { specialty, reviewStatus }] as const,
   adminTrainingData: ["admin", "training-data"] as const,
   adminPatients: (search?: string) => ["admin", "patients", { search }] as const,
+  adminDoctors: ["admin", "doctors"] as const,
+  adminAssistants: ["admin", "assistants"] as const,
 };
 
 export function useHealth(options?: Partial<UseQueryOptions<HealthResponse>>) {
@@ -322,6 +329,117 @@ export function useDeleteAdminPatient() {
       queryClient.invalidateQueries({ queryKey: queryKeys.adminTrainingData });
       queryClient.invalidateQueries({ queryKey: ["patients"] });
       queryClient.invalidateQueries({ queryKey: ["assessments"] });
+    },
+  });
+}
+
+export function useDemoAccounts() {
+  return useQuery({
+    queryKey: queryKeys.demoAccounts,
+    queryFn: async () => {
+      const res = await api.getDemoAccounts();
+      return res.data;
+    },
+    staleTime: 60_000,
+  });
+}
+
+export function useAdminDoctors() {
+  return useQuery({
+    queryKey: queryKeys.adminDoctors,
+    queryFn: async () => api.getAdminDoctors(),
+  });
+}
+
+export function useCreateAdminDoctor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AdminCreateDoctorRequest) => api.createAdminDoctor(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.adminDoctors });
+    },
+  });
+}
+
+export function useAdminAssistants() {
+  return useQuery({
+    queryKey: queryKeys.adminAssistants,
+    queryFn: async () => api.getAdminAssistants(),
+  });
+}
+
+export function useCreateAdminAssistant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AdminCreateAssistantRequest) => api.createAdminAssistant(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.adminAssistants });
+    },
+  });
+}
+
+export function useAssignAssistantDepartment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, department }: { userId: string; department: string }) =>
+      api.assignAssistantDepartment(userId, { department }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.adminAssistants });
+    },
+  });
+}
+
+export function usePatientReports(patientId?: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.patientReports(patientId ?? ""),
+    queryFn: async () => api.getPatientReports(patientId ?? ""),
+    enabled: Boolean(patientId && enabled),
+    staleTime: 5_000,
+    retry: false,
+  });
+}
+
+export function useSavePatientExtractedReports() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      patientId,
+      body,
+    }: {
+      patientId: string;
+      body: SavePatientExtractedReportsRequest;
+    }) => api.savePatientExtractedReports(patientId, body),
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.patientReports(vars.patientId) });
+    },
+  });
+}
+
+export function useUploadPatientIntakeReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      patientId,
+      file,
+      symptoms,
+    }: {
+      patientId: string;
+      file: File;
+      symptoms?: Record<string, string>;
+    }) => api.uploadPatientIntakeReport(patientId, file, symptoms),
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.patientReports(vars.patientId) });
+    },
+  });
+}
+
+export function useDeletePatientReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ patientId, reportId }: { patientId: string; reportId: string }) =>
+      api.deletePatientReport(patientId, reportId),
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.patientReports(vars.patientId) });
     },
   });
 }

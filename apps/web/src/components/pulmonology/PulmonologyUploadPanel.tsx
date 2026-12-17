@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  CheckCircle2,
   FileImage,
   FileWarning,
   Loader2,
@@ -9,13 +10,24 @@ import {
   Upload,
 } from "lucide-react";
 
+export interface PreloadedPulmonologyIntakeFile {
+  reportId: string;
+  file: File;
+  symptoms?: Record<string, string>;
+}
+
 interface PulmonologyUploadPanelProps {
+  mode?: "doctor" | "intake";
   modelVersion?: string | null;
   labelCount?: number;
   releaseNote?: string | null;
   isSubmitting: boolean;
   serverError?: string | null;
-  onSubmitFile: (file: File) => Promise<void> | void;
+  onSubmitFile: (file: File, symptoms?: Record<string, string>) => Promise<void> | void;
+  onSaveToIntake?: (file: File, symptoms: Record<string, string>) => Promise<void> | void;
+  isSavingIntake?: boolean;
+  intakeSuccessMessage?: string | null;
+  preloadedIntake?: PreloadedPulmonologyIntakeFile | null;
   onClearAll: () => void;
 }
 
@@ -37,12 +49,17 @@ function formatBytes(bytes: number): string {
 }
 
 export function PulmonologyUploadPanel({
+  mode = "doctor",
   modelVersion: _modelVersion,
   labelCount: _labelCount = 14,
   releaseNote: _releaseNote,
   isSubmitting,
   serverError,
   onSubmitFile,
+  onSaveToIntake,
+  isSavingIntake = false,
+  intakeSuccessMessage,
+  preloadedIntake = null,
   onClearAll,
 }: PulmonologyUploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,7 +68,44 @@ export function PulmonologyUploadPanel({
   const [previewBroken, setPreviewBroken] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isFromIntake, setIsFromIntake] = useState(false);
   const [symptoms, setSymptoms] = useState<Partial<Record<Symptom, SymptomAnswer>>>({});
+  const lastPreloadedIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!preloadedIntake) {
+      if (lastPreloadedIdRef.current !== null) {
+        lastPreloadedIdRef.current = null;
+        setSelectedFile(null);
+        setPreviewUrl(null);
+        setPreviewBroken(false);
+        setIsFromIntake(false);
+        setSymptoms({});
+      }
+      return;
+    }
+    if (lastPreloadedIdRef.current === preloadedIntake.reportId) {
+      return;
+    }
+    lastPreloadedIdRef.current = preloadedIntake.reportId;
+    setSelectedFile(preloadedIntake.file);
+    setPreviewBroken(false);
+    setClientError(null);
+    setIsFromIntake(true);
+    setPreviewUrl(
+      typeof URL.createObjectURL === "function"
+        ? URL.createObjectURL(preloadedIntake.file)
+        : null
+    );
+    const restored: Partial<Record<Symptom, SymptomAnswer>> = {};
+    for (const sym of SYMPTOMS) {
+      const val = preloadedIntake.symptoms?.[sym]?.toLowerCase();
+      if (val === "present" || val === "absent") {
+        restored[sym] = val;
+      }
+    }
+    setSymptoms(restored);
+  }, [preloadedIntake]);
 
   useEffect(() => {
     return () => {
@@ -63,6 +117,7 @@ export function PulmonologyUploadPanel({
 
   const clearSelection = () => {
     setSymptoms({});
+    setIsFromIntake(false);
     if (previewUrl && typeof URL.revokeObjectURL === "function") {
       URL.revokeObjectURL(previewUrl);
     }
@@ -76,10 +131,22 @@ export function PulmonologyUploadPanel({
     onClearAll();
   };
 
+  const collectSymptomsMap = (): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const sym of SYMPTOMS) {
+      const val = symptoms[sym];
+      if (val === "present" || val === "absent") {
+        out[sym] = val;
+      }
+    }
+    return out;
+  };
+
   const handleFilePicked = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const file = files[0];
     setSymptoms({});
+    setIsFromIntake(false);
     setClientError(null);
     setPreviewBroken(false);
 
@@ -130,7 +197,16 @@ export function PulmonologyUploadPanel({
   const handleRunClick = async () => {
     if (!selectedFile || isSubmitting) return;
     setClientError(null);
-    await onSubmitFile(selectedFile);
+    await onSubmitFile(selectedFile, collectSymptomsMap());
+  };
+
+  const handleSaveIntakeClick = async () => {
+    if (!selectedFile || !onSaveToIntake || isSavingIntake) return;
+    setClientError(null);
+    await onSaveToIntake(selectedFile, collectSymptomsMap());
+    if (mode === "intake") {
+      clearSelection();
+    }
   };
 
   const visibleError = clientError ?? serverError ?? null;
@@ -145,11 +221,13 @@ export function PulmonologyUploadPanel({
               Chest X-Ray Upload
             </h2>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Accepts JPEG (.jpg, .jpeg) or PNG (.png). Uploaded images are never saved to patient records or logs.
+              {mode === "intake"
+                ? "Accepts JPEG (.jpg, .jpeg) or PNG (.png) up to 25 MB. Strips EXIF metadata and attaches to patient intake without running AI assessment."
+                : "Accepts JPEG (.jpg, .jpeg) or PNG (.png). Uploaded images are never saved to patient records or logs."}
             </p>
           </div>
           <span className="rounded border border-border bg-background px-2 py-0.5 text-[10px] font-mono text-muted-foreground">
-            JPEG · PNG · CPU
+            {mode === "intake" ? "JPEG · PNG · INTAKE" : "JPEG · PNG · CPU"}
           </span>
         </div>
 
@@ -200,6 +278,16 @@ export function PulmonologyUploadPanel({
           />
         </div>
 
+        {intakeSuccessMessage && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/25 px-3.5 py-2.5 text-xs text-emerald-200"
+          >
+            <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-400" />
+            <span>{intakeSuccessMessage}</span>
+          </div>
+        )}
+
         {visibleError && (
           <div
             role="alert"
@@ -221,6 +309,11 @@ export function PulmonologyUploadPanel({
                 <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
                   {formatBytes(selectedFile.size)}
                 </span>
+                {isFromIntake && (
+                  <span className="rounded border border-emerald-500/35 bg-emerald-950/30 px-1.5 py-0.5 text-[10px] font-mono text-emerald-300">
+                    Loaded from Intake
+                  </span>
+                )}
               </div>
               <button
                 type="button"
@@ -279,26 +372,75 @@ export function PulmonologyUploadPanel({
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <span className="text-[11px] font-mono text-muted-foreground">
-                EXIF/text metadata stripped before inference
+                {mode === "intake"
+                  ? "EXIF/text metadata stripped on intake upload"
+                  : "EXIF/text metadata stripped before inference"}
               </span>
-              <button
-                type="button"
-                onClick={handleRunClick}
-                disabled={isSubmitting}
-                className="btn-primary px-4 py-2 text-xs font-semibold"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" />
-                    Analyzing Chest X-Ray...
-                  </>
+              <div className="flex flex-wrap items-center gap-2">
+                {mode === "intake" ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSaveToIntake ? handleSaveIntakeClick() : handleRunClick()
+                    }
+                    disabled={isSubmitting || isSavingIntake}
+                    className="btn-primary px-4 py-2 text-xs font-semibold"
+                  >
+                    {isSubmitting || isSavingIntake ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        Uploading Scan to Intake...
+                      </>
+                    ) : (
+                      <>
+                        <Upload size={14} />
+                        Save Chest X-Ray to Intake
+                      </>
+                    )}
+                  </button>
                 ) : (
                   <>
-                    <Sparkles size={14} />
-                    Analyze Chest X-Ray
+                    {onSaveToIntake && !isFromIntake && (
+                      <button
+                        type="button"
+                        onClick={handleSaveIntakeClick}
+                        disabled={isSubmitting || isSavingIntake}
+                        className="btn-secondary px-3.5 py-2 text-xs font-semibold"
+                      >
+                        {isSavingIntake ? (
+                          <>
+                            <Loader2 size={13} className="animate-spin" />
+                            Saving to Intake...
+                          </>
+                        ) : (
+                          <>
+                            <Upload size={13} />
+                            Attach Scan Only
+                          </>
+                        )}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleRunClick}
+                      disabled={isSubmitting}
+                      className="btn-primary px-4 py-2 text-xs font-semibold"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 size={14} className="animate-spin" />
+                          Analyzing Chest X-Ray...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles size={14} />
+                          Analyze Chest X-Ray
+                        </>
+                      )}
+                    </button>
                   </>
                 )}
-              </button>
+              </div>
             </div>
           </div>
         )}

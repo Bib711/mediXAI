@@ -6,7 +6,13 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import FeedbackError
-from app.dependencies import get_db, get_current_user, get_request_id
+from app.dependencies import (
+    enforce_doctor_department,
+    get_current_user,
+    get_db,
+    get_optional_authenticated_user,
+    get_request_id,
+)
 from app.domain.schemas import FeedbackRequest
 from app.repository.assessment_repo import AssessmentRepository
 from app.repository.feedback_repo import FeedbackRepository
@@ -30,6 +36,10 @@ async def submit_feedback(
     request_id = get_request_id(request)
 
     assessment_repo = AssessmentRepository(db)
+    assessment = await assessment_repo.get_by_id(assessment_id)
+    enforce_doctor_department(
+        user, assessment.specialty if assessment else None, allow_admin=False
+    )
     feedback_repo = FeedbackRepository(db)
     audit_repo = AuditLogRepository(db)
     service = FeedbackService(feedback_repo, assessment_repo, audit_repo)
@@ -53,10 +63,15 @@ async def submit_feedback(
 async def get_feedback(
     assessment_id: str,
     request: Request,
+    user: dict | None = Depends(get_optional_authenticated_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Get feedback for an assessment."""
     request_id = get_request_id(request)
+    enforce_doctor_department(user, None, allow_admin=True)
+    assessment = await AssessmentRepository(db).get_by_id(assessment_id)
+    if assessment is not None:
+        enforce_doctor_department(user, assessment.specialty, allow_admin=True)
     feedback_repo = FeedbackRepository(db)
 
     feedback = await feedback_repo.get_by_assessment_id(assessment_id)

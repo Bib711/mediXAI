@@ -1,4 +1,5 @@
 import { useSpecialties } from "../hooks/useApi";
+import { useAuth } from "../contexts/AuthContext";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
@@ -13,9 +14,15 @@ const FALLBACK_DEPARTMENTS: SpecialtyInfo[] = [
 ];
 
 export function SpecialtySelectionPage() {
+  const { isDoctor, activeDepartment } = useAuth();
   const { data: specialties, isLoading, isError, error, refetch } = useSpecialties();
 
-  const items = specialties && specialties.length > 0 ? specialties : FALLBACK_DEPARTMENTS;
+  const baseItems =
+    specialties && specialties.length > 0 ? specialties : FALLBACK_DEPARTMENTS;
+  const items =
+    isDoctor && activeDepartment
+      ? baseItems.filter((s) => s.name === activeDepartment)
+      : baseItems;
 
   return (
     <div className="space-y-6">

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { Lock } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 import { useSpecialties, useSpecialtyMetadata } from "../hooks/useApi";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
@@ -11,18 +13,82 @@ import { getSpecialtyMeta } from "../lib/constants";
 
 export function ModelInfoPage() {
   const { specialty: routeSpecialty } = useParams<{ specialty?: string }>();
+  const { isDoctor, isAssistant, activeDepartment } = useAuth();
   const { data: specialties } = useSpecialties();
-  const activeModels = (specialties ?? []).filter((s) => s.status === "active");
 
-  const [selected, setSelected] = useState<string>(routeSpecialty ?? "cardiology");
+  const normalizedRoute = routeSpecialty?.trim().toLowerCase();
+  const isDepartmentBlocked = Boolean(
+    isDoctor && activeDepartment && normalizedRoute && normalizedRoute !== activeDepartment
+  );
+
+  const activeModels = (specialties ?? []).filter(
+    (s) => s.status === "active" && (!(isDoctor && activeDepartment) || s.name === activeDepartment)
+  );
+
+  const [selected, setSelected] = useState<string>(
+    normalizedRoute ?? activeDepartment ?? "cardiology"
+  );
 
   useEffect(() => {
-    if (routeSpecialty) {
-      setSelected(routeSpecialty);
+    if (normalizedRoute) {
+      setSelected(normalizedRoute);
+    } else if (isDoctor && activeDepartment) {
+      setSelected(activeDepartment);
     }
-  }, [routeSpecialty]);
+  }, [normalizedRoute, isDoctor, activeDepartment]);
 
-  const { data: metadata, isLoading, isError, error, refetch } = useSpecialtyMetadata(selected);
+  const { data: metadata, isLoading, isError, error, refetch } = useSpecialtyMetadata(
+    selected,
+    !isDepartmentBlocked && !isAssistant
+  );
+
+  if (isAssistant) {
+    return (
+      <div className="max-w-lg mx-auto surface-card p-6 space-y-3 my-8">
+        <div className="flex items-center gap-2.5 text-amber-400">
+          <Lock size={18} />
+          <h2 className="text-sm font-semibold text-foreground">
+            Clinical Model Pages Restricted
+          </h2>
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Department assistant accounts handle Patient Intake only and do not access clinical
+          prediction models or evaluation metrics.
+        </p>
+        <div className="pt-1">
+          <Link
+            to={activeDepartment ? `/intake/${activeDepartment}` : "/intake"}
+            className="btn-primary text-xs px-3.5 py-2"
+          >
+            Return to Patient Intake
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (isDepartmentBlocked && activeDepartment) {
+    const activeLabel = getSpecialtyMeta(activeDepartment).label;
+    return (
+      <div className="max-w-lg mx-auto surface-card p-6 space-y-3 my-8">
+        <div className="flex items-center gap-2.5 text-red-400">
+          <Lock size={18} />
+          <h2 className="text-sm font-semibold text-foreground">
+            Model Evidence Restricted to {activeLabel}
+          </h2>
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Your signed-in account can only inspect model evidence for your active{" "}
+          <span className="font-semibold text-foreground">{activeLabel}</span> department.
+        </p>
+        <div className="pt-1">
+          <Link to={`/models/${activeDepartment}`} className="btn-primary text-xs px-3.5 py-2">
+            View {activeLabel} Model Info
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

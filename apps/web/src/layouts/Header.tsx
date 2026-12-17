@@ -9,6 +9,7 @@ interface HeaderProps {
 }
 
 function getRouteSectionTitle(pathname: string): string {
+  if (pathname.startsWith("/intake")) return "Patient Intake";
   if (pathname.startsWith("/specialties")) return "Specialties";
   if (pathname.startsWith("/predict")) return "Prediction Workspace";
   if (pathname.startsWith("/results")) return "Assessment Report";
@@ -22,7 +23,16 @@ function getRouteSectionTitle(pathname: string): string {
 export function Header({ onMenuClick }: HeaderProps) {
   const { data: health, isError } = useHealth();
   const { theme, toggleTheme } = useTheme();
-  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const {
+    user,
+    isAuthenticated,
+    isAdmin,
+    isDoctor,
+    isAssistant,
+    activeDepartment,
+    needsDepartmentConfirmation,
+    logout,
+  } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const sectionTitle = getRouteSectionTitle(pathname);
@@ -32,6 +42,19 @@ export function Header({ onMenuClick }: HeaderProps) {
     .slice(0, 2)
     .map((part: string) => part[0]?.toUpperCase() ?? "")
     .join("");
+
+  const homeTarget = isAdmin
+    ? "/admin"
+    : isAssistant
+    ? activeDepartment
+      ? `/intake/${activeDepartment}`
+      : "/intake"
+    : activeDepartment
+    ? `/predict/${activeDepartment}`
+    : "/dashboard";
+  const newAssessmentTarget = activeDepartment
+    ? `/predict/${activeDepartment}`
+    : "/predict/cardiology";
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 backdrop-blur-sm px-4 sm:px-8 no-print">
@@ -47,8 +70,8 @@ export function Header({ onMenuClick }: HeaderProps) {
           </button>
         )}
         <div className="flex items-center gap-2 text-xs truncate">
-          <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
-            Clinical Workspace
+          <Link to={homeTarget} className="text-muted-foreground hover:text-foreground transition-colors hidden sm:inline">
+            {isAdmin ? "Admin Governance" : "Clinical Workspace"}
           </Link>
           <span className="text-muted-foreground/50 hidden sm:inline">/</span>
           <span className="font-medium text-foreground truncate">{sectionTitle}</span>
@@ -100,21 +123,26 @@ export function Header({ onMenuClick }: HeaderProps) {
             )}
             <div
               className="hidden md:flex items-center gap-2 rounded-full border border-border bg-background px-2.5 py-1"
-              title={`${user.email} (${user.role})`}
+              title={`${user.email} (${user.role}${activeDepartment ? ` · ${activeDepartment}` : ""})`}
             >
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-muted text-[9px] font-mono font-semibold text-foreground">
                 {initials}
               </span>
               <span className="text-[11px] font-medium text-foreground">{user.name}</span>
               <span className="rounded border border-border px-1 text-[9px] font-mono uppercase text-muted-foreground">
-                {user.role}
+                {isAssistant
+                  ? `${activeDepartment ?? "dept"} assistant`
+                  : isDoctor && activeDepartment
+                  ? activeDepartment
+                  : user.role}
               </span>
             </div>
             <button
               type="button"
               onClick={() => {
+                const portal = isAdmin ? "admin" : "doctor";
                 logout();
-                navigate("/login", { replace: true });
+                navigate(`/login?portal=${portal}`, { replace: true });
               }}
               aria-label="Sign out"
               title="Sign out"
@@ -129,8 +157,8 @@ export function Header({ onMenuClick }: HeaderProps) {
           </Link>
         )}
 
-        {!pathname.startsWith("/predict") && (
-          <Link to="/predict/cardiology" className="btn-primary hidden sm:inline-flex py-1.5 px-3">
+        {!isAdmin && !isAssistant && !needsDepartmentConfirmation && !pathname.startsWith("/predict") && (
+          <Link to={newAssessmentTarget} className="btn-primary hidden sm:inline-flex py-1.5 px-3">
             <Plus size={13} />
             New Assessment
           </Link>

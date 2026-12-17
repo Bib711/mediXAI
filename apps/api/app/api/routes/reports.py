@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import FeedbackError
-from app.dependencies import get_db, get_current_user, get_request_id
+from app.dependencies import enforce_doctor_department, get_current_user, get_db, get_request_id
 from app.repository.assessment_repo import AssessmentRepository
 from app.repository.report_repo import ReportRepository
 from app.repository.audit_repo import AuditLogRepository
@@ -28,6 +28,10 @@ async def generate_report(
     request_id = get_request_id(request)
 
     assessment_repo = AssessmentRepository(db)
+    assessment = await assessment_repo.get_by_id(assessment_id)
+    enforce_doctor_department(
+        user, assessment.specialty if assessment else None, allow_admin=False
+    )
     report_repo = ReportRepository(db)
     audit_repo = AuditLogRepository(db)
     service = ReportService(report_repo, assessment_repo, audit_repo)

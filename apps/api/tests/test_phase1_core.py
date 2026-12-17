@@ -134,13 +134,28 @@ async def test_error_handlers_map_all_custom_exceptions_cleanly() -> None:
 @pytest.mark.asyncio
 async def test_auth_seam_register_and_login(db_session) -> None:
     auth = AuthService(db_session)
+    with pytest.raises(ValueError, match="Department is required"):
+        await auth.register(
+            name="Dr. NoDept", email="nodept@medixai.local", password="securepassword", role="doctor"
+        )
+
     created = await auth.register(
-        name="Dr. Ada", email="ada@medixai.local", password="securepassword", role="doctor"
+        name="Dr. Ada",
+        email="ada@medixai.local",
+        password="securepassword",
+        role="doctor",
+        department="cardiology",
     )
     assert created["email"] == "ada@medixai.local"
+    assert created["department"] == "cardiology"
 
     with pytest.raises(ValueError, match="already registered"):
-        await auth.register(name="Dup", email="ada@medixai.local", password="securepassword")
+        await auth.register(
+            name="Dup",
+            email="ada@medixai.local",
+            password="securepassword",
+            department="cardiology",
+        )
 
     login_ok = await auth.login("ada@medixai.local", "securepassword")
     assert login_ok["user"]["name"] == "Dr. Ada"

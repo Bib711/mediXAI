@@ -5,7 +5,12 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import error_response
-from app.dependencies import get_db, get_request_id
+from app.dependencies import (
+    enforce_doctor_department,
+    get_db,
+    get_optional_authenticated_user,
+    get_request_id,
+)
 from app.repository.assessment_repo import AssessmentRepository
 from app.services.prediction_service import DEFAULT_DISCLAIMERS
 
@@ -19,14 +24,18 @@ async def list_assessments(
     patient_id: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    user: dict | None = Depends(get_optional_authenticated_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    """List assessments with optional filters and pagination."""
+    """List assessments with optional filters and pagination (scoped to doctor's active department)."""
     request_id = get_request_id(request)
     repo = AssessmentRepository(db)
 
+    active_dept = enforce_doctor_department(user, specialty, allow_admin=True)
+    effective_specialty = active_dept if active_dept is not None else specialty
+
     items, total = await repo.list_assessments(
-        specialty=specialty, patient_id=patient_id, limit=limit, offset=offset
+        specialty=effective_specialty, patient_id=patient_id, limit=limit, offset=offset
     )
 
     data = []
@@ -63,15 +72,19 @@ async def list_assessments(
 async def get_assessment(
     assessment_id: str,
     request: Request,
+    user: dict | None = Depends(get_optional_authenticated_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Get a single assessment with explanation, patient summary, feedback, and report."""
     request_id = get_request_id(request)
+    enforce_doctor_department(user, None, allow_admin=True)
     repo = AssessmentRepository(db)
 
     assessment = await repo.get_by_id(assessment_id)
     if not assessment:
         return error_response(404, "not_found", f"Assessment '{assessment_id}' not found.", request_id=request_id)
+
+    enforce_doctor_department(user, assessment.specialty, allow_admin=True)
 
     data: dict[str, Any] = {
         "assessment_id": assessment.assessment_id,

@@ -5,7 +5,7 @@ import { ProbabilityGauge } from "./ProbabilityGauge";
 import { LowConfidenceAlert } from "./LowConfidenceAlert";
 import { DisclaimerBanner } from "../common/DisclaimerBanner";
 import { SpecialtyIcon } from "../common/SpecialtyIcon";
-import { cn } from "../../lib/utils";
+import { cn, normalizeUnitProbability } from "../../lib/utils";
 import { getSpecialtyMeta } from "../../lib/constants";
 import type { PredictionData } from "../../api/types";
 
@@ -35,7 +35,11 @@ export function PredictionResultCard({
     (prediction.label.toLowerCase().includes("detected") &&
       !prediction.label.toLowerCase().includes("no "));
 
+  const isPulmonology = specialty === "pulmonology";
   const entries = Object.entries(prediction.probabilities ?? {});
+  const normalizedDisplayProbability = normalizeUnitProbability(
+    prediction.probability_display
+  );
 
   return (
     <motion.div
@@ -64,7 +68,7 @@ export function PredictionResultCard({
           </span>
           {modelVersion && (
             <span className="inline-flex items-center gap-1 rounded border border-border bg-background print:bg-white print:border-slate-300 px-2 py-0.5 text-[10px] font-mono text-muted-foreground print:text-slate-700">
-              <Cpu size={10} /> v{modelVersion}
+              <Cpu size={10} /> {/^\d/.test(modelVersion) ? `v${modelVersion}` : modelVersion}
             </span>
           )}
         </div>
@@ -97,32 +101,45 @@ export function PredictionResultCard({
               {prediction.label}
             </h3>
 
-            {/* Class Probabilities */}
+            {/* Class Probabilities / Finding Scores */}
             {entries.length > 0 && (
               <div className="mt-4 print:mt-3 space-y-2.5">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground print:text-slate-600">
-                  Class Predicted Probabilities (Uncalibrated)
+                  {isPulmonology
+                    ? "Top Finding Scores (Calibrated)"
+                    : "Class Predicted Probabilities (Uncalibrated)"}
                 </p>
-                {entries.map(([cls, prob]) => {
-                  const isRiskClass = cls.includes("disease") && !cls.startsWith("no_");
+                {entries.map(([cls, prob], index) => {
+                  const unitProb = normalizeUnitProbability(prob);
+                  const pct = Number((unitProb * 100).toFixed(1));
+                  const isRiskClass = isPulmonology
+                    ? (isPositiveOutcome && index === 0) ||
+                      unitProb >= normalizeUnitProbability(prediction.flag_threshold)
+                    : cls.includes("disease") && !cls.startsWith("no_");
                   return (
                     <div key={cls} className="flex items-center gap-3">
-                      <span className="text-xs font-medium text-foreground print:text-slate-800 w-24 capitalize truncate">
+                      <span
+                        title={cls.replace(/_/g, " ")}
+                        className="text-xs font-medium text-foreground print:text-slate-800 w-36 sm:w-44 shrink-0 capitalize truncate"
+                      >
                         {cls.replace(/_/g, " ")}
                       </span>
                       <div className="print-bar-track flex-1 h-2 rounded-full bg-muted overflow-hidden">
                         <div
-                          style={{ width: `${Math.max(0, Math.min(100, prob * 100))}%` }}
+                          data-testid={`prob-bar-${cls}`}
+                          style={{ width: `${pct}%` }}
                           className={cn(
                             "h-full rounded-full transition-all duration-700",
                             isRiskClass
                               ? "print-bar-risk bg-red-500"
+                              : isPulmonology
+                              ? "bg-zinc-400 dark:bg-zinc-500"
                               : "print-bar-safe bg-emerald-500"
                           )}
                         />
                       </div>
-                      <span className="text-xs font-mono font-semibold text-foreground print:text-slate-900 w-14 text-right tabular-nums">
-                        {(prob * 100).toFixed(1)}%
+                      <span className="text-xs font-mono font-semibold text-foreground print:text-slate-900 w-14 text-right tabular-nums shrink-0">
+                        {pct.toFixed(1)}%
                       </span>
                     </div>
                   );
@@ -132,8 +149,8 @@ export function PredictionResultCard({
           </div>
 
           <ProbabilityGauge
-            probability={prediction.probability_display}
-            label="Predicted Probability"
+            probability={normalizedDisplayProbability}
+            label={isPulmonology ? "Top Finding Score" : "Predicted Probability"}
             lowConfidence={prediction.low_confidence_flag}
           />
         </div>

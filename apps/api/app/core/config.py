@@ -9,6 +9,7 @@ _API_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 class Settings(BaseSettings):
     environment: str = Field(default="development", alias="MEDIXAI_ENVIRONMENT")
+    demo_mode: bool = Field(default=True, alias="MEDIXAI_DEMO_MODE")
     api_version: str = Field(default="v1", alias="MEDIXAI_API_VERSION")
     allowed_origins: str = Field(
         default="http://localhost:5173", alias="MEDIXAI_ALLOWED_ORIGINS"
@@ -28,6 +29,10 @@ class Settings(BaseSettings):
     pulmonology_feedback_db_path: str = Field(
         default="./pulmonology_feedback.db",
         alias="MEDIXAI_PULMONOLOGY_FEEDBACK_DB_PATH",
+    )
+    intake_upload_dir: str = Field(
+        default="./uploads/intake",
+        alias="MEDIXAI_INTAKE_UPLOAD_DIR",
     )
     log_level: str = Field(default="INFO", alias="MEDIXAI_LOG_LEVEL")
     app_name: str = Field(default="MediXAI API", alias="MEDIXAI_APP_NAME")

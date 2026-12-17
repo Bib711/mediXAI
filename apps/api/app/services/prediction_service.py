@@ -9,6 +9,7 @@ import logging
 import time
 from typing import TYPE_CHECKING, Any
 
+from app.core.errors import ForbiddenError
 from app.core.registry import registry
 from app.repository.assessment_repo import AssessmentRepository
 from app.repository.audit_repo import AuditLogRepository
@@ -66,11 +67,19 @@ class PredictionService:
         # 1. Get module
         module = registry.get(specialty_name)
 
-        # 2. Verify patient exists
+        # 2. Verify patient exists and matches specialty department if scoped
         if self._patient_repo:
             patient = await self._patient_repo.get_by_id(patient_id)
             if not patient:
                 raise ValueError(f"Patient '{patient_id}' not found.")
+            if (
+                patient.department
+                and patient.department.strip().lower() != specialty_name.strip().lower()
+            ):
+                raise ForbiddenError(
+                    f"Patient '{patient_id}' belongs to '{patient.department}' "
+                    f"and cannot receive a '{specialty_name}' assessment."
+                )
 
         # 3. Validate input
         input_schema = module.get_input_schema()

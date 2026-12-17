@@ -7,7 +7,13 @@ from fastapi import APIRouter, Depends, File, Request, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.registry import registry
-from app.dependencies import get_current_user, get_db, get_request_id
+from app.dependencies import (
+    enforce_patient_department,
+    get_current_user,
+    get_db,
+    get_optional_authenticated_user,
+    get_request_id,
+)
 from app.documents.contracts import DocumentExtractionBatch, SpecialtyDocumentProfile
 from app.documents.pipeline import DocumentProcessingPipeline
 from app.documents.registry import document_registry
@@ -23,9 +29,14 @@ router = APIRouter(prefix="/specialties", tags=["documents"])
     "/{name}/documents/profile",
     summary="Get supported document extraction profile for a specialty",
 )
-async def get_document_profile(name: str, request: Request) -> dict[str, Any]:
+async def get_document_profile(
+    name: str,
+    request: Request,
+    user: dict | None = Depends(get_optional_authenticated_user),
+) -> dict[str, Any]:
     """Return supported report categories, MIME types, and mapped fields for a specialty."""
     registry.get(name)
+    enforce_patient_department(user, name, allow_admin=True)
     extractor = document_registry.get(name)
     profile: SpecialtyDocumentProfile = extractor.get_profile()
     return {
@@ -55,6 +66,7 @@ async def extract_specialty_documents(
 
     # Verify both the prediction specialty and document extractor are registered
     registry.get(name)
+    enforce_patient_department(user, name, allow_admin=False)
     document_registry.get(name)
 
     payloads: list[tuple[str | None, bytes]] = []

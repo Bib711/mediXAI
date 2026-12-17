@@ -39,6 +39,9 @@ class User(Base):
     password_hash = Column(String, nullable=False)
     role = Column(String, nullable=False, default="doctor")  # doctor | admin
     department = Column(String, nullable=True)
+    authorized_departments = Column(JSON, nullable=True)
+    department_confirmed = Column(Boolean, nullable=False, default=True)
+    registration_number = Column(String, nullable=True)
     phone = Column(String, nullable=True)
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=_utcnow, nullable=False)
@@ -65,12 +68,43 @@ class Patient(Base):
     phone = Column(String, nullable=True)
     address = Column(Text, nullable=True)
     medical_history = Column(Text, nullable=True)
+    department = Column(String, nullable=True, index=True)
     created_by = Column(String, ForeignKey("users.user_id"), nullable=True)
     created_at = Column(DateTime, default=_utcnow, nullable=False)
 
     # Relationships
     created_by_user = relationship("User", back_populates="patients_created")
     assessments = relationship("Assessment", back_populates="patient")
+    reports = relationship("PatientReport", back_populates="patient")
+
+
+# ──────────────────────────────────────────────────────────────
+# PATIENT_REPORT  (intake-attached reports, extracted fields & scans)
+# ──────────────────────────────────────────────────────────────
+class PatientReport(Base):
+    """Patient-linked uploaded report, extracted intake fields, or intake scan."""
+    __tablename__ = "patient_reports"
+
+    report_id = Column(String, primary_key=True, default=_uuid)
+    patient_id = Column(String, ForeignKey("patients.patient_id"), nullable=False, index=True)
+    department = Column(String, nullable=False, index=True)
+    uploaded_by = Column(String, ForeignKey("users.user_id"), nullable=True)
+    report_kind = Column(String, nullable=False)  # extracted_document | chest_xray
+    filename = Column(String, nullable=False)
+    mime_type = Column(String, nullable=False)
+    size_bytes = Column(Integer, nullable=False)
+    page_count = Column(Integer, nullable=False, default=1)
+    document_category = Column(String, nullable=True)
+    category_label = Column(String, nullable=True)
+    extraction_method = Column(String, nullable=True)
+    report_date = Column(String, nullable=True)
+    document_payload = Column(JSON, nullable=True)
+    confirmed_fields = Column(JSON, nullable=True)
+    file_path = Column(String, nullable=True)
+    created_at = Column(DateTime, default=_utcnow, nullable=False)
+
+    # Relationships
+    patient = relationship("Patient", back_populates="reports")
 
 
 # ──────────────────────────────────────────────────────────────
