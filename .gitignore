@@ -44,6 +44,7 @@ Thumbs.db
 datasets/
 data/chest_xray/
 data/pulmonology/
+data/ptbxl/
 uploads/
 storage/
 .kaggle/
