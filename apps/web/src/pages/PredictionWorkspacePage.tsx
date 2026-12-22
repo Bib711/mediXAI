@@ -12,13 +12,16 @@ import {
 } from "lucide-react";
 import * as api from "../api/client";
 import {
+  useCardiologyEcgMetadata,
   useCreatePatient,
   useCreatePrediction,
   useDocumentProfile,
   useExtractDocuments,
   useGenerateReport,
   usePatientReports,
+  usePredictCardiologyEcg,
   usePredictPulmonologyImage,
+  useReconcileCardiology,
   useSpecialties,
   useSpecialtyMetadata,
   useSpecialtySchema,
@@ -50,6 +53,8 @@ import {
   type PreloadedPulmonologyIntakeFile,
 } from "../components/pulmonology/PulmonologyUploadPanel";
 import { PulmonologyResultsPanel } from "../components/pulmonology/PulmonologyResultsPanel";
+import { EcgAnalysisPanel } from "../components/cardiology/EcgAnalysisPanel";
+import { ReconciliationPanel } from "../components/cardiology/ReconciliationPanel";
 import {
   clearStoredReviewerSession,
   createPulmonologyDemoSession,
@@ -60,6 +65,7 @@ import {
 import { getSpecialtyMeta } from "../lib/constants";
 import { useAuth } from "../contexts/AuthContext";
 import type {
+  EcgPredictionData,
   ExtractedField,
   Patient,
   PredictionResponseData,
@@ -67,6 +73,7 @@ import type {
   PulmonologyFeedbackData,
   PulmonologyFeedbackRequest,
   PulmonologyPredictionData,
+  ReconciliationResult,
   ReviewerSession,
 } from "../api/types";
 
@@ -117,7 +124,11 @@ export function PredictionWorkspacePage() {
   }
 
   const isPulmonology = selectedSpecialty === "pulmonology";
+  const isCardiology = selectedSpecialty === "cardiology";
   const selectedSpecInfo = allSpecialties.find((s) => s.name === selectedSpecialty);
+  const [cardiologyTab, setCardiologyTab] = useState<"clinical" | "ecg">("clinical");
+  const [ecgResult, setEcgResult] = useState<EcgPredictionData | null>(null);
+  const [reconciliation, setReconciliation] = useState<ReconciliationResult | null>(null);
   const isPulmonologyDemoActive =
     isPulmonology &&
     selectedSpecInfo?.status === "active" &&
@@ -189,6 +200,9 @@ export function PredictionWorkspacePage() {
   const predictPulmonologyImage = usePredictPulmonologyImage();
   const submitPulmonologyFeedback = useSubmitPulmonologyFeedback();
   const uploadIntakeReport = useUploadPatientIntakeReport();
+  const { data: ecgMetadata } = useCardiologyEcgMetadata(isCardiology && !isDepartmentBlocked);
+  const predictCardiologyEcg = usePredictCardiologyEcg();
+  const reconcileCardiology = useReconcileCardiology();
   const { data: selectedPatientReports } = usePatientReports(
     selectedPatient?.patient_id,
     Boolean(selectedPatient && !isDepartmentBlocked)
@@ -637,6 +651,25 @@ export function PredictionWorkspacePage() {
     setFieldSources({});
   };
 
+  const refreshReconciliation = async (
+    rfId?: string | null,
+    ecgId?: string | null
+  ) => {
+    if (!rfId && !ecgId) {
+      setReconciliation(null);
+      return;
+    }
+    try {
+      const res = await reconcileCardiology.mutateAsync({
+        rf_assessment_id: rfId ?? null,
+        ecg_assessment_id: ecgId ?? null,
+      });
+      setReconciliation(res.data);
+    } catch {
+      // Non-blocking; clinician can retry manually via Refresh button
+    }
+  };
+
   const handleSubmit = async (formData: Record<string, unknown>) => {
     if (!selectedPatient) return;
     setLatestResult(null);
@@ -654,8 +687,36 @@ export function PredictionWorkspacePage() {
         processingTime: res.meta?.processing_time_ms,
         cached: res.meta?.cached,
       });
+      if (isCardiology) {
+        await refreshReconciliation(res.data.assessment_id, ecgResult?.assessment_id ?? null);
+      }
     } catch {
       // Displayed via createPrediction.error
+    }
+  };
+
+  const handleRunEcg = async (params: {
+    files: File[];
+    explain: boolean;
+    samplingRateHz?: number;
+    amplitudeUnit?: "mv" | "uv" | "v";
+    acquiredAt?: string;
+  }) => {
+    setEcgResult(null);
+    try {
+      const res = await predictCardiologyEcg.mutateAsync({
+        ...params,
+        patientId: selectedPatient?.patient_id,
+      });
+      setEcgResult(res.data);
+      if (res.data.assessment_id) {
+        await refreshReconciliation(
+          latestResult?.data.assessment_id ?? null,
+          res.data.assessment_id
+        );
+      }
+    } catch {
+      // Displayed via predictCardiologyEcg.error
     }
   };
 
@@ -912,7 +973,89 @@ export function PredictionWorkspacePage() {
           </div>
         )
       ) : (
+        <div className="space-y-5">
+          {isCardiology && (
+            <div
+              className="inline-flex flex-wrap gap-1.5 rounded-lg border border-border bg-card p-1"
+              role="tablist"
+              aria-label="Cardiology assessment modality"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cardiologyTab === "clinical"}
+                onClick={() => setCardiologyTab("clinical")}
+                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  cardiologyTab === "clinical"
+                    ? "bg-muted text-foreground border border-border"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Clinical Parameters (RF + Report OCR)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cardiologyTab === "ecg"}
+                onClick={() => setCardiologyTab("ecg")}
+                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
+                  cardiologyTab === "ecg"
+                    ? "bg-muted text-foreground border border-border"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                ECG Analysis (12-Lead Digital)
+                <span className="rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-mono uppercase text-amber-700 dark:text-amber-300">
+                  Research
+                </span>
+              </button>
+            </div>
+          )}
+
+          {isCardiology && cardiologyTab === "ecg" ? (
+            <div className="space-y-5">
+              <PatientSelector
+                selectedPatient={selectedPatient}
+                onSelect={(pat) => {
+                  setSelectedPatient(pat);
+                  setEcgResult(null);
+                  setReconciliation(null);
+                }}
+              />
+              <EcgAnalysisPanel
+                selectedPatient={selectedPatient}
+                ecgMetadata={ecgMetadata}
+                result={ecgResult}
+                isSubmitting={predictCardiologyEcg.isPending}
+                errorMessage={
+                  predictCardiologyEcg.isError ? predictCardiologyEcg.error.message : null
+                }
+                onRunEcg={handleRunEcg}
+                onClear={() => {
+                  setEcgResult(null);
+                  predictCardiologyEcg.reset();
+                  void refreshReconciliation(latestResult?.data.assessment_id ?? null, null);
+                }}
+              />
+              {(latestResult?.data.assessment_id || ecgResult?.assessment_id) && (
+                <ReconciliationPanel
+                  patientId={selectedPatient?.patient_id}
+                  rfAssessmentId={latestResult?.data.assessment_id ?? null}
+                  ecgAssessmentId={ecgResult?.assessment_id ?? null}
+                  reconciliation={reconciliation}
+                  isComputing={reconcileCardiology.isPending}
+                  onCompute={() =>
+                    void refreshReconciliation(
+                      latestResult?.data.assessment_id ?? null,
+                      ecgResult?.assessment_id ?? null
+                    )
+                  }
+                />
+              )}
+            </div>
+          ) : (
         /* 12-Column Split Clinical Workspace */
+        <div className="space-y-5">
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left Column (7 cols): Patient Intake + Report Intelligence + Dynamic Schema Form */}
         <div className="xl:col-span-7 space-y-5">
@@ -1129,10 +1272,40 @@ export function PredictionWorkspacePage() {
           )}
         </div>
       </div>
+      {isCardiology && (latestResult?.data.assessment_id || ecgResult?.assessment_id) && (
+        <ReconciliationPanel
+          patientId={selectedPatient?.patient_id}
+          rfAssessmentId={latestResult?.data.assessment_id ?? null}
+          ecgAssessmentId={ecgResult?.assessment_id ?? null}
+          reconciliation={reconciliation}
+          isComputing={reconcileCardiology.isPending}
+          onCompute={() =>
+            void refreshReconciliation(
+              latestResult?.data.assessment_id ?? null,
+              ecgResult?.assessment_id ?? null
+            )
+          }
+        />
+      )}
+      </div>
+      )}
+      </div>
       )}
 
       {/* Subtle footer status row */}
-      {metadata && (
+      {isCardiology && cardiologyTab === "ecg" && ecgMetadata ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground pt-2 border-t border-border">
+          <span className="inline-flex items-center gap-1.5">
+            <Activity size={12} className="text-amber-500" />
+            Model: {ecgMetadata.model_type ?? "ResNet1D18"} v{ecgMetadata.model_version} ·{" "}
+            {ecgMetadata.ordered_labels.length} ECG labels (research_only)
+          </span>
+          <span>
+            Dataset: {ecgMetadata.dataset_name ?? "PTB-XL v1.0.3"} (
+            {ecgMetadata.dataset_size ?? 21799} records)
+          </span>
+        </div>
+      ) : metadata ? (
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground pt-2 border-t border-border">
           <span className="inline-flex items-center gap-1.5">
             <Activity size={12} className="text-accent-500" />
@@ -1151,7 +1324,7 @@ export function PredictionWorkspacePage() {
             Dataset: {metadata.dataset_name} ({metadata.dataset_size} records)
           </span>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

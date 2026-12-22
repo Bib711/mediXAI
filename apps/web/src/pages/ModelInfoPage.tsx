@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
-import { useSpecialties, useSpecialtyMetadata } from "../hooks/useApi";
+import { useCardiologyEcgMetadata, useSpecialties, useSpecialtyMetadata } from "../hooks/useApi";
+import { EcgModelInfoSection } from "../components/cardiology/EcgModelInfoSection";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
@@ -40,6 +41,9 @@ export function ModelInfoPage() {
   const { data: metadata, isLoading, isError, error, refetch } = useSpecialtyMetadata(
     selected,
     !isDepartmentBlocked && !isAssistant
+  );
+  const { data: ecgMetadata } = useCardiologyEcgMetadata(
+    selected === "cardiology" && !isDepartmentBlocked && !isAssistant
   );
 
   if (isAssistant) {
@@ -135,7 +139,12 @@ export function ModelInfoPage() {
           No trained artifact metadata is available for this specialty yet.
         </EmptyState>
       ) : (
-        <ModelInfoCard metadata={metadata} />
+        <div className="space-y-8">
+          <ModelInfoCard metadata={metadata} />
+          {selected === "cardiology" && ecgMetadata && (
+            <EcgModelInfoSection metadata={ecgMetadata} />
+          )}
+        </div>
       )}
     </div>
   );

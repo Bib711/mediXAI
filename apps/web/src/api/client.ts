@@ -37,6 +37,11 @@ import type {
   ReportData,
   AdminReviewItem,
   AdminTrainingQueueData,
+  EcgMetadata,
+  EcgPredictionData,
+  ReconciliationResult,
+  CreateCardiologyReviewRequest,
+  CardiologyReviewRecord,
 } from "./types";
 
 export const BASE_URL =
@@ -486,6 +491,90 @@ export async function deletePatientReport(
   const { data } = await api.delete<ApiResponse<{ report_id: string; patient_id: string }>>(
     `/patients/${encodeURIComponent(patientId)}/reports/${encodeURIComponent(reportId)}`
   );
+  return data;
+}
+
+// ── Cardiology 12-Lead Digital ECG & Reconciliation ──────────────────
+export async function getCardiologyEcgMetadata(): Promise<ApiResponse<EcgMetadata>> {
+  const { data } = await api.get<ApiResponse<EcgMetadata>>(
+    "/specialties/cardiology/ecg/metadata"
+  );
+  return data;
+}
+
+export function getCardiologyEcgPlotUrl(
+  plotName: "calibration_curve" | "per_class_metrics" | "pr_curve" | "robustness" | "roc_curve"
+): string {
+  return `${BASE_URL}/specialties/cardiology/ecg/evaluation/${plotName}`;
+}
+
+export async function predictCardiologyEcg(params: {
+  files: File[];
+  explain?: boolean;
+  explainLabel?: string;
+  patientId?: string;
+  samplingRateHz?: number;
+  amplitudeUnit?: "mv" | "uv" | "v";
+  acquiredAt?: string;
+}): Promise<ApiResponse<EcgPredictionData>> {
+  const formData = new FormData();
+  for (const file of params.files) {
+    formData.append("files", file);
+  }
+  if (params.samplingRateHz !== undefined) {
+    formData.append("sampling_rate_hz", String(params.samplingRateHz));
+  }
+  if (params.amplitudeUnit) {
+    formData.append("amplitude_unit", params.amplitudeUnit);
+  }
+  if (params.acquiredAt) {
+    formData.append("acquired_at", params.acquiredAt);
+  }
+  const { data } = await api.post<ApiResponse<EcgPredictionData>>(
+    "/specialties/cardiology/predict-ecg",
+    formData,
+    {
+      params: {
+        explain: params.explain ?? false,
+        ...(params.explainLabel ? { explain_label: params.explainLabel } : {}),
+        ...(params.patientId ? { patient_id: params.patientId } : {}),
+      },
+      headers: { "Content-Type": undefined },
+      timeout: 60_000,
+    }
+  );
+  return data;
+}
+
+export async function reconcileCardiology(body: {
+  rf_assessment_id?: string | null;
+  ecg_assessment_id?: string | null;
+}): Promise<ApiResponse<ReconciliationResult>> {
+  const { data } = await api.post<ApiResponse<ReconciliationResult>>(
+    "/specialties/cardiology/reconcile",
+    body
+  );
+  return data;
+}
+
+export async function createCardiologyReview(
+  body: CreateCardiologyReviewRequest
+): Promise<ApiResponse<CardiologyReviewRecord>> {
+  const { data } = await api.post<ApiResponse<CardiologyReviewRecord>>(
+    "/specialties/cardiology/reviews",
+    body
+  );
+  return data;
+}
+
+export async function getCardiologyReviews(
+  patientId?: string
+): Promise<ApiListResponse<CardiologyReviewRecord> & { total: number }> {
+  const { data } = await api.get<
+    ApiListResponse<CardiologyReviewRecord> & { total: number }
+  >("/specialties/cardiology/reviews", {
+    params: patientId ? { patient_id: patientId } : undefined,
+  });
   return data;
 }
 

@@ -13,7 +13,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useTheme } from "../contexts/ThemeContext";
-import { useSpecialties, useSpecialtyMetadata } from "../hooks/useApi";
+import { useCardiologyEcgMetadata, useSpecialties, useSpecialtyMetadata } from "../hooks/useApi";
 import { SpecialtyIcon } from "../components/common/SpecialtyIcon";
 import { getSpecialtyMeta } from "../lib/constants";
 import type { SpecialtyInfo } from "../api/types";
@@ -47,18 +47,6 @@ const FALLBACK_SPECIALTIES: SpecialtyInfo[] = [
     status: "not_configured",
     description: "Musculoskeletal & bone density assessment (target pending).",
   },
-];
-
-const SAMPLE_SHAP_PREVIEW = [
-  { label: "Thalassemia", value: 0.109, width: "92%" },
-  { label: "Chest Pain Type", value: 0.081, width: "68%" },
-  { label: "Major Vessels", value: 0.075, width: "63%" },
-];
-
-const SAMPLE_PULMONOLOGY_PREVIEW = [
-  { label: "Pulmonary Fibrosis", value: 0.886, width: "89%" },
-  { label: "Pneumonia Pattern", value: 0.362, width: "36%" },
-  { label: "Pleural Thickening", value: 0.345, width: "35%" },
 ];
 
 const PIPELINE_STEPS = [
@@ -97,34 +85,51 @@ export function LandingPage() {
     liveSpecialties && liveSpecialties.length > 0 ? liveSpecialties : FALLBACK_SPECIALTIES;
   const pulmActive = specialties.some((s) => s.name === "pulmonology" && s.status === "active");
   const { data: pulmMeta } = useSpecialtyMetadata("pulmonology", pulmActive);
+  const { data: ecgMeta } = useCardiologyEcgMetadata(
+    !liveSpecialties || liveSpecialties.some((s) => s.name === "cardiology" && s.ecg_enabled !== false)
+  );
 
-  const accuracyPct = cardioMeta?.metrics?.accuracy
-    ? `${(cardioMeta.metrics.accuracy * 100).toFixed(1)}%`
-    : "91.8%";
-  const rocAuc = cardioMeta?.metrics?.roc_auc
-    ? cardioMeta.metrics.roc_auc.toFixed(4)
-    : "0.9578";
-  const datasetSize = cardioMeta?.dataset_size ?? 303;
+  const accuracyPct =
+    cardioMeta?.metrics?.accuracy !== undefined
+      ? `${(cardioMeta.metrics.accuracy * 100).toFixed(1)}%`
+      : "—";
+  const rocAuc =
+    cardioMeta?.metrics?.roc_auc !== undefined
+      ? cardioMeta.metrics.roc_auc.toFixed(4)
+      : "—";
+  const datasetSize = cardioMeta?.dataset_size ?? "—";
   const datasetLabel = cardioMeta?.dataset_name
     ? `${cardioMeta.dataset_name} samples`
-    : "UCI Cleveland samples";
-  const modelVersion = cardioMeta?.model_version ?? "1.0.0";
-  const modelType = cardioMeta?.model_type ?? "RandomForestClassifier";
+    : "API offline";
+  const modelVersion = cardioMeta?.model_version ?? "—";
+  const modelType = cardioMeta?.model_type ?? "Clinical RF";
 
-  const pulmMacroAuroc = pulmMeta?.metrics?.macro_auroc
-    ? pulmMeta.metrics.macro_auroc.toFixed(4)
-    : "0.8409";
-  const pulmMicroAuroc = pulmMeta?.metrics?.micro_auroc
-    ? pulmMeta.metrics.micro_auroc.toFixed(4)
-    : "0.8699";
-  const pulmFindingCount = pulmMeta?.metrics?.evaluated_class_count
-    ? Math.round(pulmMeta.metrics.evaluated_class_count)
-    : 14;
-  const pulmModelVersion = pulmMeta?.model_version ?? "joint15-tbx11k-tb-only";
-  const pulmModelType = (pulmMeta?.model_type ?? "PyTorch DenseNet121").replace(
-    /\s*\([^)]*\)\s*$/,
-    ""
-  );
+  const ecgMacroAuroc =
+    ecgMeta?.evaluation?.macro_metrics?.auroc !== undefined
+      ? ecgMeta.evaluation.macro_metrics.auroc.toFixed(4)
+      : "—";
+  const ecgEce =
+    ecgMeta?.evaluation?.macro_metrics?.ece !== undefined
+      ? ecgMeta.evaluation.macro_metrics.ece.toFixed(4)
+      : "—";
+  const ecgLabelCount = ecgMeta?.ordered_labels?.length ?? "—";
+
+  const pulmMacroAuroc =
+    pulmMeta?.metrics?.macro_auroc !== undefined
+      ? pulmMeta.metrics.macro_auroc.toFixed(4)
+      : "—";
+  const pulmMicroAuroc =
+    pulmMeta?.metrics?.micro_auroc !== undefined
+      ? pulmMeta.metrics.micro_auroc.toFixed(4)
+      : "—";
+  const pulmFindingCount =
+    pulmMeta?.metrics?.evaluated_class_count !== undefined
+      ? Math.round(pulmMeta.metrics.evaluated_class_count)
+      : "—";
+  const pulmModelVersion = pulmMeta?.model_version ?? "—";
+  const pulmModelType = pulmMeta?.model_type
+    ? pulmMeta.model_type.replace(/\s*\([^)]*\)\s*$/, "")
+    : "PyTorch DenseNet121";
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -252,30 +257,35 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Sample SHAP Preview */}
-                <div className="p-5 space-y-3.5">
+                {/* Verified 12-Lead ECG Evidence Strip (live from API metadata only) */}
+                <div className="p-5 space-y-2.5">
                   <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    <span>Sample Case SHAP Attribution</span>
-                    <span>log-odds contribution</span>
+                    <span>Cardiology 12-Lead ECG (Research Only)</span>
+                    <span>Locked Fold-10</span>
                   </div>
-                  <div className="space-y-3">
-                    {SAMPLE_SHAP_PREVIEW.map((item) => (
-                      <div key={item.label} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-foreground font-medium">{item.label}</span>
-                          <span className="font-mono text-muted-foreground tabular-nums">
-                            +{item.value.toFixed(3)}
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                          <div
-                            style={{ width: item.width }}
-                            className="h-full rounded-full bg-foreground"
-                          />
-                        </div>
-                      </div>
-                    ))}
+                  <div className="grid grid-cols-3 gap-2 text-center rounded-lg border border-border bg-background p-3">
+                    <div>
+                      <p className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                        {ecgMacroAuroc}
+                      </p>
+                      <p className="text-[10px] font-mono text-muted-foreground">Macro AUROC</p>
+                    </div>
+                    <div>
+                      <p className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                        {ecgEce}
+                      </p>
+                      <p className="text-[10px] font-mono text-muted-foreground">ECE (Platt)</p>
+                    </div>
+                    <div>
+                      <p className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                        {ecgLabelCount}
+                      </p>
+                      <p className="text-[10px] font-mono text-muted-foreground">ECG Labels</p>
+                    </div>
                   </div>
+                  <p className="text-[10px] text-muted-foreground">
+                    All figures load live from serialized artifact metadata and evaluation.json.
+                  </p>
                 </div>
               </div>
 
@@ -324,30 +334,13 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                {/* Sample CXR Attribution Preview */}
-                <div className="p-5 space-y-3.5">
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    <span>Sample Chest X-Ray · Grad-CAM & LIME</span>
-                    <span>calibrated score</span>
-                  </div>
-                  <div className="space-y-3">
-                    {SAMPLE_PULMONOLOGY_PREVIEW.map((item) => (
-                      <div key={item.label} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-foreground font-medium">{item.label}</span>
-                          <span className="font-mono text-muted-foreground tabular-nums">
-                            {item.value.toFixed(3)}
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                          <div
-                            style={{ width: item.width }}
-                            className="h-full rounded-full bg-foreground"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                {/* Live Pulmonology Provenance Notice */}
+                <div className="p-5">
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {pulmActive
+                      ? "Metrics loaded live from the registered Pulmonology evaluation artifact (Grad-CAM & LIME explanations; research demo only)."
+                      : "Pulmonology metrics appear automatically once the backend module is enabled and connected."}
+                  </p>
                 </div>
               </div>
             </motion.div>

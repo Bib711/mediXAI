@@ -12,3 +12,6 @@ torch>=2.5.1,<2.6.0
 torchvision>=0.20.1,<0.21.0
 PyYAML>=6.0.2,<7.0.0
 tqdm>=4.66.0,<5.0.0
+# Cardiology 12-lead ECG waveform I/O & signal filtering (Phase 4 local CPU serving)
+wfdb==4.3.1
+scipy==1.17.1

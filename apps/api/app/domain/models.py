@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     Column, String, Float, Integer, Boolean, DateTime, Text,
-    ForeignKey, JSON, Index,
+    ForeignKey, JSON, Index, UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -108,16 +108,20 @@ class PatientReport(Base):
 
 
 # ──────────────────────────────────────────────────────────────
-# MODEL  (AI model definition — one per specialty)
+# MODEL  (AI model definition — one per specialty + model_key)
 # ──────────────────────────────────────────────────────────────
 class Model(Base):
-    """AI model definition — one entry per specialty model."""
+    """AI model definition — supports multiple modalities per specialty via model_key."""
     __tablename__ = "models"
+    __table_args__ = (
+        UniqueConstraint("specialty", "model_key", name="uq_models_specialty_model_key"),
+    )
 
     model_id = Column(String, primary_key=True, default=_uuid)
     model_name = Column(String, nullable=False)
-    specialty = Column(String, nullable=False, unique=True, index=True)
-    input_type = Column(String, nullable=False, default="clinical")  # clinical | image
+    specialty = Column(String, nullable=False, index=True)
+    model_key = Column(String, nullable=False, index=True, default="default")
+    input_type = Column(String, nullable=False, default="clinical")  # clinical | image | ecg
     description = Column(Text, nullable=True)
     framework = Column(String, nullable=True)  # sklearn | pytorch | tensorflow
     is_active = Column(Boolean, nullable=False, default=True)
@@ -298,6 +302,33 @@ class RetrainingData(Base):
 
     # Relationships
     feedback = relationship("Feedback", back_populates="retraining_data")
+
+
+# ──────────────────────────────────────────────────────────────
+# CARDIOLOGY_REVIEW  (side-by-side RF + ECG reconciliation record)
+# ──────────────────────────────────────────────────────────────
+class CardiologyReview(Base):
+    """Clinician resolution of side-by-side Cardiology RF and 12-lead ECG evidence.
+
+    Stores structured scores and rule state only — never raw ECG waveforms and never
+    any fused/combined probability.
+    """
+    __tablename__ = "cardiology_reviews"
+
+    review_id = Column(String, primary_key=True, default=_uuid)
+    patient_id = Column(String, ForeignKey("patients.patient_id"), nullable=False, index=True)
+    doctor_id = Column(String, ForeignKey("users.user_id"), nullable=False, index=True)
+    rf_assessment_id = Column(String, ForeignKey("assessments.assessment_id"), nullable=True)
+    ecg_assessment_id = Column(String, ForeignKey("assessments.assessment_id"), nullable=True)
+    rule_version = Column(String, nullable=False)
+    reconciliation_state = Column(String, nullable=False)  # A | B | C | D | E | F
+    reconciliation_snapshot = Column(JSON, nullable=False)
+    clinician_first_mode = Column(Boolean, nullable=False, default=False)
+    pre_reveal_impression = Column(Text, nullable=True)
+    resolution = Column(String, nullable=False)  # rf_consistent | ecg_consistent | both | neither | undecided
+    comments = Column(Text, nullable=True)
+    review_status = Column(String, nullable=False, default="pending")  # pending | verified | rejected
+    created_at = Column(DateTime, default=_utcnow, nullable=False)
 
 
 # ──────────────────────────────────────────────────────────────

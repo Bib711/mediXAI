@@ -15,8 +15,11 @@ class CardiologyInput(BaseModel):
     model_config = {
         "protected_namespaces": (),
         "json_schema_extra": {
-            "title": "Heart Disease Risk Assessment",
-            "description": "Enter patient clinical measurements for heart disease prediction.",
+            "title": "Coronary Angiographic Screening (Clinical Parameters)",
+            "description": (
+                "Enter patient clinical measurements to screen for >50% angiographic "
+                "coronary narrowing risk (UCI Cleveland definition; pending cardiologist review)."
+            ),
         },
     }
 
@@ -153,13 +156,17 @@ class CardiologyInput(BaseModel):
     thal: int = Field(
         ge=3,
         le=7,
-        title="Thalassemia",
-        description="Thalassemia blood disorder status (3 = Normal, 6 = Fixed defect, 7 = Reversible defect)",
+        title="Thallium Stress Perfusion (thal)",
+        description=(
+            "Myocardial perfusion defect status from thallium stress scintigraphy — "
+            "not thalassemia blood disorder (3 = Normal, 6 = Fixed defect, 7 = Reversible defect; "
+            "pending cardiologist review)."
+        ),
         json_schema_extra={
             "ui:group": "Imaging",
             "ui:widget": "select",
             "ui:options": {
-                "3": "Normal",
+                "3": "Normal Perfusion",
                 "6": "Fixed Defect",
                 "7": "Reversible Defect",
             },

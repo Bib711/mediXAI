@@ -19,6 +19,7 @@ import type {
   PulmonologyFeedbackRequest,
   AdminCreateDoctorRequest,
   AdminCreateAssistantRequest,
+  CreateCardiologyReviewRequest,
 } from "../api/types";
 
 export const queryKeys = {
@@ -41,6 +42,9 @@ export const queryKeys = {
   adminPatients: (search?: string) => ["admin", "patients", { search }] as const,
   adminDoctors: ["admin", "doctors"] as const,
   adminAssistants: ["admin", "assistants"] as const,
+  cardiologyEcgMetadata: ["specialties", "cardiology", "ecg", "metadata"] as const,
+  cardiologyReviews: (patientId?: string) =>
+    ["specialties", "cardiology", "reviews", { patientId }] as const,
 };
 
 export function useHealth(options?: Partial<UseQueryOptions<HealthResponse>>) {
@@ -441,5 +445,62 @@ export function useDeletePatientReport() {
     onSuccess: (_res, vars) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.patientReports(vars.patientId) });
     },
+  });
+}
+
+export function useCardiologyEcgMetadata(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.cardiologyEcgMetadata,
+    queryFn: async () => {
+      const res = await api.getCardiologyEcgMetadata();
+      return res.data;
+    },
+    enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+export function usePredictCardiologyEcg() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (params: Parameters<typeof api.predictCardiologyEcg>[0]) =>
+      api.predictCardiologyEcg(params),
+    onSuccess: (_res, vars) => {
+      if (vars.patientId) {
+        queryClient.invalidateQueries({ queryKey: ["assessments"] });
+      }
+    },
+  });
+}
+
+export function useReconcileCardiology() {
+  return useMutation({
+    mutationFn: (body: Parameters<typeof api.reconcileCardiology>[0]) =>
+      api.reconcileCardiology(body),
+  });
+}
+
+export function useCreateCardiologyReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateCardiologyReviewRequest) => api.createCardiologyReview(body),
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.cardiologyReviews(vars.patient_id),
+      });
+    },
+  });
+}
+
+export function useCardiologyReviews(patientId?: string, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.cardiologyReviews(patientId),
+    queryFn: async () => {
+      const res = await api.getCardiologyReviews(patientId);
+      return res.data;
+    },
+    enabled,
+    staleTime: 10_000,
   });
 }

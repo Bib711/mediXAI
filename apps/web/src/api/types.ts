@@ -159,6 +159,7 @@ export interface SpecialtyInfo {
   status: "active" | "planned" | "not_configured" | "error";
   input_mode?: "tabular" | "image";
   demo_enabled?: boolean;
+  ecg_enabled?: boolean;
   clinical_release_status?: string;
   model_version?: string | null;
   model_type?: string | null;
@@ -635,4 +636,217 @@ export interface SavePatientExtractedReportsRequest {
 export interface UploadedPatientIntakeResult {
   reports: PatientReportRecord[];
   batch: DocumentExtractionBatch | null;
+}
+
+// ── Cardiology 12-Lead Digital ECG (Research Only) ───────────────────────────
+export interface EcgLabelDescriptor {
+  label_id: string;
+  display_name: string;
+  category: string;
+  threshold: number;
+  description_draft: string;
+}
+
+export interface EcgFindingItem {
+  label_id: string;
+  display_name: string;
+  category: string;
+  score: number;
+  threshold: number;
+  flagged: boolean;
+  description_draft: string;
+}
+
+export interface EcgExplanationPayload {
+  method: string;
+  label_id: string;
+  per_lead_importance: Record<string, number>;
+  time_attribution: number[];
+  lead_time_attribution: number[][];
+  bins: number;
+  disclaimer: string;
+}
+
+export interface EcgPredictionData {
+  assessment_id?: string;
+  acquired_at?: string | null;
+  patient?: {
+    patient_id: string;
+    patient_code: string;
+    name: string;
+    gender?: string | null;
+  } | null;
+  specialty: string;
+  model_key: string;
+  input_type: "ecg";
+  model_version: string;
+  artifact_hash_sha256: string;
+  calibration_method: string;
+  release_status: string;
+  is_clinically_releasable: boolean;
+  device: string;
+  source_format: "wfdb" | "csv" | string;
+  sampling_rate_hz_input: number;
+  sampling_rate_hz_model: number;
+  duration_s: number;
+  window_duration_s: number;
+  quality_warnings: string[];
+  max_abs_mv: number;
+  findings: EcgFindingItem[];
+  ranked_findings: EcgFindingItem[];
+  flagged_labels: string[];
+  lead_names: string[];
+  display_waveform_mv: number[][];
+  explanation?: EcgExplanationPayload | null;
+  processing_time_ms: number;
+  disclaimers: string[];
+}
+
+export interface EcgPerLabelEvaluation {
+  auroc: number;
+  auprc: number;
+  sensitivity: number;
+  specificity: number;
+  precision: number;
+  f1: number;
+  brier_score: number;
+  ece: number;
+  threshold: number;
+  positives: number;
+  negatives: number;
+  masked: number;
+}
+
+export interface EcgEvaluationSummary {
+  test_fold: number;
+  test_records: number;
+  test_excluded_count: number;
+  test_unique_patients: number;
+  calibration_method: string;
+  release_status: string;
+  macro_metrics: Record<string, number>;
+  per_label_metrics: Record<string, EcgPerLabelEvaluation>;
+  patient_cluster_bootstrap_95_ci?: {
+    n_resamples: number;
+    macro_auroc?: { ci_95_low: number; ci_95_high: number };
+    macro_auprc?: { ci_95_low: number; ci_95_high: number };
+    per_label_auroc?: Record<string, { ci_95_low: number; ci_95_high: number }>;
+    per_label_auprc?: Record<string, { ci_95_low: number; ci_95_high: number }>;
+  };
+  robustness?: Record<
+    string,
+    { macro_auroc: number; macro_auprc: number; delta_auroc: number; delta_auprc: number }
+  >;
+  xai_faithfulness_audit?: {
+    method: string;
+    n_records_checked: number;
+    mean_faithfulness_delta_random_minus_attr: number;
+    mean_param_randomization_spearman: number;
+    interpretation: string;
+  };
+  caveat?: string;
+}
+
+export interface EcgMetadata {
+  specialty: string;
+  model_key: string;
+  input_type: "ecg";
+  model_version: string;
+  model_type?: string | null;
+  ordered_labels: string[];
+  labels: EcgLabelDescriptor[];
+  thresholds: Record<string, number>;
+  thresholds_frozen_on?: string;
+  calibration?: {
+    method?: string;
+    fitted_on?: string;
+    val_nll_raw?: number;
+    val_nll_temperature?: number;
+    val_nll_platt?: number;
+    selected_val_nll?: number;
+  };
+  artifact_hash_sha256: string;
+  selected_seed?: number;
+  dataset_name?: string;
+  dataset_source?: string;
+  dataset_size?: number;
+  known_limitations: string[];
+  xai_method: string;
+  release_status: string;
+  is_clinically_releasable: boolean;
+  device: string;
+  loaded: boolean;
+  available_plots: string[];
+  evaluation?: EcgEvaluationSummary | null;
+  disclaimers: string[];
+}
+
+// ── Cardiology Side-by-Side Reconciliation (Zero Combined Score) ─────────────
+export interface ReconciliationWarning {
+  code: string;
+  severity: "warning" | "info" | string;
+  message: string;
+}
+
+export interface ReconciliationResult {
+  rule_version: string;
+  wording_status: string;
+  state: "A" | "B" | "C" | "D" | "E" | "F";
+  title: string;
+  severity: string;
+  message: string;
+  no_combined_score_notice: string;
+  rf_pathway: {
+    assessment_id?: string | null;
+    status: "elevated" | "lower" | "uncertain";
+    prediction_class: number;
+    probability_disease: number;
+    probability_display: number;
+    low_confidence_flag: boolean;
+    flag_threshold: number;
+    restecg?: number | null;
+    model_version?: string | null;
+    recorded_at?: string | null;
+  } | null;
+  ecg_pathway: {
+    assessment_id?: string | null;
+    ischemia_status: "ischemia_flagged" | "no_ischemia_flagged";
+    ischemia_flagged_labels: string[];
+    other_flagged_labels: string[];
+    norm_flagged: boolean;
+    all_flagged_labels: string[];
+    model_version?: string | null;
+    acquired_at?: string | null;
+  } | null;
+  temporal_window_hours: number;
+  temporal_gap_hours?: number | null;
+  temporal_gap_warning: boolean;
+  warnings: ReconciliationWarning[];
+}
+
+export interface CreateCardiologyReviewRequest {
+  patient_id: string;
+  rf_assessment_id?: string | null;
+  ecg_assessment_id?: string | null;
+  resolution: "rf_consistent" | "ecg_consistent" | "both" | "neither" | "undecided";
+  clinician_first_mode?: boolean;
+  pre_reveal_impression?: string | null;
+  comments?: string | null;
+}
+
+export interface CardiologyReviewRecord {
+  review_id: string;
+  patient_id: string;
+  doctor_id: string;
+  rf_assessment_id?: string | null;
+  ecg_assessment_id?: string | null;
+  rule_version: string;
+  reconciliation_state: "A" | "B" | "C" | "D" | "E" | "F";
+  reconciliation_snapshot: ReconciliationResult;
+  clinician_first_mode: boolean;
+  pre_reveal_impression?: string | null;
+  resolution: string;
+  comments?: string | null;
+  review_status: string;
+  created_at?: string | null;
 }

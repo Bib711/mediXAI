@@ -107,7 +107,7 @@ export function PredictionResultCard({
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground print:text-slate-600">
                   {isPulmonology
                     ? "Top Finding Scores (Calibrated)"
-                    : "Class Predicted Probabilities (Uncalibrated)"}
+                    : "Class Predicted Probabilities"}
                 </p>
                 {entries.map(([cls, prob], index) => {
                   const unitProb = normalizeUnitProbability(prob);

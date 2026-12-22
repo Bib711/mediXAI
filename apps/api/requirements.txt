@@ -12,3 +12,6 @@ pypdf>=5.0,<6.0
 pypdfium2>=4.30,<5.0
 opencv-python>=4.5.1.48,<4.12
 rapidocr-onnxruntime>=1.4.0
+# Local HS256 JWT tokens and salted bcrypt password hashing (Phase 4 auth hardening)
+PyJWT==2.15.1
+bcrypt==4.3.0

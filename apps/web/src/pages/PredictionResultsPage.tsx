@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { Activity, ArrowLeft, FileText, Loader2, Printer, User } from "lucide-react";
 import { useAssessment, useGenerateReport } from "../hooks/useApi";
+import { useAuth } from "../contexts/AuthContext";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
@@ -12,6 +13,7 @@ import type { PredictionData } from "../api/types";
 
 export function PredictionResultsPage() {
   const { assessmentId = "" } = useParams<{ assessmentId: string }>();
+  const { user } = useAuth();
   const { data: assessment, isLoading, isError, error, refetch } = useAssessment(assessmentId);
   const generateReport = useGenerateReport();
 
@@ -64,7 +66,7 @@ export function PredictionResultsPage() {
           </div>
         </div>
         <div className="text-right text-[10px] text-slate-600 font-mono">
-          <p>Clinician: Dr. Demo</p>
+          <p>Clinician: {user?.name ?? assessment.doctor_id ?? "Authenticated Clinician"}</p>
           {reportInfo && <p>Report ID: {reportInfo.report_id.slice(0, 12)}</p>}
         </div>
       </div>

@@ -1,13 +1,17 @@
-"""Authentication service — demo auth with seam for real RBAC.
+"""Authentication service — bcrypt password hashing and HS256 JWT tokens.
 
-This milestone: simple hash-based auth with in-DB users, Admin-managed
-doctor accounts, first-login department confirmation, and per-department isolation.
-Future: JWT tokens, OAuth2, session management.
+Supports Admin-managed doctor/assistant accounts, first-login department
+confirmation, and per-department isolation. Transparently upgrades legacy
+SHA-256 development password hashes to salted bcrypt on successful login.
 """
+from datetime import datetime, timedelta, timezone
 import hashlib
+import hmac
 import logging
 from typing import Any
 
+import bcrypt
+import jwt
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,10 +22,74 @@ from app.domain.specialties import SPECIALTIES
 
 logger = logging.getLogger("medixai")
 
+# Strictly local-development signing secret; production refuses startup unless
+# MEDIXAI_JWT_SECRET (>=32 chars) is explicitly configured.
+_DEV_ONLY_JWT_SECRET = "medixai-local-dev-only-jwt-secret-do-not-use-in-prod-32b"
+_JWT_ALGORITHM = "HS256"
+
+
+def _effective_jwt_secret() -> str:
+    settings = get_settings()
+    secret = settings.jwt_secret.strip()
+    if secret:
+        return secret
+    if settings.is_production:
+        raise RuntimeError("MEDIXAI_JWT_SECRET is required in production.")
+    return _DEV_ONLY_JWT_SECRET
+
 
 def _hash_password(password: str) -> str:
-    """Simple SHA-256 hash. Replace with bcrypt in production."""
-    return hashlib.sha256(password.encode()).hexdigest()
+    """Hash a password using salted bcrypt (cost factor 10)."""
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=10)).decode("utf-8")
+
+
+def _is_bcrypt_hash(stored_hash: str) -> bool:
+    return stored_hash.startswith(("$2a$", "$2b$", "$2y$"))
+
+
+def verify_password(password: str, stored_hash: str) -> tuple[bool, bool]:
+    """Verify password against bcrypt or legacy SHA-256 hash.
+
+    Returns ``(is_valid, needs_upgrade_to_bcrypt)``.
+    """
+    if _is_bcrypt_hash(stored_hash):
+        try:
+            ok = bcrypt.checkpw(password.encode("utf-8"), stored_hash.encode("utf-8"))
+        except ValueError:
+            ok = False
+        return ok, False
+
+    legacy = hashlib.sha256(password.encode("utf-8")).hexdigest()
+    ok = hmac.compare_digest(legacy, stored_hash)
+    return ok, ok
+
+
+def create_access_token(user: User) -> str:
+    """Issue a signed HS256 JWT containing minimal non-PII identity claims."""
+    settings = get_settings()
+    now = datetime.now(timezone.utc)
+    expires = now + timedelta(minutes=max(5, int(settings.jwt_expire_minutes)))
+    payload = {
+        "sub": user.user_id,
+        "role": user.role,
+        "iat": int(now.timestamp()),
+        "exp": int(expires.timestamp()),
+        "typ": "access",
+    }
+    return jwt.encode(payload, _effective_jwt_secret(), algorithm=_JWT_ALGORITHM)
+
+
+def decode_access_token(token: str) -> dict[str, Any]:
+    """Validate signature & expiry of an HS256 access token."""
+    payload = jwt.decode(
+        token,
+        _effective_jwt_secret(),
+        algorithms=[_JWT_ALGORITHM],
+        options={"require": ["sub", "exp", "iat"]},
+    )
+    if payload.get("typ") not in (None, "access"):
+        raise jwt.InvalidTokenError("Unexpected token type.")
+    return payload
 
 
 def get_enabled_departments() -> list[str]:
@@ -197,14 +265,23 @@ class AuthService:
         result = await self._session.execute(stmt)
         user = result.scalar_one_or_none()
 
-        if not user or user.password_hash != _hash_password(password):
+        if not user:
             raise ValueError("Invalid email or password.")
 
-        logger.info(f"User logged in: {user.user_id}")
+        is_valid, needs_upgrade = verify_password(password, user.password_hash)
+        if not is_valid:
+            raise ValueError("Invalid email or password.")
+
+        if needs_upgrade:
+            user.password_hash = _hash_password(password)
+            await self._session.flush()
+
+        logger.info("User logged in: %s", user.user_id)
 
         return {
             "user": self._user_to_dict(user),
-            "token": f"demo-token-{user.user_id}",  # Placeholder
+            "token": create_access_token(user),
+            "token_type": "bearer",
         }
 
     async def confirm_department(self, user_id: str, department: str) -> dict[str, Any]:
@@ -288,8 +365,11 @@ class AuthService:
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def seed_demo_user(self) -> User:
-        """Ensure internal legacy demo-doctor user exists for fixture tests & fallback."""
+    async def seed_demo_user(self) -> User | None:
+        """Ensure internal legacy demo-doctor user exists in non-production environments only."""
+        if get_settings().is_production:
+            logger.warning("Skipping demo user seeding in production environment.")
+            return None
         stmt = select(User).where(User.email == "demo@medixai.local")
         result = await self._session.execute(stmt)
         user = result.scalar_one_or_none()
@@ -368,7 +448,10 @@ class AuthService:
             await self._session.flush()
 
     async def seed_default_users(self) -> None:
-        """Ensure per-department demo doctor accounts and default admin exist."""
+        """Ensure per-department demo doctor accounts and default admin exist outside production."""
+        if get_settings().is_production:
+            logger.info("Skipping default demo account seeding in production mode.")
+            return
         await self._ensure_user(
             user_id="admin-user",
             name="System Admin",

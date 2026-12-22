@@ -38,4 +38,24 @@
 ## D-008: UCI Cleveland 1-Based Categorical Encoding & SHAP 0.46 Slicing
 **Date:** 2026-12-04  
 **Decision:** Align `CardiologyInput` bounds to the exact UCI Cleveland encoding (`cp: 1–4`, `slope: 1–3`, `ca: 0–3`, `thal: {3, 6, 7}`) and slice class-1 SHAP values explicitly from 3D `(n_samples, n_features, 2)` arrays in both `CardiologyModule.explain()` and `scripts/train_cardiology.py`.  
-**Rationale:** Prevents out-of-domain inference mismatch and ensures exact 13-feature attribution mapping and accurate global SHAP summary plots.  
+**Rationale:** Prevents out-of-domain inference mismatch and ensures exact 13-feature attribution mapping and accurate global SHAP summary plots.
+
+## D-009: Cardiology RF Evaluation Repair & OOF Platt Calibration
+**Date:** 2026-12-22  
+**Decision:** Removed synthetic `generate_cleveland_profile()` fallback and duplicate `heart_disease_combined.csv`; repaired `train_cardiology.py` with nested 5×5-fold CV strictly on `X_train` (`n=242`), out-of-fold Platt scaling, OOF-derived uncertain band `[0.35, 0.65]`, additive OHE SHAP aggregation back to 13 features, and 1,000-resample bootstrap CIs on locked hold-out (`n=61`).  
+**Rationale:** Eliminates leakage/synthetic fallback flaws (F1–F6) and keeps `CardiologyInput` contract intact.
+
+## D-010: 12-Lead Digital ECG (`cardio14`) — Lazy CPU Serving & Ephemeral Waveforms
+**Date:** 2026-12-22  
+**Decision:** Trained 3-seed `ResNet1D18` (`8,751,758` params, `33.4 MB` float32) on official patient-disjoint PTB-XL v1.0.3 (`cardio14`, selected median Fold-9 seed `101`, Platt-calibrated, locked Fold-10 Macro AUROC `0.9491`, ECE `0.0123`). Served CPU-only via lazy loader under lock with stripped WFDB headers, strict self-describing CSV validation, SHA-256 verification, zero network calls, and zero raw waveform storage.  
+**Rationale:** Fits 7.7 GB RAM budget (`~13 ms` forward / `~200 ms` with IG) while preserving strict privacy and offline hospital deployability. `ECGFounder` (`370 MB`, 500 Hz) remains gated under Phase 7 — see `docs/ecg-model-card.md`.
+
+## D-011: Multi-Modality `model_key` Registry + Real Local Auth (F7–F10)
+**Date:** 2026-12-22  
+**Decision:** Replaced `UNIQUE(specialty)` with `UNIQUE(specialty, model_key)` (`002_add_model_key.py` + idempotent SQLite helper) so `cardiology_clinical` and `cardiology_ecg` coexist cleanly. Upgraded auth to salted `bcrypt` (transparent upgrade on login from legacy SHA-256) and HS256 `PyJWT` access tokens, with fail-fast `MEDIXAI_ENVIRONMENT=production` lockdown (rejecting weak JWT secrets, wildcard CORS, `demo-token-*`, anonymous fallback, and default demo seeding).  
+**Rationale:** Enables multi-modal departments and real production security while keeping PR #4's dev workflow and tests green.
+
+## D-012: Side-by-Side Reconciliation Without Score Fusion
+**Date:** 2026-12-22  
+**Decision:** Implemented pure-function rule-based reconciliation (`0.1.0-pending-cardiologist-review`) comparing RF screening and ECG ischemia labels (`MI`, `STTC`) across states `A`–`F`, surfacing non-ischemic ECG findings separately, flagging `restecg` mismatches (never auto-overwriting) and `>24h` timestamp gaps, persisting resolutions in `cardiology_reviews` (`review_status='pending'`), and strictly prohibiting any combined/fused probability or verdict.  
+**Rationale:** RF (UCI Cleveland >50% angiographic narrowing) and ECG (PTB-XL surface statements) target different outcomes and cohorts; fusion would mislead clinicians.

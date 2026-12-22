@@ -147,11 +147,94 @@ def _normalize_legacy_pulmonology_probabilities(sync_conn) -> None:
             )
 
 
+def _ensure_model_key_column(sync_conn) -> None:
+    """Safely add model_key and replace UNIQUE(specialty) with UNIQUE(specialty, model_key) on SQLite."""
+    tables = {
+        row[0]
+        for row in sync_conn.exec_driver_sql(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()
+    }
+    if "models" not in tables:
+        return
+
+    cols = {
+        row[1]
+        for row in sync_conn.exec_driver_sql("PRAGMA table_info(models)").fetchall()
+    }
+    # Check whether an old UNIQUE index solely on specialty still exists
+    has_old_unique_specialty = False
+    for idx_row in sync_conn.exec_driver_sql("PRAGMA index_list(models)").fetchall():
+        idx_name, is_unique = idx_row[1], bool(idx_row[2])
+        if not is_unique:
+            continue
+        idx_cols = [
+            col_row[2]
+            for col_row in sync_conn.exec_driver_sql(f'PRAGMA index_info("{idx_name}")').fetchall()
+        ]
+        if idx_cols == ["specialty"]:
+            has_old_unique_specialty = True
+            break
+
+    if "model_key" in cols and not has_old_unique_specialty:
+        return
+
+    logger.info("Migrating 'models' table to support composite UNIQUE(specialty, model_key).")
+    sync_conn.exec_driver_sql("PRAGMA foreign_keys=OFF")
+    try:
+        sync_conn.exec_driver_sql("DROP TABLE IF EXISTS models__new")
+        sync_conn.exec_driver_sql(
+            """
+            CREATE TABLE models__new (
+                model_id VARCHAR NOT NULL PRIMARY KEY,
+                model_name VARCHAR NOT NULL,
+                specialty VARCHAR NOT NULL,
+                model_key VARCHAR NOT NULL DEFAULT 'default',
+                input_type VARCHAR NOT NULL DEFAULT 'clinical',
+                description TEXT,
+                framework VARCHAR,
+                is_active BOOLEAN NOT NULL DEFAULT 1,
+                created_at DATETIME NOT NULL,
+                CONSTRAINT uq_models_specialty_model_key UNIQUE (specialty, model_key)
+            )
+            """
+        )
+        key_expr = (
+            "model_key"
+            if "model_key" in cols
+            else (
+                "CASE specialty "
+                "WHEN 'cardiology' THEN 'cardiology_clinical' "
+                "WHEN 'pulmonology' THEN 'pulmonology_cxr' "
+                "ELSE specialty || '_default' END"
+            )
+        )
+        sync_conn.exec_driver_sql(
+            f"""
+            INSERT INTO models__new (
+                model_id, model_name, specialty, model_key, input_type,
+                description, framework, is_active, created_at
+            )
+            SELECT
+                model_id, model_name, specialty, {key_expr}, input_type,
+                description, framework, is_active, created_at
+            FROM models
+            """
+        )
+        sync_conn.exec_driver_sql("DROP TABLE models")
+        sync_conn.exec_driver_sql("ALTER TABLE models__new RENAME TO models")
+        sync_conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_models_specialty ON models (specialty)")
+        sync_conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_models_model_key ON models (model_key)")
+    finally:
+        sync_conn.exec_driver_sql("PRAGMA foreign_keys=ON")
+
+
 async def init_db() -> None:
     """Create all tables and ensure forward-compatible columns. Called on startup."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_ensure_user_department_columns)
+        await conn.run_sync(_ensure_model_key_column)
         await conn.run_sync(_backfill_legacy_patient_departments)
         await conn.run_sync(_normalize_legacy_pulmonology_probabilities)
     logger.info("Database tables created/verified.")

@@ -105,6 +105,7 @@ async def list_specialties(
                     "status": "active",
                     "input_mode": "image" if is_demo else "tabular",
                     "demo_enabled": is_demo,
+                    "ecg_enabled": bool(settings.ecg_enabled) if spec.id == "cardiology" else False,
                     "clinical_release_status": release_status,
                     "model_version": metadata.model_version,
                     "model_type": metadata.model_type,

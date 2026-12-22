@@ -21,6 +21,8 @@ interface ModelInfoCardProps {
 const CARDIOLOGY_PLOTS = [
   { key: "confusion_matrix", label: "Confusion Matrix" },
   { key: "roc_curve", label: "ROC Curve" },
+  { key: "pr_curve", label: "Precision-Recall Curve" },
+  { key: "calibration_curve", label: "Calibration Curve (OOF Platt)" },
   { key: "shap_summary", label: "SHAP Global Summary" },
   { key: "shap_bar", label: "Mean |SHAP| Importance" },
 ] as const;
@@ -48,8 +50,7 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
     metadata.supported_conditions.length > 0
       ? metadata.supported_conditions.join(", ")
       : specialtyMeta.modality;
-  const displayedLimitations =
-    metadata.specialty === "pulmonology" ? [] : metadata.known_limitations;
+  const displayedLimitations = metadata.known_limitations;
 
   return (
     <motion.div

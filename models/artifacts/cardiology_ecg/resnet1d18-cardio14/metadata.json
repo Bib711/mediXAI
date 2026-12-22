@@ -1,0 +1,62 @@
+{
+  "specialty": "cardiology_ecg",
+  "model_key": "cardiology_ecg",
+  "model_version": "1.0.0-resnet1d18-cardio14",
+  "model_type": "PyTorch resnet1d18 (PTB-XL 100 Hz)",
+  "training_date": "2026-12-22T17:28:17.871954+00:00",
+  "dataset_name": "PTB-XL v1.0.3 (CC BY 4.0)",
+  "dataset_source": "https://physionet.org/content/ptb-xl/1.0.3/",
+  "dataset_size": 21799,
+  "class_distribution": {
+    "NORM": 955,
+    "MI": 540,
+    "STTC": 528,
+    "CD": 495,
+    "HYP": 268,
+    "AFIB": 151,
+    "STACH": 83,
+    "SBRAD": 64,
+    "LAFB": 163,
+    "1AVB": 80,
+    "CRBBB": 55,
+    "CLBBB": 54,
+    "LVH": 210,
+    "PVC": 114
+  },
+  "metrics": {
+    "val_macro_auroc_mean": 0.9477,
+    "val_macro_auprc_mean": 0.7654
+  },
+  "supported_conditions": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP",
+    "AFIB",
+    "STACH",
+    "SBRAD",
+    "LAFB",
+    "1AVB",
+    "CRBBB",
+    "CLBBB",
+    "LVH",
+    "PVC"
+  ],
+  "known_limitations": [
+    "Trained on public PTB-XL v1.0.3 dataset (Germany, 1989-1996); performance on modern hospital ECG devices is unknown.",
+    "Outputs are ECG surface waveform patterns, not standalone clinical diagnoses.",
+    "Calibration and thresholds frozen strictly on PTB-XL fold 9; verify locked fold-10 metrics in evaluation.json.",
+    "RESEARCH ONLY \u2014 not clinically validated or approved for real patient care."
+  ],
+  "xai_method": "integrated_gradients",
+  "preprocessing_steps": [
+    "Validate 12 canonical leads, known fs, >= 10.0s, no NaN/Inf/flat-lines",
+    "Polyphase resample to 100 Hz",
+    "Zero-phase bandpass 0.5-40.0 Hz",
+    "Deterministic center window + per_lead_zscore"
+  ],
+  "artifact_hash": "2ee0e4c137594034319a78d45babf9fcbbf489df8bde548b3d941acab34ae735",
+  "status": "candidate",
+  "release_status": "research_only"
+}

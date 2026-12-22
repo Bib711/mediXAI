@@ -5,12 +5,14 @@ Contains shared dependencies used across routes.
 import logging
 from collections.abc import AsyncGenerator
 
+import jwt
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import ForbiddenError, UnauthorizedError
 from app.database import async_session_factory
-from app.services.auth_service import AuthService
+from app.services.auth_service import AuthService, decode_access_token
 
 logger = logging.getLogger("medixai")
 
@@ -30,12 +32,15 @@ async def get_current_user(
     request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """Resolve authenticated Bearer user when present, or fall back to seeded demo doctor."""
+    """Resolve authenticated Bearer user; allow dev fallback strictly outside production."""
     auth_header = request.headers.get("Authorization")
     if auth_header:
         resolved = await _resolve_user_from_auth_header(auth_header, db, required=True)
         assert resolved is not None
         return resolved
+
+    if get_settings().is_production:
+        raise UnauthorizedError("Authentication is required.")
 
     return {
         "id": "demo-doctor",
@@ -55,7 +60,7 @@ async def _resolve_user_from_auth_header(
     *,
     required: bool,
 ) -> dict | None:
-    """Validate an ``Authorization: Bearer <token>`` header against active DB users."""
+    """Validate an ``Authorization: Bearer <token>`` header (JWT; legacy demo token in dev only)."""
     if not auth_header:
         if required:
             raise UnauthorizedError("Clinician authentication is required.")
@@ -66,10 +71,27 @@ async def _resolve_user_from_auth_header(
         raise UnauthorizedError("Invalid authorization scheme; Bearer token required.")
 
     raw_token = token.strip()
-    if not raw_token.startswith("demo-token-") or len(raw_token) <= len("demo-token-"):
-        raise UnauthorizedError("Invalid or unrecognized clinician token.")
+    user_id: str | None = None
+    settings = get_settings()
 
-    user_id = raw_token[len("demo-token-") :]
+    if raw_token.startswith("demo-token-"):
+        if settings.is_production:
+            raise UnauthorizedError("Demo tokens are rejected in production mode.")
+        if len(raw_token) <= len("demo-token-"):
+            raise UnauthorizedError("Invalid or unrecognized clinician token.")
+        user_id = raw_token[len("demo-token-") :]
+    else:
+        try:
+            claims = decode_access_token(raw_token)
+            user_id = str(claims.get("sub") or "").strip() or None
+        except jwt.ExpiredSignatureError as exc:
+            raise UnauthorizedError("Authentication token has expired.") from exc
+        except jwt.PyJWTError as exc:
+            raise UnauthorizedError("Invalid authentication token.") from exc
+
+    if not user_id:
+        raise UnauthorizedError("Invalid authentication token.")
+
     user = await AuthService(db).get_user_by_id(user_id)
     if user is None or not user.is_active:
         raise UnauthorizedError("Authenticated reviewer account is invalid or inactive.")
@@ -124,6 +146,8 @@ def enforce_doctor_department(
     are explicitly forbidden (403) from clinical predictions, assessments, and feedback.
     """
     if user is None or user.get("is_fallback"):
+        if get_settings().is_production:
+            raise UnauthorizedError("Authentication is required.")
         return None
 
     role = (user.get("role") or "").lower()
@@ -170,6 +194,8 @@ def enforce_patient_department(
     unauthenticated fixture fallback calls pass through for legacy tests.
     """
     if user is None or user.get("is_fallback"):
+        if get_settings().is_production:
+            raise UnauthorizedError("Authentication is required.")
         return None
 
     role = (user.get("role") or "").lower()

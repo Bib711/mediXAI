@@ -71,6 +71,9 @@ models/artifacts/*
 !models/artifacts/.gitkeep
 !models/artifacts/cardiology/
 !models/artifacts/cardiology/**
+!models/artifacts/cardiology_ecg/
+!models/artifacts/cardiology_ecg/resnet1d18-cardio14/
+!models/artifacts/cardiology_ecg/resnet1d18-cardio14/**
 !models/artifacts/pulmonology/
 !models/artifacts/pulmonology/.gitkeep
 !models/artifacts/pulmonology/metadata.json
@@ -81,6 +84,8 @@ models/evaluation/*
 !models/evaluation/.gitkeep
 !models/evaluation/cardiology/
 !models/evaluation/cardiology/**
+!models/evaluation/cardiology_ecg/
+!models/evaluation/cardiology_ecg/**
 !models/evaluation/pulmonology/
 !models/evaluation/pulmonology/.gitkeep
 models/evaluation/pulmonology/*/
