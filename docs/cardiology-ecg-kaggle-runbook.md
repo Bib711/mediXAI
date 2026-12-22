@@ -26,9 +26,9 @@ A single `1D-ResNet18` seed at 100 Hz (`12 × 1000`, `17,418` train records) tak
 
 | Run Name | Owner | `SEED` | `LABEL_SET` | Expected Output Zip |
 |---|---|---|---|---|
-| `resnet1d18_<labels>_seed42` | Lead | `42` | Approved shortlist (e.g. `stage1` or approved Stage 2) | `resnet1d18_<labels>_seed42.zip` |
-| `resnet1d18_<labels>_seed101` | Same account or Teammate A | `101` | Identical to seed 42 | `resnet1d18_<labels>_seed101.zip` |
-| `resnet1d18_<labels>_seed202` | Same account or Teammate B | `202` | Identical to seed 42 | `resnet1d18_<labels>_seed202.zip` |
+| `resnet1d18_cardio14_seed42` | Lead | `42` | Approved 14-label set (`NORM,MI,STTC,CD,HYP,AFIB,STACH,SBRAD,LAFB,1AVB,CRBBB,CLBBB,LVH,PVC`) | `resnet1d18_cardio14_seed42.zip` |
+| `resnet1d18_cardio14_seed101` | Same account or Teammate A | `101` | Identical to seed 42 | `resnet1d18_cardio14_seed101.zip` |
+| `resnet1d18_cardio14_seed202` | Same account or Teammate B | `202` | Identical to seed 42 | `resnet1d18_cardio14_seed202.zip` |
 
 **Rules to avoid mixing artifacts:**
 - All 3 seeds **must** use the exact same `MODEL_ARCH`, `LABEL_SET`, `LIKELIHOOD_RULE`, and `TARGET_FS` (enforced automatically by `merge_seeds.py` via SHA-256 manifest checking).

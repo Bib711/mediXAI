@@ -325,11 +325,24 @@ def main() -> None:
     import wfdb
 
     waveforms = []
-    for rel in db.iloc[te_idx][fn_col].tolist():
-        sig, meta = wfdb.rdsamp(str(ptbxl_dir / rel))
-        canonical = reorder_leads(sig.T, list(meta["sig_name"]))
-        waveforms.append(preprocess_ecg(canonical, float(meta["fs"]), prep_cfg))
+    kept_pos: list[int] = []
+    excluded_test_records: list[dict[str, Any]] = []
+    te_ecg_ids = db.index.to_numpy()[te_idx]
+    for pos, rel in enumerate(db.iloc[te_idx][fn_col].tolist()):
+        try:
+            sig, meta = wfdb.rdsamp(str(ptbxl_dir / rel))
+            canonical = reorder_leads(sig.T, list(meta["sig_name"]))
+            waveforms.append(preprocess_ecg(canonical, float(meta["fs"]), prep_cfg))
+            kept_pos.append(pos)
+        except Exception as exc:
+            excluded_test_records.append({"ecg_id": int(te_ecg_ids[pos]), "reason": str(exc)})
+    kept_pos_arr = np.asarray(kept_pos, dtype=int)
+    targets = targets[kept_pos_arr]
+    masks = masks[kept_pos_arr]
+    patient_ids = patient_ids[kept_pos_arr]
     x_test = np.stack(waveforms, axis=0)
+    if excluded_test_records:
+        print(f"Excluded {len(excluded_test_records)} Fold-10 record(s) failing strict quality validation.")
 
     logits = predict_array(model, x_test, device)
     probs = apply_temperature_scaling(
@@ -419,7 +432,9 @@ def main() -> None:
         "split_manifest_sha256": manifest_hash,
         "evaluated_at": datetime.now(timezone.utc).isoformat(),
         "test_fold": 10,
-        "test_records": int(len(te_idx)),
+        "test_records": int(len(patient_ids)),
+        "test_excluded_count": len(excluded_test_records),
+        "test_excluded_records": excluded_test_records,
         "test_unique_patients": int(len(np.unique(patient_ids))),
         "calibration_method": cfg["calibration"]["method"],
         "release_status": cfg["release_status"],

@@ -77,48 +77,100 @@ def resolve_label_ids(label_spec: str) -> list[str]:
     return parts
 
 
-class PtbxlWaveformDataset(Dataset):
-    """Loads PTB-XL WFDB records and runs the shared preprocessing pipeline."""
+def preload_and_filter_split(
+    ptbxl_dir: Path,
+    filenames: list[str],
+    targets: np.ndarray,
+    masks: np.ndarray,
+    patient_ids: np.ndarray,
+    ecg_ids: np.ndarray,
+    preprocess_config: EcgPreprocessConfig,
+    *,
+    split_name: str,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, list[dict[str, Any]]]:
+    """Load, validate, preprocess, and cache one split once in RAM.
+
+    Records failing the strict shared quality validator (e.g., disconnected/flat-line
+    electrodes in PTB-XL) are excluded deterministically and logged transparently
+    rather than crashing training. Inference validation remains strictly fail-closed.
+    """
+    import wfdb
+
+    kept_x: list[np.ndarray] = []
+    kept_idx: list[int] = []
+    excluded: list[dict[str, Any]] = []
+    total = len(filenames)
+    t0 = time.perf_counter()
+
+    for idx, rel_path in enumerate(filenames):
+        if idx > 0 and idx % 2500 == 0:
+            print(f"  [{split_name}] preprocessed {idx}/{total} ({time.perf_counter() - t0:.1f}s, excluded={len(excluded)})", flush=True)
+        try:
+            sig, meta = wfdb.rdsamp(str(ptbxl_dir / rel_path))
+            fs = float(meta["fs"])
+            sig_names = list(meta["sig_name"])
+            # wfdb returns (samples, leads) in mV for PTB-XL -> transpose to (leads, samples)
+            canonical = reorder_leads(sig.T, sig_names)
+            tensor_np = preprocess_ecg(canonical, fs, preprocess_config)
+            kept_x.append(tensor_np)
+            kept_idx.append(idx)
+        except Exception as exc:
+            excluded.append({
+                "ecg_id": int(ecg_ids[idx]),
+                "reason": str(exc),
+            })
+
+    if not kept_x:
+        raise RuntimeError(f"No valid ECG records remained in '{split_name}' after quality screening.")
+
+    x_arr = np.stack(kept_x, axis=0).astype(np.float32)
+    idx_arr = np.asarray(kept_idx, dtype=int)
+    print(
+        f"  [{split_name}] ready: {len(idx_arr)}/{total} kept, {len(excluded)} excluded "
+        f"({x_arr.nbytes / 1024**2:.1f} MB RAM, {time.perf_counter() - t0:.1f}s)",
+        flush=True,
+    )
+    if excluded:
+        sample = "; ".join(f"ecg_id={e['ecg_id']}: {e['reason']}" for e in excluded[:5])
+        print(f"  [{split_name}] excluded sample: {sample}", flush=True)
+
+    return (
+        x_arr,
+        targets[idx_arr].astype(np.float32),
+        masks[idx_arr].astype(np.float32),
+        patient_ids[idx_arr],
+        ecg_ids[idx_arr],
+        excluded,
+    )
+
+
+class PtbxlCachedDataset(Dataset):
+    """Fast in-memory dataset over pre-validated, preprocessed (N, 12, L) waveforms."""
 
     def __init__(
         self,
-        ptbxl_dir: Path,
-        filenames: list[str],
+        waveforms: np.ndarray,
         targets: np.ndarray,
         masks: np.ndarray,
         patient_ids: np.ndarray,
         ecg_ids: np.ndarray,
-        preprocess_config: EcgPreprocessConfig,
         *,
         augment: bool = False,
     ) -> None:
-        self.ptbxl_dir = ptbxl_dir
-        self.filenames = filenames
-        self.targets = targets.astype(np.float32)
-        self.masks = masks.astype(np.float32)
+        self.waveforms = waveforms
+        self.targets = targets
+        self.masks = masks
         self.patient_ids = patient_ids
         self.ecg_ids = ecg_ids
-        self.preprocess_config = preprocess_config
         self.augment = augment
 
     def __len__(self) -> int:
-        return len(self.filenames)
+        return len(self.waveforms)
 
     def __getitem__(self, idx: int):
-        import wfdb
-
-        rel_path = self.filenames[idx]
-        rec_path = str(self.ptbxl_dir / rel_path)
-        sig, meta = wfdb.rdsamp(rec_path)
-        fs = float(meta["fs"])
-        sig_names = list(meta["sig_name"])
-        # wfdb returns (samples, leads) in mV for PTB-XL -> transpose to (leads, samples)
-        canonical = reorder_leads(sig.T, sig_names)
-        tensor_np = preprocess_ecg(canonical, fs, self.preprocess_config)
-
+        tensor_np = self.waveforms[idx]
         if self.augment:
             tensor_np = apply_train_augmentations(tensor_np)
-
         return (
             torch.from_numpy(tensor_np),
             torch.from_numpy(self.targets[idx]),
@@ -305,7 +357,8 @@ def main() -> None:
     fn_col = "filename_hr" if args.target_fs > 100 else "filename_lr"
     preprocess_cfg = EcgPreprocessConfig(target_sample_rate_hz=args.target_fs)
 
-    tr_ds = PtbxlWaveformDataset(
+    print("Pre-screening & caching splits once in RAM (strict shared quality validator)...", flush=True)
+    tr_x, tr_y, tr_m, tr_pts, tr_ecgs, tr_excluded = preload_and_filter_split(
         ptbxl_dir,
         db.iloc[tr_idx][fn_col].tolist(),
         targets_all[tr_idx],
@@ -313,9 +366,9 @@ def main() -> None:
         db.iloc[tr_idx]["patient_id"].to_numpy(),
         db.index.to_numpy()[tr_idx],
         preprocess_cfg,
-        augment=True,
+        split_name="train",
     )
-    va_ds = PtbxlWaveformDataset(
+    va_x, va_y, va_m, va_pts, va_ecgs, va_excluded = preload_and_filter_split(
         ptbxl_dir,
         db.iloc[va_idx][fn_col].tolist(),
         targets_all[va_idx],
@@ -323,8 +376,11 @@ def main() -> None:
         db.iloc[va_idx]["patient_id"].to_numpy(),
         db.index.to_numpy()[va_idx],
         preprocess_cfg,
-        augment=False,
+        split_name="val",
     )
+
+    tr_ds = PtbxlCachedDataset(tr_x, tr_y, tr_m, tr_pts, tr_ecgs, augment=True)
+    va_ds = PtbxlCachedDataset(va_x, va_y, va_m, va_pts, va_ecgs, augment=False)
 
     tr_loader = DataLoader(
         tr_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers, pin_memory=torch.cuda.is_available()
@@ -333,10 +389,10 @@ def main() -> None:
         va_ds, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers, pin_memory=torch.cuda.is_available()
     )
 
-    pos_weight_np = compute_pos_weight(targets_all[tr_idx], masks_all[tr_idx], max_weight=args.max_pos_weight)
+    pos_weight_np = compute_pos_weight(tr_y, tr_m, max_weight=args.max_pos_weight)
     pos_weight_t = torch.from_numpy(pos_weight_np).to(device)
-    print(f"Labels ({len(label_ids)}): {label_ids}")
-    print(f"Train-only pos_weight: {dict(zip(label_ids, [round(float(w), 2) for w in pos_weight_np]))}")
+    print(f"Labels ({len(label_ids)}): {label_ids}", flush=True)
+    print(f"Train-only pos_weight: {dict(zip(label_ids, [round(float(w), 2) for w in pos_weight_np]))}", flush=True)
 
     model_cfg = EcgModelConfig(
         architecture=args.arch,
@@ -464,6 +520,12 @@ def main() -> None:
         "seed": args.seed,
         "train_pos_weight": [round(float(w), 4) for w in pos_weight_np],
         "weights_sha256": weights_hash,
+        "quality_exclusions": {
+            "train_excluded_count": len(tr_excluded),
+            "val_excluded_count": len(va_excluded),
+            "train_excluded_records": tr_excluded,
+            "val_excluded_records": va_excluded,
+        },
         "release_status": "research_only",
         "fold10_touched": False,
     }
