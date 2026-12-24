@@ -43,9 +43,10 @@ const FALLBACK_SPECIALTIES: SpecialtyInfo[] = [
   {
     name: "osteology",
     display_name: "Osteology",
-    modality: "X-ray / Imaging",
-    status: "not_configured",
-    description: "Musculoskeletal & bone density assessment (target pending).",
+    modality: "Limb & Joint X-ray",
+    status: "active",
+    description:
+      "Fracture detection, knee osteoarthritis (KL 0–4), and bone tumor screening with Grad-CAM & LIME.",
   },
 ];
 

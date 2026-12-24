@@ -1235,6 +1235,180 @@
         }
       }
     },
+    "/api/v1/specialties/osteology/predict-image": {
+      "post": {
+        "tags": [
+          "osteology"
+        ],
+        "summary": "Run Osteology limb X-ray inference (fracture, knee_oa, bone_tumor, or all)",
+        "description": "Validate and infer research scores + Grad-CAM/LIME for a limb or joint radiograph.",
+        "operationId": "predict_osteology_image_api_v1_specialties_osteology_predict_image_post",
+        "parameters": [
+          {
+            "name": "task",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Assessment task to run: 'fracture', 'knee_oa', 'bone_tumor', or 'all'.",
+              "default": "fracture",
+              "title": "Task"
+            },
+            "description": "Assessment task to run: 'fracture', 'knee_oa', 'bone_tumor', or 'all'."
+          },
+          {
+            "name": "explain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Compute Grad-CAM and superpixel LIME overlays.",
+              "default": true,
+              "title": "Explain"
+            },
+            "description": "Compute Grad-CAM and superpixel LIME overlays."
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional patient ID to save this Osteology assessment in the Doctor Portal.",
+              "title": "Patient Id"
+            },
+            "description": "Optional patient ID to save this Osteology assessment in the Doctor Portal."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_predict_osteology_image_api_v1_specialties_osteology_predict_image_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Predict Osteology Image Api V1 Specialties Osteology Predict Image Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/osteology/feedback": {
+      "post": {
+        "tags": [
+          "osteology"
+        ],
+        "summary": "Submit authenticated clinician review for an Osteology radiograph inference",
+        "description": "Persist clinician review bound server-side to the exact Osteology inference ticket.",
+        "operationId": "submit_osteology_feedback_api_v1_specialties_osteology_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OsteologyFeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Submit Osteology Feedback Api V1 Specialties Osteology Feedback Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/osteology/feedback/{review_id}": {
+      "get": {
+        "tags": [
+          "osteology"
+        ],
+        "summary": "Fetch recorded Osteology clinician review by opaque review ID",
+        "description": "Return the persisted clinician review for ``review_id`` (authenticated clinicians only).",
+        "operationId": "get_osteology_feedback_api_v1_specialties_osteology_feedback__review_id__get",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Osteology Feedback Api V1 Specialties Osteology Feedback  Review Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/specialties/pulmonology/predict-image": {
       "post": {
         "tags": [
@@ -2561,6 +2735,21 @@
         ],
         "title": "Body_predict_cardiology_ecg_api_v1_specialties_cardiology_predict_ecg_post"
       },
+      "Body_predict_osteology_image_api_v1_specialties_osteology_predict_image_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File",
+            "description": "Limb/joint X-ray image file in JPEG (.jpg, .jpeg) or PNG (.png) format."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_predict_osteology_image_api_v1_specialties_osteology_predict_image_post"
+      },
       "Body_predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post": {
         "properties": {
           "file": {
@@ -2793,6 +2982,52 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "OsteologyFeedbackRequest": {
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Review Id"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision",
+            "description": "accept | reject | correct"
+          },
+          "corrected_finding": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Finding"
+          },
+          "comments": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "review_id",
+          "decision"
+        ],
+        "title": "OsteologyFeedbackRequest",
+        "description": "Clinician review submission bound server-side to an opaque ``review_id``."
       },
       "PatientCreate": {
         "properties": {

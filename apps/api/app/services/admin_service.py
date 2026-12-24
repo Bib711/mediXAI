@@ -17,6 +17,7 @@ from app.core.errors import FeedbackError, ResourceNotFoundError
 from app.domain.models import Assessment, Feedback, RetrainingData
 from app.repository.audit_repo import AuditLogRepository
 from app.services.auth_service import AuthService, get_enabled_departments
+from app.specialties.osteology.review_store import get_osteology_feedback_repo
 from app.specialties.pulmonology.review_store import get_pulmonology_feedback_repo
 
 logger = logging.getLogger("medixai")
@@ -123,6 +124,32 @@ class AdminService:
                     }
                 )
 
+        if spec_filter in (None, "", "osteology"):
+            osteo_repo = get_osteology_feedback_repo()
+            for row in osteo_repo.list_feedback(status=status_filter or None):
+                items.append(
+                    {
+                        "specialty": "osteology",
+                        "feedback_id": row["feedback_id"],
+                        "source_ref": row["review_id"],
+                        "decision": row["decision"],
+                        "predicted_label": f"{row['task_display_name']}: {row['predicted_label']}",
+                        "predicted_score": round(float(row["score"]) * 100.0, 2),
+                        "corrected_label": row["corrected_finding"],
+                        "comments": row["comments"],
+                        "review_status": row["review_status"],
+                        "doctor_ref": row["reviewer_id"],
+                        "model_version": row["model_version"],
+                        "clinical_snapshot": {
+                            "task_id": row["task_id"],
+                            "target_label": row["target_label"],
+                            "score_pct": round(float(row["score"]) * 100.0, 2),
+                            "artifact_hash_prefix": str(row["artifact_hash"])[:12],
+                        },
+                        "created_at": row["created_at"],
+                    }
+                )
+
         items.sort(key=lambda r: r.get("created_at") or "", reverse=True)
         return items
 
@@ -212,6 +239,31 @@ class AdminService:
                 "review_status": updated["review_status"],
             }
 
+        if cleaned_spec == "osteology":
+            now_iso = datetime.now(timezone.utc).isoformat()
+            osteo_repo = get_osteology_feedback_repo()
+            await self._audit_repo.create(
+                {
+                    "user_id": admin_user["id"],
+                    "action": f"admin_review_{cleaned_status}",
+                    "entity_type": "osteology_feedback",
+                    "entity_id": feedback_id,
+                    "ip_address": ip_address,
+                }
+            )
+            updated = osteo_repo.verify_feedback(
+                feedback_id,
+                new_status=cleaned_status,
+                verified_by=str(admin_user["id"]),
+                data_id=f"otd_{uuid4().hex[:16]}",
+                added_at=now_iso,
+            )
+            return {
+                "specialty": "osteology",
+                "feedback_id": updated["feedback_id"],
+                "review_status": updated["review_status"],
+            }
+
         raise ResourceNotFoundError(f"Unknown review specialty '{specialty}'.")
 
     async def list_training_data(self) -> dict[str, Any]:
@@ -275,6 +327,29 @@ class AdminService:
                 }
             )
 
+        osteo_rows = get_osteology_feedback_repo().list_training_data()
+        for row in osteo_rows:
+            entries.append(
+                {
+                    "data_id": row["data_id"],
+                    "specialty": "osteology",
+                    "feedback_id": row["feedback_id"],
+                    "source_ref": None,
+                    "data_type": "image",
+                    "target_label": row["target_label"],
+                    "original_prediction": f"{row['task_display_name']}: {row['predicted_label']}",
+                    "predicted_score": round(float(row["score"]) * 100.0, 2),
+                    "decision": row["decision"],
+                    "comments": row["comments"],
+                    "model_version": row["model_version"],
+                    "clinical_snapshot": {
+                        "task_id": row["task_id"],
+                        "artifact_hash_prefix": str(row["artifact_hash"])[:12],
+                    },
+                    "added_at": row["added_at"],
+                }
+            )
+
         entries.sort(key=lambda r: r.get("added_at") or "", reverse=True)
         return {
             "items": entries,
@@ -282,6 +357,7 @@ class AdminService:
                 "total": len(entries),
                 "cardiology_count": len(cardio_rows),
                 "pulmonology_count": len(pulm_rows),
+                "osteology_count": len(osteo_rows),
             },
         }
 

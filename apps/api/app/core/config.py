@@ -50,6 +50,18 @@ class Settings(BaseSettings):
     reconciliation_window_hours: int = Field(
         default=24, alias="MEDIXAI_RECONCILIATION_WINDOW_HOURS"
     )
+    osteology_demo_enabled: bool = Field(
+        default=True, alias="MEDIXAI_OSTEOLOGY_DEMO_ENABLED"
+    )
+    osteology_model_dir: str = Field(
+        default="../../models/artifacts/osteology",
+        alias="MEDIXAI_OSTEOLOGY_MODEL_DIR",
+    )
+    osteology_device: str = Field(default="cpu", alias="MEDIXAI_OSTEOLOGY_DEVICE")
+    osteology_feedback_db_path: str = Field(
+        default="./osteology_feedback.db",
+        alias="MEDIXAI_OSTEOLOGY_FEEDBACK_DB_PATH",
+    )
     log_level: str = Field(default="INFO", alias="MEDIXAI_LOG_LEVEL")
     app_name: str = Field(default="MediXAI API", alias="MEDIXAI_APP_NAME")
 

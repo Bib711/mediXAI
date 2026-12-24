@@ -20,6 +20,7 @@ from app.documents.pipeline import DocumentProcessingPipeline
 from app.documents.registry import document_registry
 from app.documents.validator import sanitize_filename
 from app.repository.patient_repo import PatientRepository
+from app.specialties.osteology.validator import validate_osteology_upload
 from app.specialties.pulmonology.validator import validate_cxr_upload
 
 logger = logging.getLogger("medixai")
@@ -261,6 +262,47 @@ class PatientService:
             )
             logger.info(
                 "Patient intake CXR saved: patient_id=%s report_id=%s bytes=%d",
+                patient_id,
+                report_id,
+                len(clean_bytes),
+            )
+            return {
+                "reports": [self._report_to_dict(record)],
+                "batch": None,
+            }
+
+        if norm_dept == "osteology":
+            detected_mime = validate_osteology_upload(filename, payload)
+            clean_bytes = _strip_image_metadata_bytes(payload, detected_mime)
+            symptoms = _parse_optional_symptoms(symptoms_raw)
+            report_id = str(uuid.uuid4())
+            ext = ".jpg" if detected_mime == "image/jpeg" else ".png"
+            upload_dir = _resolve_intake_upload_dir()
+            target_path = upload_dir / f"{report_id}{ext}"
+            target_path.write_bytes(clean_bytes)
+
+            record = await self._repo.create_report(
+                {
+                    "report_id": report_id,
+                    "patient_id": patient_id,
+                    "department": norm_dept,
+                    "uploaded_by": uploaded_by,
+                    "report_kind": "limb_xray",
+                    "filename": safe_name,
+                    "mime_type": detected_mime,
+                    "size_bytes": len(clean_bytes),
+                    "page_count": 1,
+                    "document_category": "limb_xray",
+                    "category_label": "Limb / Joint X-Ray",
+                    "extraction_method": "image_upload",
+                    "report_date": None,
+                    "document_payload": None,
+                    "confirmed_fields": {"symptoms": symptoms} if symptoms else {},
+                    "file_path": str(target_path),
+                }
+            )
+            logger.info(
+                "Patient intake Osteology X-ray saved: patient_id=%s report_id=%s bytes=%d",
                 patient_id,
                 report_id,
                 len(clean_bytes),

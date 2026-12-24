@@ -47,8 +47,9 @@ export const SPECIALTY_META: Record<
     iconName: "bone",
     badgeTextClass: "text-amber-500 dark:text-amber-400",
     badgeBgClass: "bg-amber-500/10 border-amber-500/20",
-    description: "Musculoskeletal & bone density assessment (condition pending selection).",
-    modality: "X-ray / Imaging",
+    description:
+      "Limb & joint X-ray research demo for fracture detection, knee OA (KL 0–4), and bone tumor screening with Grad-CAM & LIME.",
+    modality: "Limb & Joint X-ray",
   },
 };
 

@@ -44,6 +44,8 @@ ALLOWED_EVALUATION_PLOTS = {
     "per_class_metrics": "per_class_metrics.png",
     "shap_summary": "shap_summary.png",
     "shap_bar": "shap_bar.png",
+    "osteology_examples": "explanations.png",
+    "fracture_examples": "fracture_examples.png",
 }
 
 
@@ -77,11 +79,28 @@ async def list_specialties(
             })
             continue
 
+        if spec.id == "osteology" and not settings.osteology_demo_enabled:
+            specialties.append({
+                "name": spec.id,
+                "display_name": spec.name,
+                "modality": spec.modality,
+                "description": spec.description,
+                "status": spec.status,
+                "input_mode": "image",
+                "demo_enabled": False,
+                "clinical_release_status": "withheld",
+                "model_version": None,
+                "model_type": None,
+                "supported_conditions": [],
+                "research_labels": [],
+            })
+            continue
+
         if registry.has(spec.id):
             module = registry.get(spec.id)
             try:
                 metadata = module.get_metadata()
-                is_demo = spec.id == "pulmonology"
+                is_demo = spec.id in {"pulmonology", "osteology"}
                 research_labels = (
                     list(module.ordered_labels) if hasattr(module, "ordered_labels") else []
                 )
@@ -93,15 +112,20 @@ async def list_specialties(
                     )
                     else metadata.status
                 )
+                demo_description = (
+                    f"Thoracic pathology screening research demo ({len(research_labels)} findings · Not for clinical use)."
+                    if spec.id == "pulmonology"
+                    else (
+                        "Limb & joint X-ray research demo: Fracture, Knee OA (KL 0–4), and Bone Tumor screening with Grad-CAM & LIME."
+                        if spec.id == "osteology"
+                        else spec.description
+                    )
+                )
                 specialties.append({
                     "name": spec.id,
                     "display_name": spec.name,
                     "modality": spec.modality,
-                    "description": (
-                        f"Thoracic pathology screening research demo ({len(research_labels)} findings · Not for clinical use)."
-                        if is_demo
-                        else spec.description
-                    ),
+                    "description": demo_description,
                     "status": "active",
                     "input_mode": "image" if is_demo else "tabular",
                     "demo_enabled": is_demo,

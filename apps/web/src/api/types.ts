@@ -603,6 +603,7 @@ export interface AdminTrainingQueueData {
     total: number;
     cardiology_count: number;
     pulmonology_count: number;
+    osteology_count?: number;
   };
 }
 
@@ -849,4 +850,116 @@ export interface CardiologyReviewRecord {
   comments?: string | null;
   review_status: string;
   created_at?: string | null;
+}
+
+// ── Osteology Limb X-Ray Research Demo ─────────────────────────────
+export type OsteologyTaskId = "fracture" | "knee_oa" | "bone_tumor" | "all";
+
+export interface OsteologyScoreItem {
+  label: string;
+  class_index: number;
+  score: number;
+  is_predicted: boolean;
+  is_target: boolean;
+}
+
+export interface OsteologyLimePayload {
+  overlay: string | null;
+  status: "ok" | "unreliable" | "unavailable";
+  local_r2: number | null;
+  score_range: number | null;
+  message: string;
+}
+
+export interface OsteologyTaskExplanation {
+  target_label: string;
+  target_score: number;
+  grad_cam: string | null;
+  grad_cam_nonzero: boolean;
+  lime: OsteologyLimePayload | null;
+}
+
+export interface OsteologyTaskResult {
+  task_id: Exclude<OsteologyTaskId, "all">;
+  display_name: string;
+  short_label: string;
+  dataset: string;
+  image_size: number;
+  architecture: string;
+  artifact_filename: string;
+  artifact_hash: string;
+  predicted_class_index: number;
+  predicted_label: string;
+  predicted_score: number;
+  target_label: string;
+  target_score: number;
+  threshold: number;
+  above_threshold: boolean;
+  validation_summary: string;
+  task_note: string;
+  scores: OsteologyScoreItem[];
+  explanation: OsteologyTaskExplanation | null;
+}
+
+export interface OsteologyImageQuality {
+  width: number;
+  height: number;
+  aspect_ratio: number;
+  mean_intensity: number;
+  contrast_std: number;
+  sharpness_laplacian: number;
+  status: "ok" | "warning";
+  warnings: string[];
+}
+
+export interface OsteologyPredictionData {
+  review_id?: string;
+  assessment_id?: string;
+  patient?: {
+    patient_id: string;
+    patient_code: string;
+    name: string;
+    gender?: string | null;
+  } | null;
+  specialty: string;
+  mode: string;
+  demo_banner: string;
+  clinical_release_approved: boolean;
+  release_status: string;
+  requested_task: OsteologyTaskId;
+  model_version: string;
+  backbone: string;
+  device: string;
+  artifact_hash: string;
+  primary_task: string;
+  image_quality?: OsteologyImageQuality;
+  results: OsteologyTaskResult[];
+  disclaimers: string[];
+}
+
+export type OsteologyReviewDecision = "accept" | "reject" | "correct";
+
+export interface OsteologyFeedbackRequest {
+  review_id: string;
+  decision: OsteologyReviewDecision;
+  corrected_finding?: string | null;
+  comments?: string | null;
+}
+
+export interface OsteologyFeedbackData {
+  feedback_id: string;
+  review_id: string;
+  task_id: string;
+  task_display_name: string;
+  predicted_label: string;
+  target_label: string;
+  score: number;
+  model_version: string;
+  artifact_hash: string;
+  decision: OsteologyReviewDecision;
+  corrected_finding: string | null;
+  comments: string | null;
+  reviewer_id: string;
+  review_status: string;
+  created_at: string;
 }

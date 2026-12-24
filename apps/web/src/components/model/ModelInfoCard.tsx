@@ -34,10 +34,16 @@ const PULMONOLOGY_PLOTS = [
   { key: "per_class_metrics", label: "Per-Class Validation Metrics" },
 ] as const;
 
+const OSTEOLOGY_PLOTS = [
+  { key: "osteology_examples", label: "Grad-CAM & LIME Suite Examples" },
+  { key: "fracture_examples", label: "FracAtlas Fracture Examples" },
+] as const;
+
 function formatMetricDisplay(key: string, value: number): string {
   if (key === "cpu_latency_ms") return `${value.toFixed(1)} ms`;
   if (key === "evaluated_class_count") return `${Math.round(value)}`;
   if (key === "cv_std") return `±${(value * 100).toFixed(1)}%`;
+  if (key === "knee_oa_qwk") return value.toFixed(3);
   return `${(value * 100).toFixed(1)}%`;
 }
 
@@ -45,7 +51,11 @@ export function ModelInfoCard({ metadata }: ModelInfoCardProps) {
   const specialtyMeta = getSpecialtyMeta(metadata.specialty);
   const [failedPlots, setFailedPlots] = useState<Record<string, boolean>>({});
   const plotsToRender =
-    metadata.specialty === "pulmonology" ? PULMONOLOGY_PLOTS : CARDIOLOGY_PLOTS;
+    metadata.specialty === "pulmonology"
+      ? PULMONOLOGY_PLOTS
+      : metadata.specialty === "osteology"
+      ? OSTEOLOGY_PLOTS
+      : CARDIOLOGY_PLOTS;
   const conditionsSummary =
     metadata.supported_conditions.length > 0
       ? metadata.supported_conditions.join(", ")
