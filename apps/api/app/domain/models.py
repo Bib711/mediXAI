@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     Column, String, Float, Integer, Boolean, DateTime, Text,
-    ForeignKey, JSON, Index,
+    ForeignKey, JSON, Index, UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -39,6 +39,9 @@ class User(Base):
     password_hash = Column(String, nullable=False)
     role = Column(String, nullable=False, default="doctor")  # doctor | admin
     department = Column(String, nullable=True)
+    authorized_departments = Column(JSON, nullable=True)
+    department_confirmed = Column(Boolean, nullable=False, default=True)
+    registration_number = Column(String, nullable=True)
     phone = Column(String, nullable=True)
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=_utcnow, nullable=False)
@@ -65,25 +68,60 @@ class Patient(Base):
     phone = Column(String, nullable=True)
     address = Column(Text, nullable=True)
     medical_history = Column(Text, nullable=True)
+    department = Column(String, nullable=True, index=True)
     created_by = Column(String, ForeignKey("users.user_id"), nullable=True)
     created_at = Column(DateTime, default=_utcnow, nullable=False)
 
     # Relationships
     created_by_user = relationship("User", back_populates="patients_created")
     assessments = relationship("Assessment", back_populates="patient")
+    reports = relationship("PatientReport", back_populates="patient")
 
 
 # ──────────────────────────────────────────────────────────────
-# MODEL  (AI model definition — one per specialty)
+# PATIENT_REPORT  (intake-attached reports, extracted fields & scans)
+# ──────────────────────────────────────────────────────────────
+class PatientReport(Base):
+    """Patient-linked uploaded report, extracted intake fields, or intake scan."""
+    __tablename__ = "patient_reports"
+
+    report_id = Column(String, primary_key=True, default=_uuid)
+    patient_id = Column(String, ForeignKey("patients.patient_id"), nullable=False, index=True)
+    department = Column(String, nullable=False, index=True)
+    uploaded_by = Column(String, ForeignKey("users.user_id"), nullable=True)
+    report_kind = Column(String, nullable=False)  # extracted_document | chest_xray
+    filename = Column(String, nullable=False)
+    mime_type = Column(String, nullable=False)
+    size_bytes = Column(Integer, nullable=False)
+    page_count = Column(Integer, nullable=False, default=1)
+    document_category = Column(String, nullable=True)
+    category_label = Column(String, nullable=True)
+    extraction_method = Column(String, nullable=True)
+    report_date = Column(String, nullable=True)
+    document_payload = Column(JSON, nullable=True)
+    confirmed_fields = Column(JSON, nullable=True)
+    file_path = Column(String, nullable=True)
+    created_at = Column(DateTime, default=_utcnow, nullable=False)
+
+    # Relationships
+    patient = relationship("Patient", back_populates="reports")
+
+
+# ──────────────────────────────────────────────────────────────
+# MODEL  (AI model definition — one per specialty + model_key)
 # ──────────────────────────────────────────────────────────────
 class Model(Base):
-    """AI model definition — one entry per specialty model."""
+    """AI model definition — supports multiple modalities per specialty via model_key."""
     __tablename__ = "models"
+    __table_args__ = (
+        UniqueConstraint("specialty", "model_key", name="uq_models_specialty_model_key"),
+    )
 
     model_id = Column(String, primary_key=True, default=_uuid)
     model_name = Column(String, nullable=False)
-    specialty = Column(String, nullable=False, unique=True, index=True)
-    input_type = Column(String, nullable=False, default="clinical")  # clinical | image
+    specialty = Column(String, nullable=False, index=True)
+    model_key = Column(String, nullable=False, index=True, default="default")
+    input_type = Column(String, nullable=False, default="clinical")  # clinical | image | ecg
     description = Column(Text, nullable=True)
     framework = Column(String, nullable=True)  # sklearn | pytorch | tensorflow
     is_active = Column(Boolean, nullable=False, default=True)
@@ -264,6 +302,33 @@ class RetrainingData(Base):
 
     # Relationships
     feedback = relationship("Feedback", back_populates="retraining_data")
+
+
+# ──────────────────────────────────────────────────────────────
+# CARDIOLOGY_REVIEW  (side-by-side RF + ECG reconciliation record)
+# ──────────────────────────────────────────────────────────────
+class CardiologyReview(Base):
+    """Clinician resolution of side-by-side Cardiology RF and 12-lead ECG evidence.
+
+    Stores structured scores and rule state only — never raw ECG waveforms and never
+    any fused/combined probability.
+    """
+    __tablename__ = "cardiology_reviews"
+
+    review_id = Column(String, primary_key=True, default=_uuid)
+    patient_id = Column(String, ForeignKey("patients.patient_id"), nullable=False, index=True)
+    doctor_id = Column(String, ForeignKey("users.user_id"), nullable=False, index=True)
+    rf_assessment_id = Column(String, ForeignKey("assessments.assessment_id"), nullable=True)
+    ecg_assessment_id = Column(String, ForeignKey("assessments.assessment_id"), nullable=True)
+    rule_version = Column(String, nullable=False)
+    reconciliation_state = Column(String, nullable=False)  # A | B | C | D | E | F
+    reconciliation_snapshot = Column(JSON, nullable=False)
+    clinician_first_mode = Column(Boolean, nullable=False, default=False)
+    pre_reveal_impression = Column(Text, nullable=True)
+    resolution = Column(String, nullable=False)  # rf_consistent | ecg_consistent | both | neither | undecided
+    comments = Column(Text, nullable=True)
+    review_status = Column(String, nullable=False, default="pending")  # pending | verified | rejected
+    created_at = Column(DateTime, default=_utcnow, nullable=False)
 
 
 # ──────────────────────────────────────────────────────────────

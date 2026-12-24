@@ -1,12 +1,24 @@
 """Repository for Patient CRUD operations."""
+import logging
+from pathlib import Path
 import uuid
 from typing import Any
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domain.models import Assessment, Explanation, Feedback, Patient, Report, RetrainingData
+from app.domain.models import (
+    Assessment,
+    Explanation,
+    Feedback,
+    Patient,
+    PatientReport,
+    Report,
+    RetrainingData,
+)
 from app.repository.base import BaseRepository
+
+logger = logging.getLogger("medixai")
 
 
 class PatientRepository(BaseRepository[Patient]):
@@ -34,10 +46,19 @@ class PatientRepository(BaseRepository[Patient]):
         return result.scalar_one_or_none()
 
     async def list_patients(
-        self, limit: int = 50, offset: int = 0, search: str | None = None
+        self,
+        limit: int = 50,
+        offset: int = 0,
+        search: str | None = None,
+        department: str | None = None,
     ) -> tuple[list[Patient], int]:
         stmt = select(Patient)
         count_stmt = select(func.count(Patient.patient_id))
+
+        if department:
+            norm_dept = department.strip().lower()
+            stmt = stmt.where(func.lower(Patient.department) == norm_dept)
+            count_stmt = count_stmt.where(func.lower(Patient.department) == norm_dept)
 
         if search:
             search_filter = Patient.name.ilike(f"%{search}%") | Patient.patient_code.ilike(f"%{search}%")
@@ -97,6 +118,17 @@ class PatientRepository(BaseRepository[Patient]):
                 delete(Assessment).where(Assessment.assessment_id.in_(assessment_ids))
             )
 
+        report_rows = await self._session.execute(
+            select(PatientReport.file_path).where(PatientReport.patient_id == patient_id)
+        )
+        for (fp,) in report_rows.all():
+            if fp:
+                try:
+                    Path(fp).unlink(missing_ok=True)
+                except OSError:
+                    logger.warning("Unable to delete intake file during patient cleanup")
+
+        await self._session.execute(delete(PatientReport).where(PatientReport.patient_id == patient_id))
         await self._session.execute(delete(Patient).where(Patient.patient_id == patient_id))
         await self._session.flush()
 
@@ -105,3 +137,48 @@ class PatientRepository(BaseRepository[Patient]):
             "deleted_assessments": len(assessment_ids),
             "deleted_feedback": deleted_feedback,
         }
+
+    async def create_report(self, data: dict[str, Any]) -> PatientReport:
+        record = PatientReport(**data)
+        self._session.add(record)
+        await self._session.flush()
+        return record
+
+    async def list_reports(
+        self,
+        patient_id: str,
+        department: str | None = None,
+    ) -> list[PatientReport]:
+        stmt = select(PatientReport).where(PatientReport.patient_id == patient_id)
+        if department:
+            stmt = stmt.where(func.lower(PatientReport.department) == department.strip().lower())
+        stmt = stmt.order_by(PatientReport.created_at.desc())
+        result = await self._session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_report(self, patient_id: str, report_id: str) -> PatientReport | None:
+        stmt = select(PatientReport).where(
+            PatientReport.patient_id == patient_id,
+            PatientReport.report_id == report_id,
+        )
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def delete_report(self, patient_id: str, report_id: str) -> PatientReport | None:
+        record = await self.get_report(patient_id, report_id)
+        if record is None:
+            return None
+        file_path = record.file_path
+        await self._session.execute(
+            delete(PatientReport).where(
+                PatientReport.patient_id == patient_id,
+                PatientReport.report_id == report_id,
+            )
+        )
+        await self._session.flush()
+        if file_path:
+            try:
+                Path(file_path).unlink(missing_ok=True)
+            except OSError:
+                logger.warning("Unable to delete intake file during report removal")
+        return record

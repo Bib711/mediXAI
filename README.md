@@ -1,66 +1,69 @@
 # MediXAI
 
-**Explainable AI-Based Multi-Specialty Clinical Decision Support Platform with Human-in-the-Loop (HITL) Learning Seams.**
+**Explainable AI-Based Multi-Specialty Clinical Decision Support Platform with Human-in-the-Loop (HITL) Review.**
 
-MediXAI helps clinicians review structured patient data, generate uncalibrated disease-risk probability estimates, inspect per-prediction SHAP feature attributions, record clinician feedback, and export print-ready two-page PDF clinical reports. It is built strictly as an **experimental decision-support assistant** for physician review — never as an autonomous medical device or final diagnostic authority.
+MediXAI supports **Cardiology** (repaired tabular clinical-parameter Random Forest + SHAP, medical report OCR extraction, **12-lead digital ECG `ResNet1D18` + Integrated Gradients**, and **side-by-side evidence reconciliation with zero score fusion**) and **Pulmonology** (chest X-ray research demo + Grad-CAM/LIME), behind role-based Doctor, Department Assistant, and privacy-safe Admin portals. It is built strictly as an **experimental decision-support platform for physician review** — never as a standalone diagnostic device.
 
 > [!IMPORTANT]
-> **Clinical Disclaimer:** Model outputs and SHAP attributions in MediXAI are for research and educational decision-support purposes only. All predictions are uncalibrated and require full clinical verification by a qualified physician.
+> **Clinical Disclaimer (`research_only`):** All models, thresholds, Integrated Gradients / SHAP / Grad-CAM attributions, and draft reconciliation messages (`0.1.0-pending-cardiologist-review`) are for research and educational decision-support purposes only. Nothing in MediXAI is clinically validated or approved for real patient care.
 
 ---
 
 ## Table of Contents
 
 - [Key Capabilities](#key-capabilities)
-- [Department & Milestone Status](#department--milestone-status)
+- [Department & Model Status](#department--model-status)
 - [System Architecture](#system-architecture)
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
 - [Installation & Running on a New Machine](#installation--running-on-a-new-machine)
-  - [Prerequisites](#prerequisites)
-  - [1. Clone the Repository](#1-clone-the-repository)
-  - [2. Backend Setup (`apps/api`)](#2-backend-setup-appsapi)
-  - [3. Frontend Setup (`apps/web`)](#3-frontend-setup-appsweb)
-  - [4. Verify & Quick Walkthrough](#4-verify--quick-walkthrough)
-- [Optional: Retraining the Cardiology Model](#optional-retraining-the-cardiology-model)
+- [Demo Accounts (Development Mode Only)](#demo-accounts-development-mode-only)
+- [Ready-to-Test Sample Files](#ready-to-test-sample-files)
 - [Testing, Linting & Contract Verification](#testing-linting--contract-verification)
-- [API Reference (`/api/v1`)](#api-reference-apiv1)
-- [Troubleshooting (Fresh Laptop Setup)](#troubleshooting-fresh-laptop-setup)
-- [Known Limitations & Roadmap](#known-limitations--roadmap)
+- [Key API Endpoints (`/api/v1`)](#key-api-endpoints-apiv1)
+- [Documentation & Governance](#documentation--governance)
+- [Production / Hospital Hardening](#production--hospital-hardening)
+- [Known Limitations](#known-limitations)
 
 ---
 
 ## Key Capabilities
 
-- **Public Showcase & Clinical Workspace UI (`apps/web`):**
-  - **Pitch-black `shadcn/ui`-inspired interface** with an instant **Light / Dark mode toggle**, built using Geist + JetBrains Mono (`tabular-nums`) and crisp Lucide vector icons.
-  - **Landing Page (`/`):** Platform capabilities, verified Cardiology performance summary, 4-department overview, and clinical workflow guide.
-  - **Clinical Overview (`/dashboard`):** Live FastAPI health telemetry, registered patient/assessment counts, and recent clinical assessments table (bound strictly to real persisted data).
-  - **Split Prediction Workspace (`/predict/:specialty`):** Inline patient search/registration paired with a dynamic form generated from backend Pydantic JSON Schema (`GET /api/v1/specialties/{name}/schema`), an optional **Medical Report Upload & Extraction Review workflow** (PDF/JPG/JPEG/PNG with digital-first text extraction, selective OCR, unit normalization, manual-vs-report conflict resolution, 1-click patient linking, and provenance badges), plus a sticky panel showing the prediction verdict, uncalibrated probability gauge, low-probability alert (`< 65%`), diverging SHAP feature attribution chart, and HITL feedback controls.
-  - **Modular Multi-Specialty Document Intelligence Engine (`apps/api/app/documents/`):** Shared upload validation, `pypdf` digital text extraction, selective `pypdfium2` + `RapidOCR` image OCR, conflict detection, and pluggable `SpecialtyDocumentExtractor` registry implemented for Cardiology (extensible cleanly to Neurology, Pulmonology, and Osteology without external OS binaries).
-  - **Assessment Report & 2-Page PDF Export (`/results/:assessmentId`):** Dedicated clinical print stylesheet producing a clean, high-contrast two-page report (Page 1: patient header, probability split, gauge, expanded 13-parameter summary; Page 2: SHAP analysis, disclaimer, recorded clinician feedback) regardless of active Light/Dark theme.
-  - **Assessment History (`/history`) & Model Performance (`/models`):** Filterable audit records, SHA-256 artifact provenance, preprocessing pipeline steps, known limitations, confusion matrix, ROC curve, and SHAP summary plots.
-- **Modular Monolith Backend (`apps/api`):**
-  - Versioned FastAPI REST endpoints (`/api/v1`) with UUID4 `X-Request-ID` traceability, structured logging, and standardized `MediXAIError` envelopes.
-  - Async SQLAlchemy 2.0 repository layer with Alembic migrations covering all **11 SRS ER tables** (`users`, `patients`, `models`, `model_versions`, `assessments`, `explanations`, `feedback`, `reports`, `audit_logs`, `retraining_data`, `retraining_runs`).
-  - SHA-256 `input_hash` duplicate prediction guard and automatic audit trail logging.
-- **Pre-Trained Phase 1 Cardiology ML + XAI Pipeline (`models/`, `scripts/`):**
-  - Trained on the **UCI Heart Disease (Cleveland)** dataset (`303` samples, stratified 80/20 split) with a fitted `ColumnTransformer` + `RandomForestClassifier v1.0.0` (`ROC AUC = 0.9578`, test accuracy `91.8%`, precision `87.1%`, recall `96.4%`, F1 `91.5%`, 5-fold CV `80.1% ± 2.3%`).
-  - Exact per-prediction **SHAP `TreeExplainer`** attributions computed directly from the serialized pipeline.
-  - **Ready out of the box:** The fitted artifact (`models/artifacts/cardiology/model.joblib`) and evaluation figures (`models/evaluation/cardiology/*.png`) are committed in Phase 1 so anyone cloning can run predictions immediately without retraining.
+- **Cardiology Pathway A — Clinical Parameters (RF + SHAP + Report OCR):**
+  - Repaired `RandomForestClassifier` trained on **UCI Cleveland** (`n=303`, nested 5×5-fold CV strictly on `X_train` `n=242`, **out-of-fold Platt calibration**, OOF-derived uncertain band `[0.35, 0.65]`, additive OHE SHAP aggregation to the 13 original inputs).
+  - **10×5-fold CV (`n=303`):** AUROC `0.9104 ± 0.0320`, AUPRC `0.9083 ± 0.0327`, Acc `0.8291 ± 0.0458`, Brier `0.1255 ± 0.0172`.
+  - **Locked Hold-Out (`n=61`, 1,000-resample bootstrap 95% CIs):** AUROC `0.9524` (`0.8972–0.9925`), AUPRC `0.9413` (`0.8718–0.9925`), Acc `86.9%` (`78.7%–95.1%`), Sens `0.9286`, Spec `0.8182`, Brier `0.0925`, ECE `0.0820`.
+  - **Medical Report Upload & Extraction (`apps/api/app/documents/`):** Digital-first PDF text extraction (`pypdf`), selective OCR (`pypdfium2` + `RapidOCR`), unit normalization, manual-vs-report conflict resolution, and provenance badges.
+- **Cardiology Pathway B — 12-Lead Digital ECG (`resnet1d18-cardio14`, `research_only`):**
+  - 3-seed `ResNet1D18` (`8,751,758` params, `33.4 MB` float32) trained on patient-disjoint **PTB-XL v1.0.3** (`21,799` records / `18,869` patients, official `strat_fold`); median Fold-9 seed `101` selected with per-class **Platt calibration** and frozen Fold-9 thresholds.
+  - **Locked Fold-10 Test (`2,198` records, `1,904` patients, `0` excluded):** Macro **AUROC `0.9491`** (`0.9450–0.9533`), Macro **AUPRC `0.7639`** (`0.7434–0.7842`), Macro F1 `0.7138`, Brier `0.0458`, **ECE `0.0123`**.
+  - **Accepts digital waveforms only:** paired WFDB (`.hea` + `.dat`, header patient comments stripped) or strict self-describing `.csv` (explicit `sampling_rate_hz` and `amplitude_unit` required). Image/PDF waveform digitization is explicitly rejected (`415`).
+  - **CPU-only, offline, ephemeral:** Lazy-loaded under lock (`+80.7 MB` RSS delta on this laptop, `~62 ms` median HTTP `explain=false`, `~503 ms` with 20-step **Integrated Gradients** overlay). Raw waveforms are never stored or logged.
+  - Interactive **12-Lead SVG Strip Viewer** (limb/precordial/single-lead focus, 5s zoom + pan, gain toggle, IG overlay) and non-color-only threshold flags (`FLAGGED ≥ thr` / `Below thr`).
+- **Side-by-Side Evidence Reconciliation (No Score Fusion):**
+  - Rule-based state machine (`A`–`F`, rule version `0.1.0-pending-cardiologist-review`) comparing RF screening vs ECG ischemia labels (`MI`, `STTC`), surfacing non-ischemic findings (`AFIB`, `HYP`, `LVH`, `CD`, `PVC`, etc.) separately.
+  - Cross-checks clinician-entered `restecg` against ECG flags (**never auto-overwrites**) and flags timestamp gaps (`>24h`).
+  - **Never** computes or displays a combined RF + ECG probability, gauge, or verdict. Includes optional clinician-first pre-reveal impression and `cardiology_reviews` persistence (`review_status="pending"`).
+- **Pulmonology Research Demo (`joint15-tbx11k`):**
+  - DenseNet121 chest X-ray screening research demo with Grad-CAM/LIME and authenticated clinician feedback (`MEDIXAI_PULMONOLOGY_DEMO_ENABLED=true`).
+- **Security, RBAC & Multi-Portal Governance:**
+  - Salted **`bcrypt`** password hashing (auto-upgrades legacy SHA-256 hashes on login) and signed HS256 **`PyJWT`** tokens.
+  - **Doctor Portal** (department-isolated workspaces), **Department Assistant Intake** (create/update patients & attach reports/scans, blocked from running AI assessments), and **Admin Portal** (manage doctors/assistants, patient directory, verify de-identified reviews with **zero patient PII** in review/training queues).
+  - **Offline-ready frontend:** Zero external Google Fonts CDN calls (`apps/web/index.html`).
 
 ---
 
-## Department & Milestone Status
+## Department & Model Status
 
-MediXAI models four fixed clinical departments behind a shared `SpecialtyModule` contract (`apps/api/app/specialties/base.py`):
+| Department | Model Key | Modality | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **Cardiology** | `cardiology_clinical` | Tabular Clinical (13 features) | **Active** | Repaired RF v1.0.0 + OOF Platt + SHAP + Report OCR |
+| **Cardiology** | `cardiology_ecg` | 12-Lead Digital ECG (`cardio14`) | **Active (`research_only`)** | `ResNet1D18` (PTB-XL v1.0.3), CPU-only, IG overlay |
+| **Pulmonology** | `pulmonology_cxr` | Chest X-ray (`14` findings) | **Active (Research Demo)** | DenseNet121 + Grad-CAM/LIME (gated via env flag) |
+| **Neurology** | — | Brain MRI | **Planned** | Seam ready behind `SpecialtyModule` |
+| **Osteology** | — | Bone / Joint | **Not Configured** | Target condition pending |
 
-| Department | Modality | Current Status | Details |
-| :--- | :--- | :--- | :--- |
-| **Cardiology** | Structured Tabular Data | **Active (Phase 1)** | `RandomForestClassifier v1.0.0`, 13 clinical attributes, SHAP `TreeExplainer` |
-| **Neurology** | Brain MRI | **Planned (Phase 2)** | Seam ready behind `SpecialtyModule`; deep learning + Grad-CAM pending |
-| **Pulmonology** | Chest X-ray | **Planned (Phase 2)** | Seam ready behind `SpecialtyModule`; deep learning + Grad-CAM pending |
-| **Osteology** | Bone / Joint | **Not Configured** | Target condition, dataset, and module implementation pending |
+*(Both `cardiology_clinical` and `cardiology_ecg` coexist in the `models` table via composite `UNIQUE(specialty, model_key)`.)*
 
 ---
 
@@ -68,24 +71,15 @@ MediXAI models four fixed clinical departments behind a shared `SpecialtyModule`
 
 ```mermaid
 flowchart LR
-  Browser["React 18 + Vite + Tailwind UI (apps/web)"] -->|HTTP JSON / Multipart + X-Request-ID| API["FastAPI Modular Monolith (/api/v1)"]
-  API --> Routes["Thin Routes (health, auth, patients, specialties, documents, assessments, feedback, reports)"]
-  Routes --> DocEngine["Shared Document Intelligence (pypdf + pypdfium2 + RapidOCR)"]
-  DocEngine --> DocReg["DocumentExtractorRegistry & CardiologyDocumentExtractor"]
-  Routes --> Schemas["Pydantic v2 Schemas & OpenAPI Contract"]
-  Routes --> Services["Services (Prediction, Feedback, Patient, Auth, Report)"]
-  Services --> Registry["SpecialtyRegistry & SpecialtyModule ABC"]
-  Services --> Repo["Async SQLAlchemy 2.0 Repositories"]
-  Repo --> DB[("SQLite / PostgreSQL (11 SRS Tables)")]
-  Registry --> Cardiology["CardiologyModule (scikit-learn + SHAP TreeExplainer)"]
-  Training["Offline Scripts (download_dataset.py, train_cardiology.py)"] -.->|"model.joblib + metadata + PNGs"| Registry
+  Browser["React 18 + Vite + Tailwind UI (apps/web)"] -->|JWT Bearer + X-Request-ID| API["FastAPI Modular Monolith (/api/v1)"]
+  API --> Auth["bcrypt + HS256 PyJWT + RBAC"]
+  API --> DocEngine["Shared Document Intelligence (pypdf + RapidOCR)"]
+  API --> CardioRF["Cardiology RF + OOF Platt + SHAP"]
+  API --> CardioECG["Cardiology 12-Lead ECG (ResNet1D18 CPU + IG)"]
+  API --> Recon["Side-by-Side Reconciliation (States A-F, No Fusion)"]
+  API --> Pulm["Pulmonology CXR Research Demo (DenseNet121)"]
+  API --> DB[("SQLite / PostgreSQL (Alembic 001->003)")]
 ```
-
-1. **Client (`apps/web`):** Fetches specialty JSON schemas and metadata dynamically, validates inputs client-side with Zod + React Hook Form, and delegates authoritative validation/inference to `/api/v1`. Contract drift is checked automatically against [contracts/openapi.json](contracts/openapi.json).
-2. **Backend (`apps/api`):** Thin route handlers pass work to service classes backed by async SQLAlchemy repositories. Every prediction stores an `Assessment`, `Explanation`, and `AuditLog` entry.
-3. **Human-in-the-Loop Seam:** Clinicians record `accept`, `reject`, or `correct` decisions (`review_status="pending"`). Feedback never mutates active model weights automatically; offline admin verification and retraining execution are reserved for a later phase.
-
-See [docs/architecture.md](docs/architecture.md) and [DECISIONS.md](DECISIONS.md) for architectural decision records.
 
 ---
 
@@ -93,11 +87,11 @@ See [docs/architecture.md](docs/architecture.md) and [DECISIONS.md](DECISIONS.md
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React `18.3.1`, TypeScript `5.7.2`, Vite `6.4.4`, Tailwind CSS `3.4.19`, React Router `7.18.4`, TanStack Query `5.107.1`, React Hook Form `7.91.0`, Zod `4.6.7`, Recharts `3.10.1`, Framer Motion `14.14.0`, Axios, Lucide React |
-| **Backend API** | Python `3.11+` (tested `3.12.5`), FastAPI `0.115.6`, Pydantic `2.9.2`, Uvicorn `0.34.0`, SQLAlchemy Async `2.0.36`, `aiosqlite` `0.20.0`, Alembic `1.14.1` |
-| **ML & XAI** | scikit-learn `1.6.1`, SHAP `0.46.0`, pandas `2.2.3`, numpy `1.26.4`, joblib `1.4.2`, matplotlib `3.10.0`, seaborn `0.13.2` |
-| **Document Intelligence** | `pypdf` `>=5.0`, `pypdfium2` `>=4.30`, `rapidocr-onnxruntime` `>=1.4.0`, `opencv-python`, `Pillow` (zero external OS binaries) |
-| **QA & Tooling** | `pytest` `8.3.4`, `pytest-asyncio`, `httpx`, `ruff` `0.9.4`, Vitest `2.1.8`, Testing Library |
+| **Frontend** | React `18.3.1`, TypeScript `5.7.2`, Vite `6.4.4`, Tailwind CSS `3.4.19`, React Router `7`, TanStack Query `5`, React Hook Form, Zod `4`, Recharts `3`, Framer Motion, Axios, Lucide React |
+| **Backend API** | Python `3.11+` (tested `3.12.5`), FastAPI `0.115.6`, Pydantic `2.9.2`, Uvicorn `0.34.0`, SQLAlchemy Async `2.0.36`, `aiosqlite`, Alembic `1.14.1`, `PyJWT` `2.15.1`, `bcrypt` `4.3.0` |
+| **ML, ECG & XAI** | `torch` `2.5.1+cpu`, `torchvision` `0.20.1`, `wfdb` `4.3.1`, `scipy` `1.17.1`, `scikit-learn` `1.6.1`, `shap` `0.46.0`, `numpy` `1.26.4`, `pandas`, `joblib` |
+| **Document OCR** | `pypdf`, `pypdfium2`, `rapidocr-onnxruntime`, `opencv-python`, `Pillow` |
+| **Testing & Lint** | `pytest` `8.3.4`, `pytest-asyncio`, `httpx`, `ruff` `0.9.4`, Vitest `2.1.8`, Testing Library |
 
 ---
 
@@ -106,165 +100,131 @@ See [docs/architecture.md](docs/architecture.md) and [DECISIONS.md](DECISIONS.md
 ```text
 mediXAI/
 ├── apps/
-│   ├── api/                        # FastAPI modular monolith backend
-│   │   ├── alembic/                # Database migrations (11 SRS ER tables)
+│   ├── api/
+│   │   ├── alembic/versions/            # 001 initial, 002 model_key, 003 cardiology_reviews
 │   │   ├── app/
-│   │   │   ├── api/routes/         # HTTP routes (/api/v1/* including documents/extract)
-│   │   │   ├── core/               # Config, errors, logging, middleware, SpecialtyRegistry
-│   │   │   ├── documents/          # Shared validation, digital PDF/OCR engine, normalizer & pipeline
-│   │   │   ├── domain/             # SQLAlchemy models & Pydantic schemas
-│   │   │   ├── repository/         # Async data access repositories
-│   │   │   ├── services/           # Business workflows & HITL logic
-│   │   │   └── specialties/        # Pluggable SpecialtyModule & Cardiology document extractor
-│   │   ├── tests/                  # pytest unit, workflow, and failure-path tests
-│   │   ├── .env.example
-│   │   ├── requirements.txt        # Core API dependencies
-│   │   ├── requirements-ml.txt     # scikit-learn, SHAP, matplotlib, seaborn
-│   │   └── requirements-dev.txt    # pytest, httpx, ruff
-│   └── web/                        # React + Vite + TypeScript frontend
-│       ├── src/
-│       │   ├── api/                # Axios client, TS types, OpenAPI contract test
-│       │   ├── app/                # Router setup
-│       │   ├── components/         # Reusable clinical & SHAP UI components
-│       │   ├── contexts/           # Light/Dark theme context
-│       │   ├── hooks/              # TanStack Query API hooks
-│       │   ├── layouts/            # App shell (Sidebar, Header, AppLayout)
-│       │   ├── lib/                # Constants, vector icon config, utilities
-│       │   ├── pages/              # Landing, Dashboard, Workspace, Results, History, Models, System
-│       │   └── styles/             # shadcn/ui CSS variables & 2-page PDF print styles
-│       ├── .env.example
-│       └── package.json
-├── contracts/openapi.json          # Exported OpenAPI 3.x backend contract
-├── data/heart_disease/             # UCI Cleveland Heart Disease CSVs
-├── docs/                           # Setup, architecture, and dev notes
+│   │   │   ├── api/routes/              # health, auth, patients, specialties, ecg, reconciliation, pulmonology, documents, predictions, feedback, reports, admin
+│   │   │   ├── core/                    # config (+ production security checks), errors, logging, middleware, registry
+│   │   │   ├── documents/               # shared PDF/OCR extraction engine
+│   │   │   ├── domain/                  # SQLAlchemy ORM models, schemas, specialties
+│   │   │   ├── repository/              # async SQLAlchemy repositories
+│   │   │   ├── services/                # auth (bcrypt+JWT), prediction, patient, admin, feedback, report
+│   │   │   └── specialties/
+│   │   │       ├── cardiology/          # RF module, schema, reconciliation.py, ecg/{preprocessing,model,explain,io,artifacts,engine,labels}.py
+│   │   │       └── pulmonology/         # DenseNet121 research demo module & review store
+│   │   ├── tests/                       # pytest unit, integration, offline ECG, reconciliation & prod-hardening tests
+│   │   ├── requirements.txt             # core API + OCR + PyJWT + bcrypt
+│   │   ├── requirements-ml.txt          # scikit-learn, SHAP, plots
+│   │   ├── requirements-dl.txt          # torch CPU, torchvision, wfdb, scipy
+│   │   ├── requirements-ecg-train.txt   # optional Kaggle/GPU training deps
+│   │   └── requirements-dev.txt         # pytest, httpx, ruff
+│   └── web/
+│       └── src/
+│           ├── api/                     # Axios client, TS types, contract test
+│           ├── components/cardiology/   # EcgStripViewer, EcgAnalysisPanel, ReconciliationPanel, EcgModelInfoSection
+│           ├── components/pulmonology/  # CXR upload, results & review components
+│           └── pages/                   # Landing, Login, DepartmentSetup, PatientIntake, Dashboard, Workspace, Results, History, Models, Admin, System
+├── contracts/openapi.json               # Exported FastAPI OpenAPI schema (41 paths)
+├── docs/                                # Model card, reconciliation design, hospital checklist, eval plan, doctor review sheet, runbooks
 ├── models/
-│   ├── artifacts/cardiology/       # Pre-trained model.joblib & metadata.json
-│   ├── evaluation/cardiology/      # Confusion matrix, ROC curve, SHAP plots
-│   └── metadata/cardiology.json    # Model provenance, metrics, and limitations
-├── samples/                        # Synthetic Cardiology hospital checkup PDF for instant testing
-├── scripts/                        # Dataset download, offline training & OpenAPI export scripts
-├── DECISIONS.md                    # Architecture & technical decision log
-└── PROJECT_HANDOVER.md             # Phase 1 completion & handover record
+│   ├── artifacts/cardiology/            # Pre-trained RF model.joblib + metadata.json
+│   ├── artifacts/cardiology_ecg/        # Pre-trained ResNet1D18 cardio14 model.pt (33.4 MB) + config.json + metadata.json
+│   ├── artifacts/pulmonology/           # Pulmonology artifact directory (if enabled)
+│   └── evaluation/{cardiology,cardiology_ecg}/  # Locked evaluation JSON & plots
+├── samples/
+│   ├── ecg_fold10/                      # 100 Hz PTB-XL Fold-10 WFDB pairs (NORM, AFIB, IMI)
+│   ├── ecg_internet_500hz/              # 500 Hz PTB-XL Fold-10 WFDB pairs + ready-to-upload CSVs
+│   └── Rajesh_Kumar_Hospital_Cardiology_Checkup_Sample.pdf
+├── scripts/                             # Training, evaluation, OpenAPI export & Cardiology ECG Kaggle scripts
+├── notebooks/                           # Cardiology ECG 3-seed Kaggle training notebook
+├── DECISIONS.md                         # Decision log (D-001 to D-012)
+└── PROJECT_HANDOVER.md                  # Current handover & milestone status
 ```
 
 ---
 
 ## Installation & Running on a New Machine
 
-Follow these steps to run MediXAI from scratch on any fresh laptop (**Windows**, **macOS**, or **Linux**). No GPU is required.
+**Prerequisites:** Git, **Python `3.11+`**, **Node.js `20+`** LTS (`npm 10+`). No GPU is required.
 
-### Prerequisites
-
-Install these before starting:
-
-1. **Git** (`git --version`)
-2. **Python `3.11+`** (Python `3.11` or `3.12` recommended; verify with `python --version` or `python3 --version`)
-3. **Node.js `20+` LTS** and **npm `10+`** (verify with `node -v` and `npm -v`)
-
----
-
-### 1. Clone the Repository
+### 1. Clone
 
 ```bash
 git clone https://github.com/Bib711/mediXAI.git
 cd mediXAI
 ```
 
----
+### 2. Backend (`apps/api`)
 
-### 2. Backend Setup (`apps/api`)
+Always run Alembic and Uvicorn **from inside `apps/api`** so relative SQLite (`./medixai.db`) and model paths (`../../models`) resolve correctly.
 
-> [!NOTE]
-> Always run Alembic and Uvicorn **from inside `apps/api`** so default SQLite (`./medixai.db`) and relative model paths (`../../models`) resolve correctly.
-
-#### Windows (PowerShell)
-
+**Windows (PowerShell):**
 ```powershell
 cd apps\api
 python -m venv .venv
 .\.venv\Scripts\python -m pip install --upgrade pip
 .\.venv\Scripts\pip install -r requirements.txt -r requirements-ml.txt -r requirements-dev.txt
-.\.venv\Scripts\pip install --index-url https://download.pytorch.org/whl/cpu -r requirements-dl.txt
+.\.venv\Scripts\pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchvision==0.20.1
+.\.venv\Scripts\pip install -r requirements-dl.txt
 Copy-Item .env.example .env
 .\.venv\Scripts\alembic upgrade head
-.\.venv\Scripts\uvicorn app.main:app --reload --port 8000
+.\.venv\Scripts\uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-*(Calling `.\.venv\Scripts\...` directly avoids Windows PowerShell script execution policy blocks. If you prefer activating the venv in PowerShell first, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; .\.venv\Scripts\Activate.ps1`.)*
-
-#### macOS / Linux (Bash / Zsh)
-
+**macOS / Linux:**
 ```bash
 cd apps/api
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt -r requirements-ml.txt -r requirements-dev.txt
-pip install --index-url https://download.pytorch.org/whl/cpu -r requirements-dl.txt
+pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchvision==0.20.1
+pip install -r requirements-dl.txt
 cp .env.example .env
 alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-Once started, verify the backend in your browser:
-- Health endpoint: `http://localhost:8000/api/v1/health`
-- Swagger OpenAPI docs: `http://localhost:8000/docs`
+Verify backend: `http://localhost:8000/api/v1/health` · Swagger docs: `http://localhost:8000/docs`.
 
----
+### 3. Frontend (`apps/web`)
 
-### 3. Frontend Setup (`apps/web`)
-
-Open a **second terminal** at the repository root (`mediXAI`):
-
-#### Windows (PowerShell)
-
-```powershell
-cd apps\web
-npm install
-Copy-Item .env.example .env
-npm run dev
-```
-
-#### macOS / Linux (Bash / Zsh)
-
+In a second terminal:
 ```bash
 cd apps/web
 npm install
-cp .env.example .env
+cp .env.example .env   # PowerShell: Copy-Item .env.example .env
 npm run dev
 ```
 
-Open **`http://localhost:5173`** in your browser.
+Open **`http://localhost:5173`**.
 
 ---
 
-### 4. Verify & Quick Walkthrough
+## Demo Accounts (Development Mode Only)
 
-1. On **`http://localhost:5173`**, explore the **Landing Page** and use the top-right Sun/Moon toggle to switch between **Pitch-Black Dark Mode** and **Light Mode**.
-2. Click **Open Workspace** (`/dashboard`) and confirm the top header shows **API Connected** (`medixai-api`, `SQLite · v1`).
-3. Click **New Prediction** (`/predict/cardiology`):
-   - **Option A (Upload Medical Report):** Drop or browse a clinical report (`PDF`, `PNG`, `JPG` — try [samples/Rajesh_Kumar_Hospital_Cardiology_Checkup_Sample.pdf](samples/Rajesh_Kumar_Hospital_Cardiology_Checkup_Sample.pdf)), click **Extract Parameters**, optionally click **Register & Select Patient**, verify/edit readings or resolve conflicts, click **Confirm Safe Fields**, and run **Run AI Assessment**.
-   - **Option B (Manual Entry):** Click **New Patient** to register a synthetic/demo patient, enter the 13 Cardiology parameters manually, and click **Run AI Assessment**.
-   - Inspect the uncalibrated probability gauge, class probability bars, and **Top Feature Attributions (SHAP)** chart on the right panel.
-   - Submit **Accept / Reject / Correct** feedback (saved as `pending`) and click **Full Report** → **Print / Download PDF** to generate a two-page PDF clinical summary.
+Seeded automatically only when `MEDIXAI_ENVIRONMENT=development` (disabled in `production`):
+
+| Portal / Role | Email | Password |
+| :--- | :--- | :--- |
+| **Cardiology Doctor** | `cardiology.demo@medixai.local` | `cardio123` |
+| **Pulmonology Doctor** | `pulmonology.demo@medixai.local` | `pulm123` |
+| **Platform Admin** | `admin@medixai.local` | `admin123` |
 
 ---
 
-## Optional: Retraining the Cardiology Model
+## Ready-to-Test Sample Files
 
-Phase 1 already commits the pre-trained model (`models/artifacts/cardiology/model.joblib`) and evaluation figures (`models/evaluation/cardiology/*.png`). Only run these commands from the **repository root** if you want to re-download the dataset and retrain locally:
+All sample files are public **PTB-XL v1.0.3 (CC BY 4.0)** locked Fold-10 records or synthetic checkup PDFs:
 
-**Windows (PowerShell):**
-```powershell
-apps\api\.venv\Scripts\python scripts\download_dataset.py
-apps\api\.venv\Scripts\python scripts\train_cardiology.py
-```
-
-**macOS / Linux:**
-```bash
-apps/api/.venv/bin/python scripts/download_dataset.py
-apps/api/.venv/bin/python scripts/train_cardiology.py
-```
+- **Single `.csv` ECG upload (easiest — pick in Cardiology → `ECG Analysis`):**
+  - Abnormal (`CLBBB`): `samples/ecg_internet_500hz/ptbxl_500hz_CLBBB_180_500hz_mV.csv` → set **Sampling Rate:** `500` Hz, **Unit:** `mV`
+  - Normal (`NORM`): `samples/ecg_internet_500hz/ptbxl_fold10_NORM_9_100hz_mV.csv` → set **Sampling Rate:** `100` Hz, **Unit:** `mV`
+- **WFDB `.hea` + `.dat` pairs (select both files together):**
+  - 500 Hz Fold-10 (`samples/ecg_internet_500hz/`): `CLBBB_180`, `CRBBB_LAFB_172`, `LVH_PVC_336`
+  - 100 Hz Fold-10 (`samples/ecg_fold10/`): `NORM_9`, `AFIB_318`, `IMI_175`
+- **Synthetic printed Cardiology checkup PDF (for `Clinical Parameters` OCR extraction):**
+  - `samples/Rajesh_Kumar_Hospital_Cardiology_Checkup_Sample.pdf`
 
 ---
 
@@ -272,67 +232,73 @@ apps/api/.venv/bin/python scripts/train_cardiology.py
 
 **Backend (`apps/api`):**
 ```powershell
-cd apps/api
-.\.venv\Scripts\python -m pytest -v      # Linux/macOS: .venv/bin/python -m pytest -v
-.\.venv\Scripts\ruff check app tests      # Linux/macOS: .venv/bin/ruff check app tests
+.\.venv\Scripts\ruff check app tests
+.\.venv\Scripts\pytest -v --ignore=tests/test_pulmonology_pipeline_smoke.py
 ```
 
 **Frontend (`apps/web`):**
 ```bash
-cd apps/web
-npm run typecheck    # TypeScript check
-npm run build        # Production build
-npm run test         # Vitest unit & OpenAPI contract tests
+npm run typecheck
+npm run test
+npm run build
 ```
 
-**Regenerate `contracts/openapi.json` (from repository root after backend schema changes):**
+**Regenerate OpenAPI contract (from repo root):**
 ```powershell
 apps\api\.venv\Scripts\python scripts\generate_openapi.py
 ```
 
 ---
 
-## API Reference (`/api/v1`)
+## Key API Endpoints (`/api/v1`)
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | Service health, version, and environment status |
-| `POST` | `/api/v1/auth/register` | Register demo clinician user |
-| `POST` | `/api/v1/auth/login` | Demo clinician login seam |
-| `GET`, `POST` | `/api/v1/patients` | Search/list or register pseudonymous patient |
-| `GET`, `PUT` | `/api/v1/patients/{patient_id}` | Read or update a patient record |
-| `GET` | `/api/v1/specialties` | List registered and planned medical departments |
-| `GET` | `/api/v1/specialties/{name}/schema` | Fetch live Pydantic JSON Schema for dynamic UI forms |
-| `GET` | `/api/v1/specialties/{name}/metadata` | Model provenance, metrics, preprocessing steps, limitations |
-| `GET` | `/api/v1/specialties/{name}/evaluation/{plot_name}` | Serve static confusion matrix, ROC, and SHAP PNG plots |
-| `GET` | `/api/v1/specialties/{name}/documents/profile` | Fetch supported report types and field mapping schema |
-| `POST` | `/api/v1/specialties/{name}/documents/extract` | Ephemerally process PDF/JPG/PNG reports into verified-pending inputs |
-| `POST` | `/api/v1/specialties/{name}/predict` | Run validated inference, SHAP explanation, and DB persistence |
-| `GET` | `/api/v1/assessments` | List persisted clinical assessments (with specialty filter) |
-| `GET` | `/api/v1/assessments/{assessment_id}` | Retrieve full assessment, patient context, SHAP, feedback, report |
-| `GET`, `POST` | `/api/v1/assessments/{assessment_id}/feedback` | Submit or retrieve clinician review (`pending` verification) |
-| `POST` | `/api/v1/assessments/{assessment_id}/report` | Record clinical report metadata for an assessment |
+| `GET` | `/health` | Service status, version, environment |
+| `POST` | `/auth/login`, `/auth/confirm-department` | `bcrypt` + HS256 `PyJWT` sign-in & doctor department confirmation |
+| `GET`, `POST`, `PUT` | `/patients`, `/patients/{id}`, `/patients/{id}/reports*` | Department-isolated patient & intake management |
+| `GET` | `/specialties`, `/specialties/{name}/schema`, `/specialties/{name}/metadata` | Specialty discovery, Pydantic JSON Schema & model metadata |
+| `POST` | `/specialties/{name}/documents/extract` | Ephemeral PDF/image OCR report extraction |
+| `POST` | `/specialties/{name}/predict` | Tabular RF prediction + SHAP + persistence |
+| `GET` | `/specialties/cardiology/ecg/metadata` | Verified ECG config, frozen thresholds & Fold-10 evaluation |
+| `GET` | `/specialties/cardiology/ecg/evaluation/{plot_name}` | Locked Fold-10 ECG PNG plots |
+| `POST` | `/specialties/cardiology/predict-ecg` | Ephemeral CPU 12-lead ECG inference + optional IG overlay |
+| `POST` | `/specialties/cardiology/reconcile` | Side-by-side rule reconciliation (`A`–`F`, zero merged score) |
+| `GET`, `POST` | `/specialties/cardiology/reviews` | Save/list clinician reconciliation resolutions (`pending`) |
+| `POST` | `/specialties/pulmonology/predict-image`, `/feedback` | Pulmonology CXR research demo & feedback |
+| `GET`, `POST`, `PUT`, `DELETE` | `/admin/*` | Zero-PII review verification, training queue, doctor/assistant & patient management |
+
+Full schema: [contracts/openapi.json](contracts/openapi.json) (`41` paths).
 
 ---
 
-## Troubleshooting (Fresh Laptop Setup)
+## Documentation & Governance
 
-- **PowerShell says `Activate.ps1 cannot be loaded because running scripts is disabled`:**
-  Use the explicit `.venv\Scripts\...` paths shown in [Step 2](#2-backend-setup-appsapi), or run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
-- **`Cardiology model not found` warning on API startup:**
-  Make sure you started Uvicorn from inside `apps/api` (not the repo root) so `MEDIXAI_MODEL_PATH=../../models` resolves to `<repo>/models`.
-- **Frontend shows `API Offline`:**
-  Confirm the backend is running on port `8000` (`http://localhost:8000/api/v1/health`), check `apps/web/.env` (`VITE_API_BASE_URL=http://localhost:8000/api/v1`), and ensure `apps/api/.env` allows `http://localhost:5173` in `MEDIXAI_ALLOWED_ORIGINS`.
-- **`python` is not recognized on Windows/macOS:**
-  Try `py -3.12` on Windows (`py -3.12 -m venv .venv`) or `python3` on macOS/Linux. Ensure Python `3.11+` is on `PATH`.
-- **Port `8000` or `5173` already in use:**
-  Stop any conflicting process or start Uvicorn/Vite on alternate ports and update `VITE_API_BASE_URL` / `MEDIXAI_ALLOWED_ORIGINS` in `.env`.
+- [ECG Model Card (`resnet1d18-cardio14`) & `ECGFounder` Decision Gate](docs/ecg-model-card.md)
+- [Side-by-Side Reconciliation Design (`0.1.0-pending-cardiologist-review`)](docs/reconciliation-design.md)
+- [Hospital Readiness Checklist & On-Prem Backup/Offline Guide](docs/hospital-readiness-checklist.md)
+- [Retrospective Silent-Mode Clinical Evaluation Plan](docs/clinical-evaluation-plan.md)
+- [1-Page Printable Doctor & Faculty Review Sheet](docs/doctor-review-sheet.md)
+- [Cardiology ECG Kaggle Training Runbook](docs/cardiology-ecg-kaggle-runbook.md)
+- [Architecture](docs/architecture.md) · [Decisions Log](DECISIONS.md) · [Handover Status](PROJECT_HANDOVER.md)
 
 ---
 
-## Known Limitations & Roadmap
+## Production / Hospital Hardening
 
-- **Small historic Cardiology dataset:** Trained on `303` UCI Cleveland records; not externally validated across modern clinical cohorts.
-- **Uncalibrated probabilities:** Class probabilities use a configurable `0.65` low-probability threshold flag rather than clinical calibration.
-- **Demo RBAC & HITL seams:** Default user `Dr. Demo` (`demo-doctor`) is seeded automatically; feedback stays `pending` until admin verification & offline retraining are added in Phase 2.
-- **Planned Phase 2+ Work:** Neurology (Brain MRI), Pulmonology (Chest X-ray), Osteology ML pipelines, Grad-CAM visual heatmaps, full JWT/OAuth2 enforcement, and admin retraining/model promotion workflows. See [docs/SETUP.md](docs/SETUP.md) for additional notes.
+When setting `MEDIXAI_ENVIRONMENT=production`, startup **fails fast** unless:
+- `MEDIXAI_JWT_SECRET` is a strong random secret (`≥ 32` characters)
+- `MEDIXAI_ALLOWED_ORIGINS` contains explicit origins (no `*`)
+- Demo seeding, `demo-token-*`, `/pulmonology/demo-session`, and anonymous fallbacks are automatically disabled.
+
+See [docs/hospital-readiness-checklist.md](docs/hospital-readiness-checklist.md) for offline wheel installation, TLS reverse-proxy setup, and SQLite backup/restore procedures.
+
+---
+
+## Known Limitations
+
+- **Historical single-source datasets:** Cardiology RF uses `303` UCI Cleveland records; Cardiology ECG uses PTB-XL v1.0.3 (Germany, `1989–1996`). Generalization to modern hospital ECG hardware and local demographics is **unknown** until a silent-mode study runs.
+- **Per-label ECG caveats:** Lower Fold-10 AUPRC/sensitivity on `HYP` (`0.4728` AUPRC), `LVH` (`0.4159` sens), `1AVB` (`0.5594` AUPRC), and `SBRAD` (`0.4375` sens).
+- **XAI audit:** IG deletion faithfulness is strong (`+0.5715`), while partial parameter-randomization Spearman is moderate (`0.58`, only `layer4` + `head` randomized).
+- **Pending clinical sign-off:** Draft clinical wording (`F11` `thal` perfusion defect, `F12` angiographic narrowing target, reconciliation states `A`–`F`, label descriptions) awaits cardiologist review.
+- **Digital ECG only:** No ECG photo/PDF waveform digitization.

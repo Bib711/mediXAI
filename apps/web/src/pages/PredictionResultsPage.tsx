@@ -1,16 +1,19 @@
 import { Link, useParams } from "react-router-dom";
 import { Activity, ArrowLeft, FileText, Loader2, Printer, User } from "lucide-react";
 import { useAssessment, useGenerateReport } from "../hooks/useApi";
+import { useAuth } from "../contexts/AuthContext";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
 import { PredictionResultCard } from "../components/prediction/PredictionResultCard";
 import { ExplanationView } from "../components/prediction/ExplanationView";
 import { FeedbackForm } from "../components/prediction/FeedbackForm";
+import { normalizeUnitProbability } from "../lib/utils";
 import type { PredictionData } from "../api/types";
 
 export function PredictionResultsPage() {
   const { assessmentId = "" } = useParams<{ assessmentId: string }>();
+  const { user } = useAuth();
   const { data: assessment, isLoading, isError, error, refetch } = useAssessment(assessmentId);
   const generateReport = useGenerateReport();
 
@@ -40,7 +43,7 @@ export function PredictionResultsPage() {
     label: assessment.prediction,
     prediction_class: assessment.prediction_class,
     probabilities: assessment.class_probabilities ?? {},
-    probability_display: assessment.probability,
+    probability_display: normalizeUnitProbability(assessment.probability),
     low_confidence_flag: assessment.low_confidence_flag,
     flag_threshold: assessment.flag_threshold ?? 0.65,
   };
@@ -63,7 +66,7 @@ export function PredictionResultsPage() {
           </div>
         </div>
         <div className="text-right text-[10px] text-slate-600 font-mono">
-          <p>Clinician: Dr. Demo</p>
+          <p>Clinician: {user?.name ?? assessment.doctor_id ?? "Authenticated Clinician"}</p>
           {reportInfo && <p>Report ID: {reportInfo.report_id.slice(0, 12)}</p>}
         </div>
       </div>

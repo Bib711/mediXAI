@@ -5,12 +5,14 @@ Contains shared dependencies used across routes.
 import logging
 from collections.abc import AsyncGenerator
 
+import jwt
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import ForbiddenError, UnauthorizedError
 from app.database import async_session_factory
-from app.services.auth_service import AuthService
+from app.services.auth_service import AuthService, decode_access_token
 
 logger = logging.getLogger("medixai")
 
@@ -30,17 +32,25 @@ async def get_current_user(
     request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """Resolve authenticated Bearer user when present, or fall back to seeded demo doctor."""
+    """Resolve authenticated Bearer user; allow dev fallback strictly outside production."""
     auth_header = request.headers.get("Authorization")
     if auth_header:
         resolved = await _resolve_user_from_auth_header(auth_header, db, required=True)
         assert resolved is not None
         return resolved
 
+    if get_settings().is_production:
+        raise UnauthorizedError("Authentication is required.")
+
     return {
         "id": "demo-doctor",
         "role": "doctor",
         "display_name": "Dr. Demo",
+        "department": None,
+        "authorized_departments": [],
+        "department_confirmed": True,
+        "registration_number": None,
+        "is_fallback": True,
     }
 
 
@@ -50,7 +60,7 @@ async def _resolve_user_from_auth_header(
     *,
     required: bool,
 ) -> dict | None:
-    """Validate an ``Authorization: Bearer <token>`` header against active DB users."""
+    """Validate an ``Authorization: Bearer <token>`` header (JWT; legacy demo token in dev only)."""
     if not auth_header:
         if required:
             raise UnauthorizedError("Clinician authentication is required.")
@@ -61,21 +71,159 @@ async def _resolve_user_from_auth_header(
         raise UnauthorizedError("Invalid authorization scheme; Bearer token required.")
 
     raw_token = token.strip()
-    if not raw_token.startswith("demo-token-") or len(raw_token) <= len("demo-token-"):
-        raise UnauthorizedError("Invalid or unrecognized clinician token.")
+    user_id: str | None = None
+    settings = get_settings()
 
-    user_id = raw_token[len("demo-token-") :]
+    if raw_token.startswith("demo-token-"):
+        if settings.is_production:
+            raise UnauthorizedError("Demo tokens are rejected in production mode.")
+        if len(raw_token) <= len("demo-token-"):
+            raise UnauthorizedError("Invalid or unrecognized clinician token.")
+        user_id = raw_token[len("demo-token-") :]
+    else:
+        try:
+            claims = decode_access_token(raw_token)
+            user_id = str(claims.get("sub") or "").strip() or None
+        except jwt.ExpiredSignatureError as exc:
+            raise UnauthorizedError("Authentication token has expired.") from exc
+        except jwt.PyJWTError as exc:
+            raise UnauthorizedError("Invalid authentication token.") from exc
+
+    if not user_id:
+        raise UnauthorizedError("Invalid authentication token.")
+
     user = await AuthService(db).get_user_by_id(user_id)
     if user is None or not user.is_active:
         raise UnauthorizedError("Authenticated reviewer account is invalid or inactive.")
-    if user.role not in {"doctor", "clinician", "admin"}:
-        raise UnauthorizedError("Reviewer role is not authorized for clinical feedback.")
+    if user.role not in {"doctor", "clinician", "assistant", "admin"}:
+        raise ForbiddenError("Account role is not authorized for platform access.")
 
+    is_clinical_staff = user.role in {"doctor", "clinician", "assistant"}
     return {
         "id": user.user_id,
         "role": user.role,
         "display_name": user.name,
+        "department": (
+            user.department.strip().lower()
+            if (is_clinical_staff and user.department)
+            else user.department
+        ),
+        "authorized_departments": (
+            AuthService.get_user_authorized_departments(user)
+            if is_clinical_staff
+            else []
+        ),
+        "department_confirmed": bool(
+            True if user.department_confirmed is None else user.department_confirmed
+        ),
+        "registration_number": user.registration_number,
+        "is_fallback": False,
     }
+
+
+async def get_optional_authenticated_user(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> dict | None:
+    """Return authenticated user when Authorization header is provided, else None."""
+    auth_header = request.headers.get("Authorization")
+    if not auth_header:
+        return None
+    resolved = await _resolve_user_from_auth_header(auth_header, db, required=True)
+    return resolved
+
+
+def enforce_doctor_department(
+    user: dict | None,
+    specialty: str | None = None,
+    *,
+    allow_admin: bool = False,
+) -> str | None:
+    """Enforce clinician role & active-department access for assessments and XAI routes.
+
+    Unauthenticated fallback requests (used only by legacy unit/fixture tests
+    without an Authorization header) are passed through cleanly. Department assistants
+    are explicitly forbidden (403) from clinical predictions, assessments, and feedback.
+    """
+    if user is None or user.get("is_fallback"):
+        if get_settings().is_production:
+            raise UnauthorizedError("Authentication is required.")
+        return None
+
+    role = (user.get("role") or "").lower()
+    if role == "assistant":
+        raise ForbiddenError(
+            "Department assistants manage patient intake only and cannot run assessments, "
+            "predictions, or submit clinician feedback."
+        )
+    if role == "admin":
+        if allow_admin:
+            return None
+        raise ForbiddenError(
+            "Administrator accounts are separate from clinical workspaces."
+        )
+
+    if not user.get("department_confirmed", True):
+        raise ForbiddenError(
+            "Department confirmation required before accessing clinical workspaces."
+        )
+
+    active_department = (user.get("department") or "").strip().lower()
+    if not active_department:
+        raise ForbiddenError("No clinical department is assigned to this account.")
+
+    if specialty is not None and specialty.strip().lower() != active_department:
+        raise ForbiddenError(
+            f"Access restricted: your active department is '{active_department}', "
+            f"not '{specialty.strip().lower()}'."
+        )
+
+    return active_department
+
+
+def enforce_patient_department(
+    user: dict | None,
+    target_department: str | None = None,
+    *,
+    allow_admin: bool = True,
+) -> str | None:
+    """Enforce server-side department isolation for patient intake & report APIs.
+
+    Allows authenticated confirmed doctors and assigned assistants within their own
+    server-side department; admins retain oversight access when ``allow_admin=True``;
+    unauthenticated fixture fallback calls pass through for legacy tests.
+    """
+    if user is None or user.get("is_fallback"):
+        if get_settings().is_production:
+            raise UnauthorizedError("Authentication is required.")
+        return None
+
+    role = (user.get("role") or "").lower()
+    if role == "admin":
+        if allow_admin:
+            return None
+        raise ForbiddenError("Administrator accounts cannot submit clinical patient data.")
+    if role not in {"doctor", "clinician", "assistant"}:
+        raise ForbiddenError("Clinical staff or assistant credentials required.")
+
+    if role in {"doctor", "clinician"} and not user.get("department_confirmed", True):
+        raise ForbiddenError(
+            "Department confirmation required before accessing patient records."
+        )
+
+    active_department = (user.get("department") or "").strip().lower()
+    if not active_department:
+        raise ForbiddenError("No clinical department is assigned to this account.")
+
+    if target_department is not None:
+        normalized_target = target_department.strip().lower()
+        if normalized_target != active_department:
+            raise ForbiddenError(
+                f"Access restricted: your account is assigned to '{active_department}' "
+                f"and cannot access '{normalized_target or 'unassigned'}' department patients."
+            )
+
+    return active_department
 
 
 async def get_authenticated_reviewer(
@@ -89,6 +237,10 @@ async def get_authenticated_reviewer(
         required=True,
     )
     assert reviewer is not None
+    if (reviewer.get("role") or "").lower() not in {"doctor", "clinician", "admin"}:
+        raise ForbiddenError(
+            "Clinician reviewer privileges required; department assistants cannot submit clinician feedback."
+        )
     return reviewer
 
 

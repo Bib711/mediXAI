@@ -1,0 +1,8 @@
+# Separate training-only dependencies for Kaggle GPU notebooks (NOT merged into API .venv).
+# PyTorch/CUDA and NumPy are pre-installed on Kaggle — do NOT downgrade them.
+wfdb>=4.1.2,<5.0.0
+scipy>=1.11.0
+scikit-learn>=1.4.0
+pandas>=2.1.0
+matplotlib>=3.8.0
+tqdm>=4.66.0

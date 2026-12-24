@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   CheckCircle2,
   ClipboardCheck,
+  ClipboardPlus,
   Database,
   Edit3,
   Layers,
@@ -9,14 +10,21 @@ import {
   Lock,
   Search,
   ShieldCheck,
+  Stethoscope,
   Trash2,
+  UserPlus,
   Users,
   XCircle,
 } from "lucide-react";
 import {
+  useAdminAssistants,
+  useAdminDoctors,
   useAdminPatients,
   useAdminReviews,
   useAdminTrainingData,
+  useAssignAssistantDepartment,
+  useCreateAdminAssistant,
+  useCreateAdminDoctor,
   useDeleteAdminPatient,
   useSpecialties,
   useSpecialtyMetadata,
@@ -25,6 +33,7 @@ import {
 } from "../hooks/useApi";
 import { PageHeader } from "../components/common/PageHeader";
 import { LoadingState } from "../components/common/LoadingState";
+import { PasswordInput } from "../components/common/PasswordInput";
 import { ErrorState } from "../components/common/ErrorState";
 import { EmptyState } from "../components/common/EmptyState";
 import { SpecialtyIcon } from "../components/common/SpecialtyIcon";
@@ -143,12 +152,49 @@ function AdminModelSummaryCard({
 }
 
 export function AdminPage() {
-  const [activeTab, setActiveTab] = useState<"reviews" | "training" | "models" | "patients">(
-    "reviews"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "reviews" | "doctors" | "assistants" | "training" | "models" | "patients"
+  >("reviews");
   const [specialtyFilter, setSpecialtyFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [patientSearch, setPatientSearch] = useState<string>("");
+  const [doctorForm, setDoctorForm] = useState<{
+    name: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+    department: string;
+    additionalDepartments: string[];
+    registration_number: string;
+  }>({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    department: "cardiology",
+    additionalDepartments: [],
+    registration_number: "",
+  });
+  const [doctorSuccessMsg, setDoctorSuccessMsg] = useState<string | null>(null);
+  const [doctorValidationError, setDoctorValidationError] = useState<string | null>(null);
+  const [assistantForm, setAssistantForm] = useState<{
+    name: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+    department: string;
+    registration_number: string;
+  }>({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    department: "pulmonology",
+    registration_number: "",
+  });
+  const [assistantDeptDrafts, setAssistantDeptDrafts] = useState<Record<string, string>>({});
+  const [assistantSuccessMsg, setAssistantSuccessMsg] = useState<string | null>(null);
+  const [assistantErrorMsg, setAssistantErrorMsg] = useState<string | null>(null);
   const [editingPatientId, setEditingPatientId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<{
@@ -180,8 +226,166 @@ export function AdminPage() {
     refetch: refetchPatients,
   } = useAdminPatients(patientSearch);
   const verifyReview = useVerifyAdminReview();
+  const {
+    data: doctorsRes,
+    isLoading: loadingDoctors,
+    isError: doctorsErr,
+    error: doctorsErrObj,
+    refetch: refetchDoctors,
+  } = useAdminDoctors();
+  const createDoctor = useCreateAdminDoctor();
+  const {
+    data: assistantsRes,
+    isLoading: loadingAssistants,
+    isError: assistantsErr,
+    error: assistantsErrObj,
+    refetch: refetchAssistants,
+  } = useAdminAssistants();
+  const createAssistant = useCreateAdminAssistant();
+  const assignAssistantDept = useAssignAssistantDepartment();
   const updatePatient = useUpdateAdminPatient();
   const deletePatient = useDeleteAdminPatient();
+
+  const doctors = doctorsRes?.data ?? [];
+  const assistants = assistantsRes?.data ?? [];
+  const enabledDepartments =
+    doctorsRes?.enabled_departments && doctorsRes.enabled_departments.length > 0
+      ? doctorsRes.enabled_departments
+      : assistantsRes?.enabled_departments && assistantsRes.enabled_departments.length > 0
+      ? assistantsRes.enabled_departments
+      : ["cardiology"];
+
+  const handleCreateAssistant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAssistantErrorMsg(null);
+    setAssistantSuccessMsg(null);
+    if (!assistantForm.name.trim()) {
+      setAssistantErrorMsg("Assistant full name is required.");
+      return;
+    }
+    if (!assistantForm.email.trim()) {
+      setAssistantErrorMsg("Assistant email address is required.");
+      return;
+    }
+    if (!assistantForm.department) {
+      setAssistantErrorMsg("Please select an active department.");
+      return;
+    }
+    if (assistantForm.password.length < 6) {
+      setAssistantErrorMsg("Password must be at least 6 characters.");
+      return;
+    }
+    if (assistantForm.password !== assistantForm.confirmPassword) {
+      setAssistantErrorMsg("Passwords do not match.");
+      return;
+    }
+    try {
+      const res = await createAssistant.mutateAsync({
+        name: assistantForm.name.trim(),
+        email: assistantForm.email.trim(),
+        password: assistantForm.password,
+        department: assistantForm.department,
+        registration_number: assistantForm.registration_number.trim() || undefined,
+      });
+      setAssistantSuccessMsg(
+        `Added assistant ${res.data.name} (${res.data.email}) assigned to ${getSpecialtyMeta(res.data.department ?? assistantForm.department).label}.`
+      );
+      setAssistantForm({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+        department: enabledDepartments.includes("pulmonology")
+          ? "pulmonology"
+          : enabledDepartments[0] ?? "cardiology",
+        registration_number: "",
+      });
+    } catch (err) {
+      setAssistantErrorMsg(
+        err instanceof Error ? err.message : "Failed to create department assistant account."
+      );
+    }
+  };
+
+  const handleReassignAssistant = async (userId: string, name: string, nextDept: string) => {
+    setAssistantErrorMsg(null);
+    setAssistantSuccessMsg(null);
+    try {
+      const res = await assignAssistantDept.mutateAsync({ userId, department: nextDept });
+      const newLabel = getSpecialtyMeta(res.data.department ?? nextDept).label;
+      setAssistantSuccessMsg(
+        `Reassigned ${name} to ${newLabel}. Access to previous department is revoked.`
+      );
+    } catch (err) {
+      setAssistantErrorMsg(
+        err instanceof Error ? err.message : "Failed to reassign assistant department."
+      );
+    }
+  };
+
+  const toggleAdditionalDepartment = (dept: string) => {
+    setDoctorForm((prev) => ({
+      ...prev,
+      additionalDepartments: prev.additionalDepartments.includes(dept)
+        ? prev.additionalDepartments.filter((d) => d !== dept)
+        : [...prev.additionalDepartments, dept],
+    }));
+  };
+
+  const handleCreateDoctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDoctorValidationError(null);
+    setDoctorSuccessMsg(null);
+    if (!doctorForm.name.trim()) {
+      setDoctorValidationError("Doctor full name is required.");
+      return;
+    }
+    if (!doctorForm.email.trim()) {
+      setDoctorValidationError("Doctor email address is required.");
+      return;
+    }
+    if (!doctorForm.department) {
+      setDoctorValidationError("Please assign a valid clinical department.");
+      return;
+    }
+    if (doctorForm.password.length < 6) {
+      setDoctorValidationError("Password must be at least 6 characters.");
+      return;
+    }
+    if (doctorForm.password !== doctorForm.confirmPassword) {
+      setDoctorValidationError("Passwords do not match.");
+      return;
+    }
+    const authList = Array.from(
+      new Set([doctorForm.department, ...doctorForm.additionalDepartments])
+    );
+    try {
+      const res = await createDoctor.mutateAsync({
+        name: doctorForm.name.trim(),
+        email: doctorForm.email.trim(),
+        password: doctorForm.password,
+        department: doctorForm.department,
+        authorized_departments: authList,
+        registration_number: doctorForm.registration_number.trim() || undefined,
+      });
+      setDoctorSuccessMsg(
+        `Added ${res.data.name} (${res.data.email}) to ${res.data.department}. First sign-in confirmation required.`
+      );
+      setDoctorForm({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+        department: enabledDepartments[0] ?? "cardiology",
+        additionalDepartments: [],
+        registration_number: "",
+      });
+    } catch (err) {
+      setDoctorValidationError(
+        err instanceof Error ? err.message : "Failed to create doctor account."
+      );
+    }
+  };
 
   const startEditingPatient = (p: Patient) => {
     setConfirmDeleteId(null);
@@ -301,7 +505,8 @@ export function AdminPage() {
           </p>
           <p className="mt-1 text-xs font-mono text-foreground">
             Cardiology: {trainingData?.summary.cardiology_count ?? 0} · Pulmonology:{" "}
-            {trainingData?.summary.pulmonology_count ?? 0}
+            {trainingData?.summary.pulmonology_count ?? 0} · Osteology:{" "}
+            {trainingData?.summary.osteology_count ?? 0}
           </p>
         </div>
       </div>
@@ -319,6 +524,30 @@ export function AdminPage() {
         >
           <ClipboardCheck size={14} />
           <span>Doctor Reviews ({reviews.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("doctors")}
+          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors ${
+            activeTab === "doctors"
+              ? "bg-muted text-foreground border border-border"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <Stethoscope size={14} />
+          <span>Doctors ({doctors.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("assistants")}
+          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors ${
+            activeTab === "assistants"
+              ? "bg-muted text-foreground border border-border"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <ClipboardPlus size={14} />
+          <span>Assistants ({assistants.length})</span>
         </button>
         <button
           type="button"
@@ -371,6 +600,7 @@ export function AdminPage() {
               <option value="">All Specialties</option>
               <option value="cardiology">Cardiology</option>
               <option value="pulmonology">Pulmonology</option>
+              <option value="osteology">Osteology</option>
             </select>
             <select
               aria-label="Filter reviews by status"
@@ -395,8 +625,8 @@ export function AdminPage() {
             />
           ) : reviews.length === 0 ? (
             <EmptyState title="No clinician reviews recorded yet">
-              Reviews submitted by clinicians in Cardiology or Pulmonology will appear here without
-              patient identifiers.
+              Reviews submitted by clinicians in Cardiology, Pulmonology, or Osteology will appear
+              here without patient identifiers.
             </EmptyState>
           ) : (
             <div className="space-y-3">
@@ -884,6 +1114,510 @@ export function AdminPage() {
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {activeTab === "doctors" && (
+        <div className="space-y-6">
+          {/* Add Doctor Form */}
+          <div className="surface-card p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <UserPlus size={15} />
+                  Add Doctor
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Provision clinician credentials and assign an active clinical department. New
+                  doctors confirm or choose from authorized departments on first sign-in.
+                </p>
+              </div>
+            </div>
+
+            {doctorValidationError && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-500/40 bg-red-950/30 px-3 py-2 text-xs text-red-200"
+              >
+                {doctorValidationError}
+              </div>
+            )}
+
+            {doctorSuccessMsg && (
+              <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/25 px-3 py-2 text-xs text-emerald-200">
+                {doctorSuccessMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateDoctor} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="doc-name" className="block text-xs font-medium mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    id="doc-name"
+                    type="text"
+                    required
+                    value={doctorForm.name}
+                    onChange={(e) => setDoctorForm({ ...doctorForm, name: e.target.value })}
+                    placeholder="Dr. Priya Nair"
+                    className="clinical-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="doc-email" className="block text-xs font-medium mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    id="doc-email"
+                    type="email"
+                    required
+                    value={doctorForm.email}
+                    onChange={(e) => setDoctorForm({ ...doctorForm, email: e.target.value })}
+                    placeholder="priya.nair@medixai.local"
+                    className="clinical-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="doc-dept" className="block text-xs font-medium mb-1">
+                    Assigned Department
+                  </label>
+                  <select
+                    id="doc-dept"
+                    required
+                    value={doctorForm.department}
+                    onChange={(e) =>
+                      setDoctorForm({ ...doctorForm, department: e.target.value })
+                    }
+                    className="clinical-input"
+                  >
+                    {enabledDepartments.map((dept) => (
+                      <option key={dept} value={dept}>
+                        {getSpecialtyMeta(dept).label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="doc-reg" className="block text-xs font-medium mb-1">
+                    Registration Number <span className="text-muted-foreground">(Optional)</span>
+                  </label>
+                  <input
+                    id="doc-reg"
+                    type="text"
+                    value={doctorForm.registration_number}
+                    onChange={(e) =>
+                      setDoctorForm({ ...doctorForm, registration_number: e.target.value })
+                    }
+                    placeholder="MED-REG-1042"
+                    className="clinical-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="doc-password" className="block text-xs font-medium mb-1">
+                    Initial Password
+                  </label>
+                  <PasswordInput
+                    id="doc-password"
+                    required
+                    minLength={6}
+                    value={doctorForm.password}
+                    onChange={(e) =>
+                      setDoctorForm({ ...doctorForm, password: e.target.value })
+                    }
+                    placeholder="Minimum 6 characters"
+                    className="clinical-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="doc-confirm-password" className="block text-xs font-medium mb-1">
+                    Confirm Password
+                  </label>
+                  <PasswordInput
+                    id="doc-confirm-password"
+                    required
+                    minLength={6}
+                    value={doctorForm.confirmPassword}
+                    onChange={(e) =>
+                      setDoctorForm({ ...doctorForm, confirmPassword: e.target.value })
+                    }
+                    placeholder="Re-enter password"
+                    className="clinical-input"
+                  />
+                </div>
+                {enabledDepartments.length > 1 && (
+                  <div>
+                    <span className="block text-xs font-medium mb-1">
+                      Additional Authorized Departments
+                    </span>
+                    <div className="flex flex-wrap gap-2 pt-1.5">
+                      {enabledDepartments
+                        .filter((d) => d !== doctorForm.department)
+                        .map((dept) => (
+                          <label
+                            key={dept}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={doctorForm.additionalDepartments.includes(dept)}
+                              onChange={() => toggleAdditionalDepartment(dept)}
+                            />
+                            <span>{getSpecialtyMeta(dept).label}</span>
+                          </label>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end">
+                <button
+                  type="submit"
+                  disabled={createDoctor.isPending}
+                  className="btn-primary px-4 py-2 text-xs font-semibold"
+                >
+                  {createDoctor.isPending ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      Creating Doctor...
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus size={14} />
+                      Add Doctor Account
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Doctor List */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              Registered Clinicians ({doctors.length})
+            </h3>
+            {loadingDoctors ? (
+              <LoadingState text="Loading doctor accounts..." />
+            ) : doctorsErr ? (
+              <ErrorState
+                title="Unable to load doctors"
+                message={doctorsErrObj?.message || "Failed to load Admin doctors list."}
+                onRetry={() => refetchDoctors()}
+              />
+            ) : doctors.length === 0 ? (
+              <EmptyState title="No doctor accounts registered">
+                Use the Add Doctor form above to create department-scoped doctor accounts.
+              </EmptyState>
+            ) : (
+              <div className="space-y-2.5">
+                {doctors.map((doc) => {
+                  const deptLabel = doc.department
+                    ? getSpecialtyMeta(doc.department).label
+                    : "Unassigned";
+                  const authList = doc.authorized_departments ?? [];
+                  return (
+                    <div
+                      key={doc.user_id}
+                      className="surface-card p-4 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-foreground">
+                            {doc.name}
+                          </span>
+                          <span className="rounded border border-border bg-muted px-2 py-0.5 text-[10px] font-mono uppercase text-foreground">
+                            {deptLabel}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-mono uppercase border ${
+                              doc.is_active
+                                ? "border-emerald-500/35 bg-emerald-950/30 text-emerald-300"
+                                : "border-red-500/35 bg-red-950/30 text-red-300"
+                            }`}
+                          >
+                            {doc.is_active ? "Active" : "Inactive"}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-mono border ${
+                              doc.department_confirmed !== false
+                                ? "border-border bg-card text-muted-foreground"
+                                : "border-amber-500/40 bg-amber-950/30 text-amber-300"
+                            }`}
+                          >
+                            {doc.department_confirmed !== false
+                              ? "Department Confirmed"
+                              : "Pending First Sign-In"}
+                          </span>
+                        </div>
+                        <p className="text-xs font-mono text-muted-foreground">
+                          {doc.email}
+                          {doc.registration_number ? ` · Reg # ${doc.registration_number}` : ""}
+                          {authList.length > 1
+                            ? ` · Authorized: ${authList
+                                .map((d) => getSpecialtyMeta(d).label)
+                                .join(", ")}`
+                            : ""}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "assistants" && (
+        <div className="space-y-6">
+          {/* Add Assistant Form */}
+          <div className="surface-card p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <UserPlus size={15} />
+                  Add Department Assistant
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Create department-scoped assistant credentials for Patient Intake only. Assistants
+                  cannot run clinical assessments or view other departments' patients.
+                </p>
+              </div>
+            </div>
+
+            {assistantErrorMsg && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-500/40 bg-red-950/30 px-3 py-2 text-xs text-red-200"
+              >
+                {assistantErrorMsg}
+              </div>
+            )}
+
+            {assistantSuccessMsg && (
+              <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/25 px-3 py-2 text-xs text-emerald-200">
+                {assistantSuccessMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateAssistant} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="asst-name" className="block text-xs font-medium mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    id="asst-name"
+                    type="text"
+                    required
+                    value={assistantForm.name}
+                    onChange={(e) => setAssistantForm({ ...assistantForm, name: e.target.value })}
+                    placeholder="Maya Intake"
+                    className="clinical-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="asst-email" className="block text-xs font-medium mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    id="asst-email"
+                    type="email"
+                    required
+                    value={assistantForm.email}
+                    onChange={(e) => setAssistantForm({ ...assistantForm, email: e.target.value })}
+                    placeholder="maya.intake@medixai.local"
+                    className="clinical-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="asst-dept" className="block text-xs font-medium mb-1">
+                    Assigned Department
+                  </label>
+                  <select
+                    id="asst-dept"
+                    required
+                    value={assistantForm.department}
+                    onChange={(e) =>
+                      setAssistantForm({ ...assistantForm, department: e.target.value })
+                    }
+                    className="clinical-input"
+                  >
+                    {enabledDepartments.map((dept) => (
+                      <option key={dept} value={dept}>
+                        {getSpecialtyMeta(dept).label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="asst-reg" className="block text-xs font-medium mb-1">
+                    Staff / ID Number <span className="text-muted-foreground">(Optional)</span>
+                  </label>
+                  <input
+                    id="asst-reg"
+                    type="text"
+                    value={assistantForm.registration_number}
+                    onChange={(e) =>
+                      setAssistantForm({
+                        ...assistantForm,
+                        registration_number: e.target.value,
+                      })
+                    }
+                    placeholder="AST-PULM-101"
+                    className="clinical-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="asst-password" className="block text-xs font-medium mb-1">
+                    Initial Password
+                  </label>
+                  <PasswordInput
+                    id="asst-password"
+                    required
+                    minLength={6}
+                    value={assistantForm.password}
+                    onChange={(e) =>
+                      setAssistantForm({ ...assistantForm, password: e.target.value })
+                    }
+                    placeholder="Minimum 6 characters"
+                    className="clinical-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="asst-confirm-password" className="block text-xs font-medium mb-1">
+                    Confirm Password
+                  </label>
+                  <PasswordInput
+                    id="asst-confirm-password"
+                    required
+                    minLength={6}
+                    value={assistantForm.confirmPassword}
+                    onChange={(e) =>
+                      setAssistantForm({ ...assistantForm, confirmPassword: e.target.value })
+                    }
+                    placeholder="Re-enter password"
+                    className="clinical-input"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end">
+                <button
+                  type="submit"
+                  disabled={createAssistant.isPending}
+                  className="btn-primary px-4 py-2 text-xs font-semibold"
+                >
+                  {createAssistant.isPending ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      Creating Assistant...
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus size={14} />
+                      Add Assistant Account
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Existing Assistants & Department Reassignment */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              Registered Department Assistants ({assistants.length})
+            </h3>
+            {loadingAssistants ? (
+              <LoadingState text="Loading department assistants..." />
+            ) : assistantsErr ? (
+              <ErrorState
+                title="Unable to load assistants"
+                message={assistantsErrObj?.message || "Failed to load Admin assistants list."}
+                onRetry={() => refetchAssistants()}
+              />
+            ) : assistants.length === 0 ? (
+              <EmptyState title="No department assistants registered yet">
+                Use the Add Department Assistant form above to provision intake accounts and
+                assign them to active departments.
+              </EmptyState>
+            ) : (
+              <div className="space-y-2.5">
+                {assistants.map((asst) => {
+                  const currentDept = (asst.department ?? "cardiology").toLowerCase();
+                  const deptLabel = getSpecialtyMeta(currentDept).label;
+                  const draftDept = assistantDeptDrafts[asst.user_id] ?? currentDept;
+                  return (
+                    <div
+                      key={asst.user_id}
+                      data-testid={`assistant-row-${asst.email}`}
+                      className="surface-card p-4 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-foreground">
+                            {asst.name}
+                          </span>
+                          <span className="rounded border border-border bg-muted px-2 py-0.5 text-[10px] font-mono uppercase text-foreground">
+                            {deptLabel}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-mono uppercase border ${
+                              asst.is_active
+                                ? "border-emerald-500/35 bg-emerald-950/30 text-emerald-300"
+                                : "border-red-500/35 bg-red-950/30 text-red-300"
+                            }`}
+                          >
+                            {asst.is_active ? "Active" : "Inactive"}
+                          </span>
+                        </div>
+                        <p className="text-xs font-mono text-muted-foreground">
+                          {asst.email}
+                          {asst.registration_number ? ` · ID # ${asst.registration_number}` : ""}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <select
+                          aria-label={`Department assignment for ${asst.name}`}
+                          value={draftDept}
+                          onChange={(e) =>
+                            setAssistantDeptDrafts((prev) => ({
+                              ...prev,
+                              [asst.user_id]: e.target.value,
+                            }))
+                          }
+                          className="clinical-input w-40 py-1.5 text-xs"
+                        >
+                          {enabledDepartments.map((dept) => (
+                            <option key={dept} value={dept}>
+                              {getSpecialtyMeta(dept).label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={
+                            assignAssistantDept.isPending || draftDept === currentDept
+                          }
+                          onClick={() =>
+                            handleReassignAssistant(asst.user_id, asst.name, draftDept)
+                          }
+                          className="btn-secondary px-3 py-1.5 text-xs disabled:opacity-50"
+                        >
+                          {draftDept === currentDept ? "Assigned" : "Reassign Department"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

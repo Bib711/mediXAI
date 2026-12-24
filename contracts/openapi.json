@@ -31,8 +31,8 @@
         "tags": [
           "authentication"
         ],
-        "summary": "Register a new user",
-        "description": "Register a new doctor or admin user.",
+        "summary": "Register a new user (Admin only)",
+        "description": "Create a new doctor or admin user. Requires administrator authentication.",
         "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
           "content": {
@@ -112,6 +112,72 @@
         }
       }
     },
+    "/api/v1/auth/confirm-department": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Confirm or select doctor active department on setup",
+        "description": "Confirm assigned department or select an authorized department for the signed-in doctor.",
+        "operationId": "confirm_department_api_v1_auth_confirm_department_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDepartmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Confirm Department Api V1 Auth Confirm Department Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/demo-accounts": {
+      "get": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Get labeled demo login credentials in demo mode",
+        "description": "Return seeded per-department demo logins strictly when demo mode is enabled.",
+        "operationId": "get_demo_accounts_api_v1_auth_demo_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Demo Accounts Api V1 Auth Demo Accounts Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "tags": [
@@ -141,7 +207,7 @@
           "patients"
         ],
         "summary": "Create a patient record",
-        "description": "Create a new patient record.",
+        "description": "Create a new patient record within the caller's server-assigned department.",
         "operationId": "create_patient_api_v1_patients_post",
         "requestBody": {
           "required": true,
@@ -182,7 +248,7 @@
           "patients"
         ],
         "summary": "List patients",
-        "description": "List patients with optional search and pagination.",
+        "description": "List patients scoped to the authenticated doctor or assistant's department.",
         "operationId": "list_patients_api_v1_patients_get",
         "parameters": [
           {
@@ -202,6 +268,24 @@
               "title": "Search"
             },
             "description": "Search by name or code"
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional department filter",
+              "title": "Department"
+            },
+            "description": "Optional department filter"
           },
           {
             "name": "limit",
@@ -258,7 +342,7 @@
           "patients"
         ],
         "summary": "Get patient detail",
-        "description": "Get a single patient by ID.",
+        "description": "Get a single patient by ID (restricted to caller's server-assigned department).",
         "operationId": "get_patient_api_v1_patients__patient_id__get",
         "parameters": [
           {
@@ -300,7 +384,7 @@
           "patients"
         ],
         "summary": "Update patient",
-        "description": "Update patient details.",
+        "description": "Update patient details (restricted to caller's server-assigned department).",
         "operationId": "update_patient_api_v1_patients__patient_id__put",
         "parameters": [
           {
@@ -348,13 +432,601 @@
         }
       }
     },
+    "/api/v1/patients/{patient_id}/reports": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "List intake reports attached to a patient",
+        "description": "List intake-attached reports/scans for a patient (scoped by department).",
+        "operationId": "list_patient_reports_api_v1_patients__patient_id__reports_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response List Patient Reports Api V1 Patients  Patient Id  Reports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Save reviewed extracted reports and fields to patient intake",
+        "description": "Persist reviewed extracted reports & confirmed clinical parameters to a patient.",
+        "operationId": "save_patient_extracted_reports_api_v1_patients__patient_id__reports_post",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientExtractedReportSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Save Patient Extracted Reports Api V1 Patients  Patient Id  Reports Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patient_id}/reports/upload": {
+      "post": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Upload and attach a patient intake report or chest X-ray without running prediction",
+        "description": "Upload a department-validated report or X-ray for patient intake without triggering assessment.",
+        "operationId": "upload_patient_intake_report_api_v1_patients__patient_id__reports_upload_post",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_patient_intake_report_api_v1_patients__patient_id__reports_upload_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Upload Patient Intake Report Api V1 Patients  Patient Id  Reports Upload Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patient_id}/reports/{report_id}/file": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Download an attached patient intake image/file",
+        "description": "Return attached patient intake scan bytes strictly to authorized department staff.",
+        "operationId": "get_patient_report_file_api_v1_patients__patient_id__reports__report_id__file_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patient_id}/reports/{report_id}": {
+      "delete": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Delete an intake report from a patient",
+        "description": "Remove an intake report attachment within the caller's department.",
+        "operationId": "delete_patient_report_api_v1_patients__patient_id__reports__report_id__delete",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Delete Patient Report Api V1 Patients  Patient Id  Reports  Report Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/cardiology/ecg/metadata": {
+      "get": {
+        "tags": [
+          "cardiology-ecg"
+        ],
+        "summary": "Get Cardiology 12-lead ECG model metadata & Fold-10 evaluation",
+        "description": "Return verified ECG model config, frozen thresholds, calibration, and locked Fold-10 evaluation.",
+        "operationId": "get_cardiology_ecg_metadata_api_v1_specialties_cardiology_ecg_metadata_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Cardiology Ecg Metadata Api V1 Specialties Cardiology Ecg Metadata Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/cardiology/ecg/evaluation/{plot_name}": {
+      "get": {
+        "tags": [
+          "cardiology-ecg"
+        ],
+        "summary": "Get Cardiology ECG Fold-10 evaluation plot",
+        "description": "Serve allow-listed evaluation PNGs generated strictly from locked PTB-XL Fold-10.",
+        "operationId": "get_cardiology_ecg_plot_api_v1_specialties_cardiology_ecg_evaluation__plot_name__get",
+        "parameters": [
+          {
+            "name": "plot_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plot Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/cardiology/predict-ecg": {
+      "post": {
+        "tags": [
+          "cardiology-ecg"
+        ],
+        "summary": "Run local CPU 12-lead ECG multi-label inference (ephemeral waveforms; optional patient link)",
+        "description": "Validate and infer 14 ECG waveform findings strictly on local CPU without storing raw waveforms.",
+        "operationId": "predict_cardiology_ecg_api_v1_specialties_cardiology_predict_ecg_post",
+        "parameters": [
+          {
+            "name": "explain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include compact Integrated Gradients overlay.",
+              "default": false,
+              "title": "Explain"
+            },
+            "description": "Include compact Integrated Gradients overlay."
+          },
+          {
+            "name": "explain_label",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional label ID for IG attribution.",
+              "title": "Explain Label"
+            },
+            "description": "Optional label ID for IG attribution."
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional Cardiology patient ID to persist structured scores (never raw waveforms).",
+              "title": "Patient Id"
+            },
+            "description": "Optional Cardiology patient ID to persist structured scores (never raw waveforms)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_predict_cardiology_ecg_api_v1_specialties_cardiology_predict_ecg_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Predict Cardiology Ecg Api V1 Specialties Cardiology Predict Ecg Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/cardiology/reconcile": {
+      "post": {
+        "tags": [
+          "cardiology-reconciliation"
+        ],
+        "summary": "Compute side-by-side RF + ECG reconciliation state (no combined score)",
+        "description": "Compare existing Cardiology RF and ECG assessments via the versioned rule engine.",
+        "operationId": "compute_cardiology_reconciliation_api_v1_specialties_cardiology_reconcile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Compute Cardiology Reconciliation Api V1 Specialties Cardiology Reconcile Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/cardiology/reviews": {
+      "post": {
+        "tags": [
+          "cardiology-reconciliation"
+        ],
+        "summary": "Save clinician reconciliation resolution for Cardiology RF + ECG evidence",
+        "description": "Persist clinician reconciliation decision with review_status='pending'.",
+        "operationId": "create_cardiology_review_api_v1_specialties_cardiology_reviews_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCardiologyReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Create Cardiology Review Api V1 Specialties Cardiology Reviews Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cardiology-reconciliation"
+        ],
+        "summary": "List saved Cardiology RF + ECG reconciliation reviews",
+        "description": "List saved reconciliation reviews for Cardiology doctors or admins.",
+        "operationId": "list_cardiology_reviews_api_v1_specialties_cardiology_reviews_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response List Cardiology Reviews Api V1 Specialties Cardiology Reviews Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/cardiology/reviews/{review_id}": {
+      "get": {
+        "tags": [
+          "cardiology-reconciliation"
+        ],
+        "summary": "Get a single Cardiology reconciliation review",
+        "operationId": "get_cardiology_review_api_v1_specialties_cardiology_reviews__review_id__get",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Cardiology Review Api V1 Specialties Cardiology Reviews  Review Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/specialties": {
       "get": {
         "tags": [
           "specialties"
         ],
         "summary": "List available specialties",
-        "description": "Return all fixed departments with live active vs planned status.",
+        "description": "Return fixed/active departments, scoped to active department for signed-in doctors.",
         "operationId": "list_specialties_api_v1_specialties_get",
         "responses": {
           "200": {
@@ -546,6 +1218,180 @@
                 "schema": {
                   "type": "object",
                   "title": "Response Predict Api V1 Specialties  Name  Predict Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/osteology/predict-image": {
+      "post": {
+        "tags": [
+          "osteology"
+        ],
+        "summary": "Run Osteology limb X-ray inference (fracture, knee_oa, bone_tumor, or all)",
+        "description": "Validate and infer research scores + Grad-CAM/LIME for a limb or joint radiograph.",
+        "operationId": "predict_osteology_image_api_v1_specialties_osteology_predict_image_post",
+        "parameters": [
+          {
+            "name": "task",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Assessment task to run: 'fracture', 'knee_oa', 'bone_tumor', or 'all'.",
+              "default": "fracture",
+              "title": "Task"
+            },
+            "description": "Assessment task to run: 'fracture', 'knee_oa', 'bone_tumor', or 'all'."
+          },
+          {
+            "name": "explain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Compute Grad-CAM and superpixel LIME overlays.",
+              "default": true,
+              "title": "Explain"
+            },
+            "description": "Compute Grad-CAM and superpixel LIME overlays."
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional patient ID to save this Osteology assessment in the Doctor Portal.",
+              "title": "Patient Id"
+            },
+            "description": "Optional patient ID to save this Osteology assessment in the Doctor Portal."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_predict_osteology_image_api_v1_specialties_osteology_predict_image_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Predict Osteology Image Api V1 Specialties Osteology Predict Image Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/osteology/feedback": {
+      "post": {
+        "tags": [
+          "osteology"
+        ],
+        "summary": "Submit authenticated clinician review for an Osteology radiograph inference",
+        "description": "Persist clinician review bound server-side to the exact Osteology inference ticket.",
+        "operationId": "submit_osteology_feedback_api_v1_specialties_osteology_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OsteologyFeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Submit Osteology Feedback Api V1 Specialties Osteology Feedback Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/specialties/osteology/feedback/{review_id}": {
+      "get": {
+        "tags": [
+          "osteology"
+        ],
+        "summary": "Fetch recorded Osteology clinician review by opaque review ID",
+        "description": "Return the persisted clinician review for ``review_id`` (authenticated clinicians only).",
+        "operationId": "get_osteology_feedback_api_v1_specialties_osteology_feedback__review_id__get",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Osteology Feedback Api V1 Specialties Osteology Feedback  Review Id  Get"
                 }
               }
             }
@@ -850,7 +1696,7 @@
           "assessments"
         ],
         "summary": "List assessment history",
-        "description": "List assessments with optional filters and pagination.",
+        "description": "List assessments with optional filters and pagination (scoped to doctor's active department).",
         "operationId": "list_assessments_api_v1_assessments_get",
         "parameters": [
           {
@@ -1442,10 +2288,324 @@
           }
         }
       }
+    },
+    "/api/v1/admin/doctors": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List all doctor accounts and active clinical departments",
+        "description": "Return managed doctor accounts for the Admin Portal.",
+        "operationId": "list_admin_doctors_api_v1_admin_doctors_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response List Admin Doctors Api V1 Admin Doctors Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create a doctor account (Admin only)",
+        "description": "Create a doctor account assigned to a department with optional additional authorizations.",
+        "operationId": "create_admin_doctor_api_v1_admin_doctors_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateDoctorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Create Admin Doctor Api V1 Admin Doctors Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/assistants": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List all department assistant accounts",
+        "description": "Return managed department assistant accounts for the Admin Portal.",
+        "operationId": "list_admin_assistants_api_v1_admin_assistants_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response List Admin Assistants Api V1 Admin Assistants Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create a department assistant account (Admin only)",
+        "description": "Create a department assistant account assigned to an active department.",
+        "operationId": "create_admin_assistant_api_v1_admin_assistants_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateAssistantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Create Admin Assistant Api V1 Admin Assistants Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/assistants/{user_id}/department": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Assign or reassign a department assistant's department (Admin only)",
+        "description": "Assign or reassign an assistant account to a valid enabled clinical department.",
+        "operationId": "assign_assistant_department_api_v1_admin_assistants__user_id__department_put",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignDepartmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Assign Assistant Department Api V1 Admin Assistants  User Id  Department Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdminCreateAssistantRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 6,
+            "title": "Password"
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Department"
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password",
+          "department"
+        ],
+        "title": "AdminCreateAssistantRequest"
+      },
+      "AdminCreateDoctorRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 6,
+            "title": "Password"
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Department"
+          },
+          "authorized_departments": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorized Departments"
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password",
+          "department"
+        ],
+        "title": "AdminCreateDoctorRequest"
+      },
       "AdminVerifyRequest": {
         "properties": {
           "review_status": {
@@ -1488,6 +2648,21 @@
         "title": "AssessmentCreate",
         "description": "Input to create an assessment (prediction request)."
       },
+      "AssignDepartmentRequest": {
+        "properties": {
+          "department": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Department"
+          }
+        },
+        "type": "object",
+        "required": [
+          "department"
+        ],
+        "title": "AssignDepartmentRequest"
+      },
       "Body_extract_specialty_documents_api_v1_specialties__name__documents_extract_post": {
         "properties": {
           "files": {
@@ -1506,6 +2681,75 @@
         ],
         "title": "Body_extract_specialty_documents_api_v1_specialties__name__documents_extract_post"
       },
+      "Body_predict_cardiology_ecg_api_v1_specialties_cardiology_predict_ecg_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "type": "array",
+            "title": "Files",
+            "description": "WFDB pair (.hea + .dat) or a single self-describing 12-lead .csv file."
+          },
+          "sampling_rate_hz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sampling Rate Hz",
+            "description": "Required for CSV uploads (100\u20132000 Hz)."
+          },
+          "amplitude_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amplitude Unit",
+            "description": "Required for CSV uploads ('mv', 'uv', or 'v')."
+          },
+          "acquired_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquired At",
+            "description": "Optional ISO-8601 ECG acquisition timestamp for reconciliation gap check."
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "Body_predict_cardiology_ecg_api_v1_specialties_cardiology_predict_ecg_post"
+      },
+      "Body_predict_osteology_image_api_v1_specialties_osteology_predict_image_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File",
+            "description": "Limb/joint X-ray image file in JPEG (.jpg, .jpeg) or PNG (.png) format."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_predict_osteology_image_api_v1_specialties_osteology_predict_image_post"
+      },
       "Body_predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post": {
         "properties": {
           "file": {
@@ -1520,6 +2764,123 @@
           "file"
         ],
         "title": "Body_predict_pulmonology_image_api_v1_specialties_pulmonology_predict_image_post"
+      },
+      "Body_upload_patient_intake_report_api_v1_patients__patient_id__reports_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File",
+            "description": "Medical report PDF/image or chest X-ray JPEG/PNG."
+          },
+          "symptoms": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptoms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_patient_intake_report_api_v1_patients__patient_id__reports_upload_post"
+      },
+      "ConfirmDepartmentRequest": {
+        "properties": {
+          "department": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Department"
+          }
+        },
+        "type": "object",
+        "required": [
+          "department"
+        ],
+        "title": "ConfirmDepartmentRequest"
+      },
+      "CreateCardiologyReviewRequest": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "rf_assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rf Assessment Id"
+          },
+          "ecg_assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ecg Assessment Id"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "rf_consistent",
+              "ecg_consistent",
+              "both",
+              "neither",
+              "undecided"
+            ],
+            "title": "Resolution"
+          },
+          "clinician_first_mode": {
+            "type": "boolean",
+            "title": "Clinician First Mode",
+            "default": false
+          },
+          "pre_reveal_impression": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pre Reveal Impression"
+          },
+          "comments": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "resolution"
+        ],
+        "title": "CreateCardiologyReviewRequest"
       },
       "FeedbackRequest": {
         "properties": {
@@ -1622,6 +2983,52 @@
         ],
         "title": "LoginRequest"
       },
+      "OsteologyFeedbackRequest": {
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Review Id"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision",
+            "description": "accept | reject | correct"
+          },
+          "corrected_finding": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Finding"
+          },
+          "comments": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "review_id",
+          "decision"
+        ],
+        "title": "OsteologyFeedbackRequest",
+        "description": "Clinician review submission bound server-side to an opaque ``review_id``."
+      },
       "PatientCreate": {
         "properties": {
           "name": {
@@ -1696,6 +3103,17 @@
               }
             ],
             "title": "Medical History"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
           }
         },
         "type": "object",
@@ -1703,6 +3121,36 @@
           "name"
         ],
         "title": "PatientCreate"
+      },
+      "PatientExtractedReportSaveRequest": {
+        "properties": {
+          "specialty": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Specialty"
+          },
+          "documents": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Documents"
+          },
+          "confirmed_fields": {
+            "type": "object",
+            "title": "Confirmed Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "specialty",
+          "documents"
+        ],
+        "title": "PatientExtractedReportSaveRequest",
+        "description": "Reviewed document extraction batch and confirmed fields saved to patient intake."
       },
       "PatientUpdate": {
         "properties": {
@@ -1836,24 +3284,57 @@
         "title": "PulmonologyFeedbackRequest",
         "description": "Clinician review submission bound server-side to an opaque ``review_id``."
       },
+      "ReconcileRequest": {
+        "properties": {
+          "rf_assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rf Assessment Id"
+          },
+          "ecg_assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ecg Assessment Id"
+          }
+        },
+        "type": "object",
+        "title": "ReconcileRequest"
+      },
       "RegisterRequest": {
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
             "title": "Name"
           },
           "email": {
             "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
             "title": "Email"
           },
           "password": {
             "type": "string",
+            "maxLength": 128,
             "minLength": 6,
             "title": "Password"
           },
           "role": {
             "type": "string",
-            "pattern": "^(doctor|admin)$",
+            "pattern": "^(doctor|assistant|admin)$",
             "title": "Role",
             "default": "doctor"
           },
@@ -1867,6 +3348,32 @@
               }
             ],
             "title": "Department"
+          },
+          "authorized_departments": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorized Departments"
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number"
           },
           "phone": {
             "anyOf": [

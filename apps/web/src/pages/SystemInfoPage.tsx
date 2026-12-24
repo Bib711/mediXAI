@@ -66,7 +66,7 @@ export function SystemInfoPage() {
           <ul className="space-y-2.5 text-xs text-muted-foreground">
             <li className="flex items-start gap-2">
               <Lock size={14} className="mt-0.5 shrink-0" />
-              <span>Neurology (Brain MRI), Pulmonology (Chest X-ray), and Osteology (target condition TBD) modules.</span>
+              <span>Neurology (Brain MRI) module; Pulmonology (Chest X-ray), Cardiology (RF + 12-lead ECG), and Osteology (Fracture, Knee OA, Bone Tumor) research modules are active.</span>
             </li>
             <li className="flex items-start gap-2">
               <Lock size={14} className="mt-0.5 shrink-0" />

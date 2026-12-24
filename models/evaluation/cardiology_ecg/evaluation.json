@@ -1,0 +1,426 @@
+{
+  "specialty": "cardiology_ecg",
+  "model_version": "1.0.0-resnet1d18-cardio14",
+  "architecture": "resnet1d18",
+  "artifact_hash_sha256": "2ee0e4c137594034319a78d45babf9fcbbf489df8bde548b3d941acab34ae735",
+  "split_manifest_sha256": "563127f71c8afd75ac0c71b3c85e428042b482072188bac2aa694dd057a8870a",
+  "evaluated_at": "2026-12-22T17:29:40.751643+00:00",
+  "test_fold": 10,
+  "test_records": 2198,
+  "test_excluded_count": 0,
+  "test_excluded_records": [],
+  "test_unique_patients": 1904,
+  "calibration_method": "platt",
+  "release_status": "research_only",
+  "macro_metrics": {
+    "auroc": 0.9491,
+    "auprc": 0.7639,
+    "sensitivity": 0.7605,
+    "specificity": 0.9422,
+    "precision": 0.688,
+    "f1": 0.7138,
+    "brier_score": 0.0458,
+    "ece": 0.0123
+  },
+  "per_label_metrics": {
+    "NORM": {
+      "auroc": 0.9342,
+      "auprc": 0.9083,
+      "sensitivity": 0.9273,
+      "specificity": 0.7741,
+      "precision": 0.7678,
+      "f1": 0.8401,
+      "brier_score": 0.1016,
+      "ece": 0.0292,
+      "threshold": 0.36,
+      "positives": 963,
+      "negatives": 1195,
+      "masked": 40
+    },
+    "MI": {
+      "auroc": 0.8995,
+      "auprc": 0.7833,
+      "sensitivity": 0.7309,
+      "specificity": 0.8725,
+      "precision": 0.6623,
+      "f1": 0.6949,
+      "brier_score": 0.1053,
+      "ece": 0.0177,
+      "threshold": 0.36,
+      "positives": 550,
+      "negatives": 1608,
+      "masked": 40
+    },
+    "STTC": {
+      "auroc": 0.9265,
+      "auprc": 0.8113,
+      "sensitivity": 0.7428,
+      "specificity": 0.9059,
+      "precision": 0.7153,
+      "f1": 0.7288,
+      "brier_score": 0.0898,
+      "ece": 0.0162,
+      "threshold": 0.41,
+      "positives": 521,
+      "negatives": 1637,
+      "masked": 40
+    },
+    "CD": {
+      "auroc": 0.92,
+      "auprc": 0.8411,
+      "sensitivity": 0.7339,
+      "specificity": 0.9356,
+      "precision": 0.7728,
+      "f1": 0.7528,
+      "brier_score": 0.0807,
+      "ece": 0.0123,
+      "threshold": 0.4,
+      "positives": 496,
+      "negatives": 1662,
+      "masked": 40
+    },
+    "HYP": {
+      "auroc": 0.8319,
+      "auprc": 0.4728,
+      "sensitivity": 0.5802,
+      "specificity": 0.8703,
+      "precision": 0.3819,
+      "f1": 0.4606,
+      "brier_score": 0.0836,
+      "ece": 0.0188,
+      "threshold": 0.23,
+      "positives": 262,
+      "negatives": 1896,
+      "masked": 40
+    },
+    "AFIB": {
+      "auroc": 0.9854,
+      "auprc": 0.9177,
+      "sensitivity": 0.7961,
+      "specificity": 0.9932,
+      "precision": 0.8963,
+      "f1": 0.8432,
+      "brier_score": 0.0151,
+      "ece": 0.0061,
+      "threshold": 0.54,
+      "positives": 152,
+      "negatives": 2046,
+      "masked": 0
+    },
+    "STACH": {
+      "auroc": 0.9919,
+      "auprc": 0.866,
+      "sensitivity": 0.878,
+      "specificity": 0.9934,
+      "precision": 0.8372,
+      "f1": 0.8571,
+      "brier_score": 0.0087,
+      "ece": 0.0062,
+      "threshold": 0.35,
+      "positives": 82,
+      "negatives": 2116,
+      "masked": 0
+    },
+    "SBRAD": {
+      "auroc": 0.9666,
+      "auprc": 0.6043,
+      "sensitivity": 0.4375,
+      "specificity": 0.9934,
+      "precision": 0.6667,
+      "f1": 0.5283,
+      "brier_score": 0.0175,
+      "ece": 0.0075,
+      "threshold": 0.32,
+      "positives": 64,
+      "negatives": 2134,
+      "masked": 0
+    },
+    "LAFB": {
+      "auroc": 0.9839,
+      "auprc": 0.8354,
+      "sensitivity": 0.8519,
+      "specificity": 0.9691,
+      "precision": 0.6866,
+      "f1": 0.7603,
+      "brier_score": 0.0257,
+      "ece": 0.011,
+      "threshold": 0.28,
+      "positives": 162,
+      "negatives": 2036,
+      "masked": 0
+    },
+    "1AVB": {
+      "auroc": 0.9709,
+      "auprc": 0.5594,
+      "sensitivity": 0.7342,
+      "specificity": 0.9594,
+      "precision": 0.4028,
+      "f1": 0.5202,
+      "brier_score": 0.0226,
+      "ece": 0.005,
+      "threshold": 0.16,
+      "positives": 79,
+      "negatives": 2119,
+      "masked": 0
+    },
+    "CRBBB": {
+      "auroc": 0.9978,
+      "auprc": 0.9242,
+      "sensitivity": 0.9815,
+      "specificity": 0.9916,
+      "precision": 0.7465,
+      "f1": 0.848,
+      "brier_score": 0.0056,
+      "ece": 0.0049,
+      "threshold": 0.28,
+      "positives": 54,
+      "negatives": 2144,
+      "masked": 0
+    },
+    "CLBBB": {
+      "auroc": 0.9951,
+      "auprc": 0.8657,
+      "sensitivity": 0.8889,
+      "specificity": 0.9963,
+      "precision": 0.8571,
+      "f1": 0.8727,
+      "brier_score": 0.0057,
+      "ece": 0.006,
+      "threshold": 0.4,
+      "positives": 54,
+      "negatives": 2144,
+      "masked": 0
+    },
+    "LVH": {
+      "auroc": 0.8958,
+      "auprc": 0.5135,
+      "sensitivity": 0.4159,
+      "specificity": 0.9541,
+      "precision": 0.4944,
+      "f1": 0.4518,
+      "brier_score": 0.0636,
+      "ece": 0.0174,
+      "threshold": 0.38,
+      "positives": 214,
+      "negatives": 1984,
+      "masked": 0
+    },
+    "PVC": {
+      "auroc": 0.9877,
+      "auprc": 0.7913,
+      "sensitivity": 0.9474,
+      "specificity": 0.9822,
+      "precision": 0.7448,
+      "f1": 0.834,
+      "brier_score": 0.0159,
+      "ece": 0.0142,
+      "threshold": 0.11,
+      "positives": 114,
+      "negatives": 2084,
+      "masked": 0
+    }
+  },
+  "patient_cluster_bootstrap_95_ci": {
+    "n_resamples": 1000,
+    "cluster_key": "patient_id",
+    "macro_auroc": {
+      "ci_95_low": 0.945,
+      "ci_95_high": 0.9533
+    },
+    "macro_auprc": {
+      "ci_95_low": 0.7434,
+      "ci_95_high": 0.7842
+    },
+    "per_label_auroc": {
+      "NORM": {
+        "ci_95_low": 0.9242,
+        "ci_95_high": 0.9444
+      },
+      "MI": {
+        "ci_95_low": 0.884,
+        "ci_95_high": 0.9134
+      },
+      "STTC": {
+        "ci_95_low": 0.9141,
+        "ci_95_high": 0.9378
+      },
+      "CD": {
+        "ci_95_low": 0.9052,
+        "ci_95_high": 0.9353
+      },
+      "HYP": {
+        "ci_95_low": 0.8067,
+        "ci_95_high": 0.8574
+      },
+      "AFIB": {
+        "ci_95_low": 0.9712,
+        "ci_95_high": 0.9948
+      },
+      "STACH": {
+        "ci_95_low": 0.9829,
+        "ci_95_high": 0.9976
+      },
+      "SBRAD": {
+        "ci_95_low": 0.9483,
+        "ci_95_high": 0.9807
+      },
+      "LAFB": {
+        "ci_95_low": 0.9769,
+        "ci_95_high": 0.9891
+      },
+      "1AVB": {
+        "ci_95_low": 0.9607,
+        "ci_95_high": 0.9786
+      },
+      "CRBBB": {
+        "ci_95_low": 0.9955,
+        "ci_95_high": 0.9993
+      },
+      "CLBBB": {
+        "ci_95_low": 0.9884,
+        "ci_95_high": 0.999
+      },
+      "LVH": {
+        "ci_95_low": 0.8779,
+        "ci_95_high": 0.9127
+      },
+      "PVC": {
+        "ci_95_low": 0.9783,
+        "ci_95_high": 0.994
+      }
+    },
+    "per_label_auprc": {
+      "NORM": {
+        "ci_95_low": 0.8902,
+        "ci_95_high": 0.9261
+      },
+      "MI": {
+        "ci_95_low": 0.7502,
+        "ci_95_high": 0.8166
+      },
+      "STTC": {
+        "ci_95_low": 0.7745,
+        "ci_95_high": 0.841
+      },
+      "CD": {
+        "ci_95_low": 0.8132,
+        "ci_95_high": 0.8676
+      },
+      "HYP": {
+        "ci_95_low": 0.4074,
+        "ci_95_high": 0.5361
+      },
+      "AFIB": {
+        "ci_95_low": 0.8753,
+        "ci_95_high": 0.9504
+      },
+      "STACH": {
+        "ci_95_low": 0.7803,
+        "ci_95_high": 0.9427
+      },
+      "SBRAD": {
+        "ci_95_low": 0.4832,
+        "ci_95_high": 0.726
+      },
+      "LAFB": {
+        "ci_95_low": 0.7804,
+        "ci_95_high": 0.8821
+      },
+      "1AVB": {
+        "ci_95_low": 0.4347,
+        "ci_95_high": 0.6647
+      },
+      "CRBBB": {
+        "ci_95_low": 0.8538,
+        "ci_95_high": 0.9735
+      },
+      "CLBBB": {
+        "ci_95_low": 0.7647,
+        "ci_95_high": 0.9595
+      },
+      "LVH": {
+        "ci_95_low": 0.4406,
+        "ci_95_high": 0.5805
+      },
+      "PVC": {
+        "ci_95_low": 0.7034,
+        "ci_95_high": 0.8703
+      }
+    }
+  },
+  "robustness": {
+    "clean": {
+      "macro_auroc": 0.9491,
+      "macro_auprc": 0.7639,
+      "delta_auroc": 0.0,
+      "delta_auprc": 0.0
+    },
+    "gaussian_noise_0.2": {
+      "macro_auroc": 0.9483,
+      "macro_auprc": 0.7595,
+      "delta_auroc": -0.0008,
+      "delta_auprc": -0.0044
+    },
+    "baseline_wander_0.3hz": {
+      "macro_auroc": 0.9479,
+      "macro_auprc": 0.7589,
+      "delta_auroc": -0.0012,
+      "delta_auprc": -0.005
+    },
+    "single_lead_dropout": {
+      "macro_auroc": 0.9439,
+      "macro_auprc": 0.7455,
+      "delta_auroc": -0.0052,
+      "delta_auprc": -0.0184
+    },
+    "amplitude_scale_0.75": {
+      "macro_auroc": 0.9471,
+      "macro_auprc": 0.7582,
+      "delta_auroc": -0.002,
+      "delta_auprc": -0.0057
+    },
+    "amplitude_scale_1.25": {
+      "macro_auroc": 0.9488,
+      "macro_auprc": 0.7605,
+      "delta_auroc": -0.0003,
+      "delta_auprc": -0.0034
+    }
+  },
+  "xai_faithfulness_audit": {
+    "method": "integrated_gradients",
+    "n_records_checked": 20,
+    "mean_faithfulness_delta_random_minus_attr": 0.5715,
+    "mean_param_randomization_spearman": 0.58,
+    "interpretation": "Positive deletion delta indicates zeroing top-attributed points lowers score faster than random points. Low parameter-randomization Spearman correlation indicates sensitivity to learned weights."
+  },
+  "seed_runs_val_summary": {
+    "macro_auroc_mean": 0.9477,
+    "macro_auroc_std": 0.001,
+    "macro_auprc_mean": 0.7654,
+    "macro_auprc_std": 0.0024,
+    "per_seed": [
+      {
+        "seed": 42,
+        "val_macro_auroc": 0.9469,
+        "val_macro_auprc": 0.7633,
+        "weights_sha256": "490a2174ed8a432480809b86f9331e2db520f4800661e8c72d699e79fc53ccf2",
+        "selected_for_serving": false
+      },
+      {
+        "seed": 101,
+        "val_macro_auroc": 0.9492,
+        "val_macro_auprc": 0.7642,
+        "weights_sha256": "2ee0e4c137594034319a78d45babf9fcbbf489df8bde548b3d941acab34ae735",
+        "selected_for_serving": true
+      },
+      {
+        "seed": 202,
+        "val_macro_auroc": 0.9471,
+        "val_macro_auprc": 0.7688,
+        "weights_sha256": "9befbfb1369e778070732939bbe779e95aee878de3e55acdaebfd86ee701dcfa",
+        "selected_for_serving": false
+      }
+    ]
+  },
+  "caveat": "PTB-XL is a single-source dataset collected 1989-1996. Performance on modern hospital ECG machines is UNKNOWN until a local retrospective silent-mode evaluation is performed."
+}

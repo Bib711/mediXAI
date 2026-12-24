@@ -87,11 +87,57 @@ class CardiologyModule(SpecialtyModule):
         with open(self._metadata_path, "r") as f:
             self._metadata_raw = json.load(f)
 
-        # Create SHAP explainer from the classifier step
+        # Create SHAP explainer from the raw fitted RandomForest classifier step
         classifier = self._model.named_steps["classifier"]
         self._explainer = shap.TreeExplainer(classifier)
 
+        # Optional out-of-fold Platt calibration (applied to displayed probabilities only)
+        cal_cfg = self._metadata_raw.get("calibration") or {}
+        self._calibration_applied = bool(cal_cfg.get("applied", False))
+        self._platt_coef = float(cal_cfg.get("coef", 1.0))
+        self._platt_intercept = float(cal_cfg.get("intercept", 0.0))
+
         logger.info("Cardiology module loaded successfully")
+
+    def _apply_optional_calibration(self, raw_prob_disease: float) -> float:
+        """Apply stored out-of-fold Platt calibration if enabled in metadata."""
+        if not self._calibration_applied:
+            return raw_prob_disease
+        p_clip = float(np.clip(raw_prob_disease, 1e-6, 1.0 - 1e-6))
+        logit = float(np.log(p_clip / (1.0 - p_clip)))
+        scaled = self._platt_coef * logit + self._platt_intercept
+        if scaled >= 0:
+            return float(1.0 / (1.0 + np.exp(-scaled)))
+        exp_val = float(np.exp(scaled))
+        return float(exp_val / (1.0 + exp_val))
+
+    @staticmethod
+    def _aggregate_shap_to_original_features(
+        preprocessor, sv_array: np.ndarray
+    ) -> dict[str, float]:
+        """Map transformed/one-hot SHAP vector additively back to the 13 original inputs."""
+        if not hasattr(preprocessor, "get_feature_names_out"):
+            return {
+                fname: float(sv_array[i]) if i < len(sv_array) else 0.0
+                for i, fname in enumerate(FEATURE_NAMES)
+            }
+        out_names = list(preprocessor.get_feature_names_out())
+        if len(out_names) != len(sv_array):
+            return {
+                fname: float(sv_array[i]) if i < len(sv_array) else 0.0
+                for i, fname in enumerate(FEATURE_NAMES)
+            }
+        grouped = {fname: 0.0 for fname in FEATURE_NAMES}
+        for i, tname in enumerate(out_names):
+            raw = str(tname).split("__", 1)[-1]
+            if raw in grouped:
+                grouped[raw] += float(sv_array[i])
+                continue
+            for fname in FEATURE_NAMES:
+                if raw.startswith(f"{fname}_"):
+                    grouped[fname] += float(sv_array[i])
+                    break
+        return grouped
 
     def get_input_schema(self) -> type[BaseModel]:
         """Return CardiologyInput Pydantic model for JSON Schema generation."""
@@ -119,12 +165,12 @@ class CardiologyModule(SpecialtyModule):
             "thal": input_dict["thal"],
         }])
 
-        # Predict
-        prediction_class = int(self._model.predict(input_df)[0])
+        # Predict (apply optional out-of-fold Platt calibration when enabled in metadata)
         probabilities = self._model.predict_proba(input_df)[0]
-
-        prob_no_disease = float(probabilities[0])
-        prob_disease = float(probabilities[1])
+        raw_prob_disease = float(probabilities[1])
+        prob_disease = self._apply_optional_calibration(raw_prob_disease)
+        prob_no_disease = 1.0 - prob_disease
+        prediction_class = 1 if prob_disease >= 0.5 else 0
         probability_display = max(prob_no_disease, prob_disease)
 
         if prediction_class == 1:
@@ -197,10 +243,11 @@ class CardiologyModule(SpecialtyModule):
             else:
                 sv_array = sv_raw.flatten()
 
-        # Build feature contributions sorted by absolute SHAP value
+        # Build feature contributions summed additively back to the 13 original inputs
+        grouped_shap = self._aggregate_shap_to_original_features(preprocessor, sv_array)
         contributions = []
-        for i, fname in enumerate(FEATURE_NAMES):
-            shap_val = float(sv_array[i]) if i < len(sv_array) else 0.0
+        for fname in FEATURE_NAMES:
+            shap_val = grouped_shap.get(fname, 0.0)
             contributions.append(FeatureContribution(
                 feature=fname,
                 display_name=FEATURE_DISPLAY_NAMES.get(fname, fname),
@@ -220,9 +267,15 @@ class CardiologyModule(SpecialtyModule):
                 f"{c.display_name} ({direction_word} risk, SHAP={c.value:+.3f})"
             )
 
+        cal_note = (
+            " SHAP values explain the underlying raw Random Forest prior to out-of-fold Platt calibration."
+            if self._calibration_applied
+            else ""
+        )
         explanation_text = (
             f"The model's prediction was most influenced by: {', '.join(explanation_parts)}. "
             f"Positive SHAP values push toward 'Disease', negative values push toward 'No Disease'."
+            f"{cal_note}"
         )
 
         return ExplanationResult(

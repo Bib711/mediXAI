@@ -1,0 +1,453 @@
+{
+  "schema_version": "1.0.0",
+  "specialty": "cardiology_ecg",
+  "model_version": "1.0.0-resnet1d18-cardio14",
+  "architecture": {
+    "architecture": "resnet1d18",
+    "in_channels": 12,
+    "num_classes": 14,
+    "label_ids": [
+      "NORM",
+      "MI",
+      "STTC",
+      "CD",
+      "HYP",
+      "AFIB",
+      "STACH",
+      "SBRAD",
+      "LAFB",
+      "1AVB",
+      "CRBBB",
+      "CLBBB",
+      "LVH",
+      "PVC"
+    ],
+    "base_channels": 64,
+    "dropout": 0.2,
+    "kernel_size": 7
+  },
+  "preprocessing": {
+    "target_sample_rate_hz": 100,
+    "target_duration_s": 10.0,
+    "target_num_samples": 1000,
+    "preset": "resnet1d_standard",
+    "bandpass_low_hz": 0.5,
+    "bandpass_high_hz": 40.0,
+    "bandpass_order": 4,
+    "apply_notch_hz": null,
+    "notch_q": 30.0,
+    "baseline_median_s": null,
+    "window_strategy": "center",
+    "normalization": "per_lead_zscore",
+    "eps": 1e-06
+  },
+  "ordered_labels": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP",
+    "AFIB",
+    "STACH",
+    "SBRAD",
+    "LAFB",
+    "1AVB",
+    "CRBBB",
+    "CLBBB",
+    "LVH",
+    "PVC"
+  ],
+  "likelihood_rule": "all_present_lh_ge_0",
+  "ptbxl_version": "1.0.3",
+  "split_manifest_sha256": "563127f71c8afd75ac0c71b3c85e428042b482072188bac2aa694dd057a8870a",
+  "selected_seed": 101,
+  "num_seeds_merged": 3,
+  "calibration": {
+    "method": "platt",
+    "fitted_on": "PTB-XL strat_fold == 9 (validation only)",
+    "val_nll_raw": 0.21562,
+    "val_nll_temperature": 0.20624,
+    "val_nll_platt": 0.15023,
+    "selected_val_nll": 0.15023,
+    "details": {
+      "NORM": {
+        "temperature": 1.2895,
+        "bias": -0.2435,
+        "fitted": true,
+        "val_nll_before": 0.34024,
+        "val_nll_after": 0.32609
+      },
+      "MI": {
+        "temperature": 1.2245,
+        "bias": -0.8818,
+        "fitted": true,
+        "val_nll_before": 0.38555,
+        "val_nll_after": 0.33698
+      },
+      "STTC": {
+        "temperature": 1.212,
+        "bias": -0.8613,
+        "fitted": true,
+        "val_nll_before": 0.32934,
+        "val_nll_after": 0.2877
+      },
+      "CD": {
+        "temperature": 1.0725,
+        "bias": -0.9287,
+        "fitted": true,
+        "val_nll_before": 0.29852,
+        "val_nll_after": 0.26274
+      },
+      "HYP": {
+        "temperature": 1.4109,
+        "bias": -1.8484,
+        "fitted": true,
+        "val_nll_before": 0.49391,
+        "val_nll_after": 0.28661
+      },
+      "AFIB": {
+        "temperature": 1.5382,
+        "bias": -1.7887,
+        "fitted": true,
+        "val_nll_before": 0.08631,
+        "val_nll_after": 0.05116
+      },
+      "STACH": {
+        "temperature": 1.6769,
+        "bias": -1.7965,
+        "fitted": true,
+        "val_nll_before": 0.06772,
+        "val_nll_after": 0.03793
+      },
+      "SBRAD": {
+        "temperature": 1.7121,
+        "bias": -2.7839,
+        "fitted": true,
+        "val_nll_before": 0.1644,
+        "val_nll_after": 0.05644
+      },
+      "LAFB": {
+        "temperature": 1.3417,
+        "bias": -2.2387,
+        "fitted": true,
+        "val_nll_before": 0.17122,
+        "val_nll_after": 0.08541
+      },
+      "1AVB": {
+        "temperature": 1.6332,
+        "bias": -1.7226,
+        "fitted": true,
+        "val_nll_before": 0.12081,
+        "val_nll_after": 0.07577
+      },
+      "CRBBB": {
+        "temperature": 1.6369,
+        "bias": -1.838,
+        "fitted": true,
+        "val_nll_before": 0.04594,
+        "val_nll_after": 0.02486
+      },
+      "CLBBB": {
+        "temperature": 1.8367,
+        "bias": -1.0299,
+        "fitted": true,
+        "val_nll_before": 0.04013,
+        "val_nll_after": 0.02952
+      },
+      "LVH": {
+        "temperature": 1.392,
+        "bias": -2.1604,
+        "fitted": true,
+        "val_nll_before": 0.42878,
+        "val_nll_after": 0.21124
+      },
+      "PVC": {
+        "temperature": 1.4197,
+        "bias": -1.1716,
+        "fitted": true,
+        "val_nll_before": 0.05882,
+        "val_nll_after": 0.04747
+      }
+    }
+  },
+  "temperatures": [
+    1.2895,
+    1.2245,
+    1.212,
+    1.0725,
+    1.4109,
+    1.5382,
+    1.6769,
+    1.7121,
+    1.3417,
+    1.6332,
+    1.6369,
+    1.8367,
+    1.392,
+    1.4197
+  ],
+  "biases": [
+    -0.2435,
+    -0.8818,
+    -0.8613,
+    -0.9287,
+    -1.8484,
+    -1.7887,
+    -1.7965,
+    -2.7839,
+    -2.2387,
+    -1.7226,
+    -1.838,
+    -1.0299,
+    -2.1604,
+    -1.1716
+  ],
+  "thresholds": {
+    "NORM": 0.36,
+    "MI": 0.36,
+    "STTC": 0.41,
+    "CD": 0.4,
+    "HYP": 0.23,
+    "AFIB": 0.54,
+    "STACH": 0.35,
+    "SBRAD": 0.32,
+    "LAFB": 0.28,
+    "1AVB": 0.16,
+    "CRBBB": 0.28,
+    "CLBBB": 0.4,
+    "LVH": 0.38,
+    "PVC": 0.11
+  },
+  "threshold_tuning_details": {
+    "NORM": {
+      "threshold": 0.36,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.9225,
+      "val_specificity": 0.8102,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.8545
+    },
+    "MI": {
+      "threshold": 0.36,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.7722,
+      "val_specificity": 0.8655,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.711
+    },
+    "STTC": {
+      "threshold": 0.41,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.7936,
+      "val_specificity": 0.8968,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.7522
+    },
+    "CD": {
+      "threshold": 0.4,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.7576,
+      "val_specificity": 0.9412,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.7756
+    },
+    "HYP": {
+      "threshold": 0.23,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.5672,
+      "val_specificity": 0.8855,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.4787
+    },
+    "AFIB": {
+      "threshold": 0.54,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.8675,
+      "val_specificity": 0.9931,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.8851
+    },
+    "STACH": {
+      "threshold": 0.35,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.8675,
+      "val_specificity": 0.99,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.8182
+    },
+    "SBRAD": {
+      "threshold": 0.32,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.7031,
+      "val_specificity": 0.9877,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.6667
+    },
+    "LAFB": {
+      "threshold": 0.28,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.8712,
+      "val_specificity": 0.9693,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.7738
+    },
+    "1AVB": {
+      "threshold": 0.16,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.7875,
+      "val_specificity": 0.9648,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.5806
+    },
+    "CRBBB": {
+      "threshold": 0.28,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.9091,
+      "val_specificity": 0.992,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.8197
+    },
+    "CLBBB": {
+      "threshold": 0.4,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.8333,
+      "val_specificity": 0.9958,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.8333
+    },
+    "LVH": {
+      "threshold": 0.38,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.4762,
+      "val_specificity": 0.9691,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.5391
+    },
+    "PVC": {
+      "threshold": 0.11,
+      "tuned": true,
+      "strategy": "youden_or_f1",
+      "min_sensitivity": null,
+      "min_specificity": null,
+      "val_sensitivity": 0.9649,
+      "val_specificity": 0.9865,
+      "meets_sensitivity_target": null,
+      "meets_specificity_target": null,
+      "meets_both_targets": null,
+      "constraint_satisfied": null,
+      "val_score": 0.873
+    }
+  },
+  "thresholds_frozen_on": "PTB-XL strat_fold == 9 (validation only)",
+  "release_status": "research_only",
+  "is_clinically_releasable": false,
+  "artifact_hash_sha256": "2ee0e4c137594034319a78d45babf9fcbbf489df8bde548b3d941acab34ae735",
+  "seed_runs_val_summary": {
+    "macro_auroc_mean": 0.9477,
+    "macro_auroc_std": 0.001,
+    "macro_auprc_mean": 0.7654,
+    "macro_auprc_std": 0.0024,
+    "per_seed": [
+      {
+        "seed": 42,
+        "val_macro_auroc": 0.9469,
+        "val_macro_auprc": 0.7633,
+        "weights_sha256": "490a2174ed8a432480809b86f9331e2db520f4800661e8c72d699e79fc53ccf2",
+        "selected_for_serving": false
+      },
+      {
+        "seed": 101,
+        "val_macro_auroc": 0.9492,
+        "val_macro_auprc": 0.7642,
+        "weights_sha256": "2ee0e4c137594034319a78d45babf9fcbbf489df8bde548b3d941acab34ae735",
+        "selected_for_serving": true
+      },
+      {
+        "seed": 202,
+        "val_macro_auroc": 0.9471,
+        "val_macro_auprc": 0.7688,
+        "weights_sha256": "9befbfb1369e778070732939bbe779e95aee878de3e55acdaebfd86ee701dcfa",
+        "selected_for_serving": false
+      }
+    ]
+  },
+  "merged_at": "2026-12-22T17:28:17.871502+00:00"
+}

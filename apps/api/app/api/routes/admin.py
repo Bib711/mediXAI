@@ -7,7 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import InputValidationError, ResourceNotFoundError
 from app.dependencies import get_authenticated_admin, get_db, get_request_id
-from app.domain.schemas import PatientUpdate
+from app.domain.schemas import (
+    AdminCreateAssistantRequest,
+    AdminCreateDoctorRequest,
+    AssignDepartmentRequest,
+    PatientUpdate,
+)
 from app.repository.audit_repo import AuditLogRepository
 from app.repository.patient_repo import PatientRepository
 from app.services.admin_service import AdminService
@@ -180,5 +185,131 @@ async def delete_admin_patient(
     return {
         "status": "success",
         "data": deleted,
+        "meta": {"request_id": get_request_id(request)},
+    }
+
+
+@router.get("/doctors", summary="List all doctor accounts and active clinical departments")
+async def list_admin_doctors(
+    request: Request,
+    admin_user: dict[str, Any] = Depends(get_authenticated_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Return managed doctor accounts for the Admin Portal."""
+    _ = admin_user
+    data = await AdminService(db).list_doctors()
+    return {
+        "status": "success",
+        "data": data["items"],
+        "enabled_departments": data["enabled_departments"],
+        "total": len(data["items"]),
+        "meta": {"request_id": get_request_id(request)},
+    }
+
+
+@router.post("/doctors", summary="Create a doctor account (Admin only)")
+async def create_admin_doctor(
+    body: AdminCreateDoctorRequest,
+    request: Request,
+    admin_user: dict[str, Any] = Depends(get_authenticated_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Create a doctor account assigned to a department with optional additional authorizations."""
+    try:
+        doctor = await AdminService(db).create_doctor(
+            name=body.name,
+            email=body.email,
+            password=body.password,
+            department=body.department,
+            authorized_departments=body.authorized_departments,
+            registration_number=body.registration_number,
+            phone=body.phone,
+            admin_user=admin_user,
+            ip_address=request.client.host if request.client else None,
+        )
+    except ValueError as e:
+        raise InputValidationError(str(e))
+
+    return {
+        "status": "success",
+        "data": doctor,
+        "meta": {"request_id": get_request_id(request)},
+    }
+
+
+@router.get("/assistants", summary="List all department assistant accounts")
+async def list_admin_assistants(
+    request: Request,
+    admin_user: dict[str, Any] = Depends(get_authenticated_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Return managed department assistant accounts for the Admin Portal."""
+    _ = admin_user
+    data = await AdminService(db).list_assistants()
+    return {
+        "status": "success",
+        "data": data["items"],
+        "enabled_departments": data["enabled_departments"],
+        "total": len(data["items"]),
+        "meta": {"request_id": get_request_id(request)},
+    }
+
+
+@router.post("/assistants", summary="Create a department assistant account (Admin only)")
+async def create_admin_assistant(
+    body: AdminCreateAssistantRequest,
+    request: Request,
+    admin_user: dict[str, Any] = Depends(get_authenticated_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Create a department assistant account assigned to an active department."""
+    try:
+        assistant = await AdminService(db).create_assistant(
+            name=body.name,
+            email=body.email,
+            password=body.password,
+            department=body.department,
+            registration_number=body.registration_number,
+            phone=body.phone,
+            admin_user=admin_user,
+            ip_address=request.client.host if request.client else None,
+        )
+    except ValueError as e:
+        raise InputValidationError(str(e))
+
+    return {
+        "status": "success",
+        "data": assistant,
+        "meta": {"request_id": get_request_id(request)},
+    }
+
+
+@router.put(
+    "/assistants/{user_id}/department",
+    summary="Assign or reassign a department assistant's department (Admin only)",
+)
+async def assign_assistant_department(
+    user_id: str,
+    body: AssignDepartmentRequest,
+    request: Request,
+    admin_user: dict[str, Any] = Depends(get_authenticated_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Assign or reassign an assistant account to a valid enabled clinical department."""
+    try:
+        updated = await AdminService(db).assign_assistant_department(
+            user_id=user_id,
+            department=body.department,
+            admin_user=admin_user,
+            ip_address=request.client.host if request.client else None,
+        )
+    except LookupError as e:
+        raise ResourceNotFoundError(str(e))
+    except ValueError as e:
+        raise InputValidationError(str(e))
+
+    return {
+        "status": "success",
+        "data": updated,
         "meta": {"request_id": get_request_id(request)},
     }

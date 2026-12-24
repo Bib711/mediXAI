@@ -1,15 +1,18 @@
-"""Download the UCI Heart Disease dataset (Cleveland).
+"""Download and verify the authentic UCI Heart Disease (Cleveland) dataset.
 
-Tries multiple sources:
-  1. UCI direct download (processed.cleveland.data)
-  2. sklearn fetch_openml (OpenML dataset id=53 = heart-statlog)
-  3. Fallback: generate from known Cleveland statistical profile
+No synthetic fallback is permitted: if real data cannot be downloaded, this
+script fails loudly with a non-zero exit code so synthetic rows are never
+written under a real dataset filename.
 
 Usage:
     python scripts/download_dataset.py
+    python scripts/download_dataset.py --verify-only
 """
+import argparse
+import hashlib
 import os
 import sys
+import urllib.request
 
 import numpy as np
 import pandas as pd
@@ -17,168 +20,128 @@ import pandas as pd
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.join(SCRIPT_DIR, "..")
 DATA_DIR = os.path.join(PROJECT_ROOT, "data", "heart_disease")
+CLEVELAND_CSV = os.path.join(DATA_DIR, "heart_disease_cleveland.csv")
+
+UCI_CLEVELAND_URL = (
+    "https://archive.ics.uci.edu/ml/machine-learning-databases/"
+    "heart-disease/processed.cleveland.data"
+)
 
 COLUMN_NAMES = [
     "age", "sex", "cp", "trestbps", "chol", "fbs", "restecg",
-    "thalach", "exang", "oldpeak", "slope", "ca", "thal", "target"
+    "thalach", "exang", "oldpeak", "slope", "ca", "thal", "target",
 ]
 
 
-def try_uci_direct() -> pd.DataFrame | None:
-    """Try downloading directly from UCI repository."""
-    import urllib.request
-    url = "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.cleveland.data"
-    try:
-        print("  Trying UCI direct download...")
-        response = urllib.request.urlopen(url, timeout=15)
+def compute_sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def download_uci_cleveland() -> pd.DataFrame:
+    """Fetch processed.cleveland.data directly from UCI; raise on any error."""
+    print(f"  Downloading from UCI: {UCI_CLEVELAND_URL}")
+    with urllib.request.urlopen(UCI_CLEVELAND_URL, timeout=20) as response:
         content = response.read().decode("utf-8")
-        rows = []
-        for line in content.strip().split("\n"):
-            line = line.strip()
-            if line:
-                values = [v.strip() for v in line.split(",")]
-                if len(values) == 14:
-                    rows.append(values)
-        df = pd.DataFrame(rows, columns=COLUMN_NAMES)
-        df = df.replace("?", np.nan)
-        for col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce")
-        print(f"  Success! {len(df)} rows from UCI")
-        return df
-    except Exception as e:
-        print(f"  UCI direct failed: {e}")
-        return None
 
+    rows: list[list[str]] = []
+    for line in content.strip().splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        values = [v.strip() for v in line.split(",")]
+        if len(values) != len(COLUMN_NAMES):
+            raise ValueError(
+                f"Unexpected column count in UCI Cleveland data: got {len(values)}, expected {len(COLUMN_NAMES)}"
+            )
+        rows.append(values)
 
-def try_openml() -> pd.DataFrame | None:
-    """Try loading from OpenML — heart-statlog (id=53, 270 rows, 13+1 attrs)."""
-    try:
-        from sklearn.datasets import fetch_openml
-        print("  Trying OpenML (heart-statlog, id=53)...")
-        data = fetch_openml(data_id=53, as_frame=True, parser="auto")
-        df = data.frame.copy()
+    if len(rows) < 250:
+        raise ValueError(
+            f"Downloaded UCI Cleveland file has too few rows ({len(rows)}); aborting."
+        )
 
-        # heart-statlog uses 'class' as target: '1'=absent, '2'=present
-        if "class" in df.columns:
-            df["target"] = (df["class"].astype(int) == 2).astype(int)
-            df = df.drop(columns=["class"])
+    df = pd.DataFrame(rows, columns=COLUMN_NAMES)
+    df = df.replace("?", np.nan)
+    for col in df.columns:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
 
-        # Rename columns to match our convention
-        col_map = {
-            "age": "age", "sex": "sex", "chest": "cp", "resting_blood_pressure": "trestbps",
-            "serum_cholestoral": "chol", "fasting_blood_sugar": "fbs",
-            "resting_electrocardiographic_results": "restecg",
-            "maximum_heart_rate_achieved": "thalach", "exercise_induced_angina": "exang",
-            "oldpeak": "oldpeak", "slope": "slope",
-            "number_of_major_vessels": "ca", "thal": "thal",
-        }
-        # Try renaming — if columns don't match, just use positional
-        renamed = {}
-        for old_name in df.columns:
-            old_lower = old_name.lower().replace(" ", "_")
-            if old_lower in col_map:
-                renamed[old_name] = col_map[old_lower]
-            else:
-                # Check partial matches
-                for key, val in col_map.items():
-                    if key in old_lower:
-                        renamed[old_name] = val
-                        break
-
-        if renamed:
-            df = df.rename(columns=renamed)
-
-        print(f"  Success! {len(df)} rows from OpenML")
-        return df
-    except Exception as e:
-        print(f"  OpenML failed: {e}")
-        return None
-
-
-def generate_cleveland_profile() -> pd.DataFrame:
-    """Generate dataset from Cleveland statistical profile (offline fallback).
-
-    Distribution parameters derived from the published UCI Cleveland dataset.
-    """
-    print("  Generating from Cleveland statistical profile (offline fallback)...")
-    np.random.seed(42)
-    n = 303
-
-    data = {
-        "age": np.clip(np.random.normal(54.4, 9.0, n), 29, 77).astype(int),
-        "sex": np.random.choice([0, 1], n, p=[0.32, 0.68]),
-        "cp": np.random.choice([0, 1, 2, 3], n, p=[0.16, 0.16, 0.28, 0.40]),
-        "trestbps": np.clip(np.random.normal(131.6, 17.5, n), 94, 200).astype(int),
-        "chol": np.clip(np.random.normal(246.3, 51.8, n), 126, 564).astype(int),
-        "fbs": np.random.choice([0, 1], n, p=[0.85, 0.15]),
-        "restecg": np.random.choice([0, 1, 2], n, p=[0.49, 0.49, 0.02]),
-        "thalach": np.clip(np.random.normal(149.6, 22.9, n), 71, 202).astype(int),
-        "exang": np.random.choice([0, 1], n, p=[0.67, 0.33]),
-        "oldpeak": np.clip(np.abs(np.random.normal(1.04, 1.16, n)), 0, 6.2).round(1),
-        "slope": np.random.choice([0, 1, 2], n, p=[0.07, 0.46, 0.47]),
-        "ca": np.random.choice([0, 1, 2, 3], n, p=[0.59, 0.22, 0.12, 0.07]).astype(float),
-        "thal": np.random.choice([3, 6, 7], n, p=[0.55, 0.13, 0.32]).astype(float),
-    }
-    df = pd.DataFrame(data)
-
-    # Correlated target based on known clinical risk factors
-    risk = (
-        0.30 * ((df["age"] - 40) / 37) +
-        0.15 * df["sex"] +
-        0.20 * (df["cp"] / 3) +
-        0.10 * ((df["trestbps"] - 94) / 106) +
-        0.05 * ((df["chol"] - 126) / 438) +
-        0.05 * df["fbs"] +
-        0.10 * df["exang"] +
-       -0.15 * ((df["thalach"] - 71) / 131) +
-        0.15 * (df["oldpeak"] / 6.2) +
-        0.10 * (df["ca"] / 3) +
-        0.10 * (df["thal"] == 7).astype(float) +
-        np.random.normal(0, 0.15, n)
-    )
-    df["target"] = (risk >= np.percentile(risk, 54)).astype(int)
-
-    # Inject realistic missing values in ca and thal
-    df.loc[np.random.choice(n, 4, replace=False), "ca"] = np.nan
-    df.loc[np.random.choice(n, 2, replace=False), "thal"] = np.nan
-
-    print(f"  Generated {len(df)} rows")
+    # Binary angiographic disease status: 0 (<50% narrowing) vs 1+ (>50% narrowing)
+    df["target"] = (df["target"] > 0).astype(int)
     return df
 
 
+def verify_csv(path: str) -> dict:
+    """Verify an existing Cleveland CSV offline and print provenance details."""
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"Dataset file not found: {path}")
+
+    df = pd.read_csv(path)
+    missing_cols = [c for c in COLUMN_NAMES if c not in df.columns]
+    if missing_cols:
+        raise ValueError(f"Dataset is missing expected columns: {missing_cols}")
+
+    sha256 = compute_sha256(path)
+    target_counts = {int(k): int(v) for k, v in df["target"].value_counts().sort_index().items()}
+    missing_counts = {c: int(df[c].isna().sum()) for c in COLUMN_NAMES if int(df[c].isna().sum()) > 0}
+
+    print(f"  Path:          {os.path.abspath(path)}")
+    print(f"  SHA-256:       {sha256}")
+    print(f"  Rows x Cols:   {df.shape[0]} x {df.shape[1]}")
+    print(f"  Class counts:  {target_counts}")
+    print(f"  Missing cols:  {missing_counts or 'none'}")
+    return {
+        "path": os.path.abspath(path),
+        "sha256": sha256,
+        "rows": int(df.shape[0]),
+        "class_distribution": target_counts,
+        "missing_counts": missing_counts,
+    }
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Download/verify authentic UCI Cleveland dataset.")
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Verify the existing local heart_disease_cleveland.csv without network access.",
+    )
+    args = parser.parse_args()
+
     os.makedirs(DATA_DIR, exist_ok=True)
-
     print("=" * 60)
-    print("UCI Heart Disease Dataset Downloader")
+    print("UCI Heart Disease (Cleveland) Dataset Utility")
     print("=" * 60)
 
-    # Try sources in order
-    df = try_uci_direct()
-    if df is None:
-        df = try_openml()
-    if df is None:
-        df = generate_cleveland_profile()
+    if args.verify_only:
+        try:
+            verify_csv(CLEVELAND_CSV)
+        except Exception as exc:
+            print(f"\nERROR: Verification failed: {exc}", file=sys.stderr)
+            sys.exit(1)
+        print("\nVerification passed.")
+        return
 
-    # Ensure binary target
-    if "target" in df.columns:
-        df["target"] = (df["target"] > 0).astype(int)
+    try:
+        df = download_uci_cleveland()
+    except Exception as exc:
+        print(
+            "\nERROR: Failed to download real UCI Cleveland dataset.\n"
+            f"  Reason: {exc}\n"
+            "  No synthetic data was generated or written.\n"
+            "  If offline, place the verified processed.cleveland.data CSV at:\n"
+            f"    {CLEVELAND_CSV}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
-    # Keep only expected columns that exist
-    available = [c for c in COLUMN_NAMES if c in df.columns]
-    df = df[available]
-
-    # Save
-    cleveland_csv = os.path.join(DATA_DIR, "heart_disease_cleveland.csv")
-    df.to_csv(cleveland_csv, index=False)
-    print(f"\n  Saved: {cleveland_csv} ({len(df)} rows)")
-
-    combined_csv = os.path.join(DATA_DIR, "heart_disease_combined.csv")
-    df.to_csv(combined_csv, index=False)
-    print(f"  Saved: {combined_csv} ({len(df)} rows)")
-
-    print(f"\n  Class distribution: {dict(df['target'].value_counts().sort_index())}")
-    print(f"\nDone! Dataset ready at {os.path.abspath(DATA_DIR)}")
+    df.to_csv(CLEVELAND_CSV, index=False)
+    print(f"\n  Saved authentic UCI Cleveland CSV ({len(df)} rows):")
+    verify_csv(CLEVELAND_CSV)
+    print("\nNote: heart_disease_combined.csv is intentionally not written (previous file was a byte-identical copy).")
 
 
 if __name__ == "__main__":

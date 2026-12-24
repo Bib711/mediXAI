@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.errors import (
+    ForbiddenError,
     MediXAIError,
     ModelNotAvailableError,
     PredictionError,
@@ -17,6 +18,7 @@ from app.core.errors import (
 )
 from app.core.registry import registry
 from app.dependencies import (
+    enforce_doctor_department,
     get_authenticated_reviewer,
     get_current_user,
     get_db,
@@ -75,12 +77,22 @@ async def predict_pulmonology_image(
             "Pulmonology model is not loaded.",
         )
 
+    enforce_doctor_department(current_user, "pulmonology", allow_admin=False)
+
     cleaned_patient_id = patient_id.strip() if patient_id else None
     linked_patient = None
     if cleaned_patient_id:
         linked_patient = await PatientRepository(db).get_by_id(cleaned_patient_id)
         if linked_patient is None:
             raise ResourceNotFoundError(f"Patient '{cleaned_patient_id}' not found.")
+        if (
+            linked_patient.department
+            and linked_patient.department.strip().lower() != "pulmonology"
+        ):
+            raise ForbiddenError(
+                f"Patient '{cleaned_patient_id}' belongs to '{linked_patient.department}' "
+                "and cannot be linked to a Pulmonology assessment."
+            )
 
     from app.specialties.pulmonology.module import PulmonologyModule
 
@@ -135,7 +147,9 @@ async def predict_pulmonology_image(
             version_id = matched[0].model_version_id if matched else db_model.versions[0].model_version_id
 
         class_probs = {
-            str(s["display_name"]): round(float(s["calibrated_score"]) * 100.0, 1)
+            str(s["display_name"]): round(
+                max(0.0, min(1.0, float(s["calibrated_score"]))), 4
+            )
             for s in ranked[:5]
         }
         threshold = float(top_finding.get("frozen_threshold") or 0.5)
@@ -158,7 +172,7 @@ async def predict_pulmonology_image(
                     f"{top_label} (Elevated Score)" if len(positive_hits) > 0 else f"Below Threshold ({top_label})"
                 ),
                 "prediction_class": 1 if len(positive_hits) > 0 else 0,
-                "probability": round(top_score * 100.0, 2),
+                "probability": round(max(0.0, min(1.0, top_score)), 4),
                 "class_probabilities": class_probs,
                 "low_confidence_flag": top_score < threshold,
                 "flag_threshold": threshold,
@@ -242,6 +256,8 @@ async def create_pulmonology_demo_session(
         raise UnauthorizedError("Demo reviewer session is disabled outside development mode.")
 
     user = await AuthService(db).get_user_by_id("demo-doctor")
+    if user is None:
+        user = await AuthService(db).seed_demo_user()
     if user is None or not user.is_active:
         raise UnauthorizedError("Demo clinician account is unavailable.")
 
@@ -271,6 +287,7 @@ async def submit_pulmonology_feedback(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Persist clinician review bound server-side to the exact inference ticket and reviewer."""
+    enforce_doctor_department(reviewer, "pulmonology", allow_admin=False)
     service = PulmonologyFeedbackService(db)
     saved = await service.submit_feedback(
         payload,
@@ -295,7 +312,7 @@ async def get_pulmonology_feedback(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Return the persisted clinician review for ``review_id`` (authenticated clinicians only)."""
-    _ = reviewer  # Enforces authentication
+    enforce_doctor_department(reviewer, "pulmonology", allow_admin=False)
     service = PulmonologyFeedbackService(db)
     saved = service.get_feedback_for_review(review_id)
     return {

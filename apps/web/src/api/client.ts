@@ -10,10 +10,18 @@ import type {
   HealthResponse,
   LoginRequest,
   LoginResponseData,
-  RegisterRequest,
+  UserData,
+  AdminCreateAssistantRequest,
+  AdminCreateDoctorRequest,
+  AssignAssistantDepartmentRequest,
+  ConfirmDepartmentRequest,
+  DemoAccountsPayload,
   Patient,
   PatientCreate,
+  PatientReportRecord,
   PatientUpdate,
+  SavePatientExtractedReportsRequest,
+  UploadedPatientIntakeResult,
   SpecialtyInfo,
   SpecialtySchema,
   ModelMetadata,
@@ -21,6 +29,8 @@ import type {
   SpecialtyDocumentProfile,
   DocumentExtractionBatch,
   PredictionResponseData,
+  OsteologyPredictionData,
+  OsteologyTaskId,
   PulmonologyPredictionData,
   AssessmentListItem,
   AssessmentDetail,
@@ -29,6 +39,11 @@ import type {
   ReportData,
   AdminReviewItem,
   AdminTrainingQueueData,
+  EcgMetadata,
+  EcgPredictionData,
+  ReconciliationResult,
+  CreateCardiologyReviewRequest,
+  CardiologyReviewRecord,
 } from "./types";
 
 export const BASE_URL =
@@ -111,23 +126,19 @@ export async function login(
   return data;
 }
 
-export async function register(
-  body: RegisterRequest
-): Promise<ApiResponse<{ user_id: string }>> {
-  const { data } = await api.post<ApiResponse<{ user_id: string }>>("/auth/register", body);
+export async function confirmDepartment(
+  body: ConfirmDepartmentRequest
+): Promise<ApiResponse<UserData>> {
+  const { data } = await api.post<ApiResponse<UserData>>("/auth/confirm-department", body);
   return data;
 }
 
-export async function getCurrentUserProfile(): Promise<
-  ApiResponse<{
-    user_id: string;
-    name: string;
-    email: string;
-    role: string;
-    department?: string;
-    is_active: boolean;
-  }>
-> {
+export async function getDemoAccounts(): Promise<ApiResponse<DemoAccountsPayload>> {
+  const { data } = await api.get<ApiResponse<DemoAccountsPayload>>("/auth/demo-accounts");
+  return data;
+}
+
+export async function getCurrentUserProfile(): Promise<ApiResponse<UserData>> {
   const { data } = await api.get("/auth/me");
   return data;
 }
@@ -194,6 +205,8 @@ export function getEvaluationPlotUrl(
     | "per_class_metrics"
     | "shap_summary"
     | "shap_bar"
+    | "osteology_examples"
+    | "fracture_examples"
 ): string {
   return `${BASE_URL}/specialties/${encodeURIComponent(specialty)}/evaluation/${plotName}`;
 }
@@ -310,6 +323,29 @@ export async function predictPulmonologyImage(
   return data;
 }
 
+export async function predictOsteologyImage(
+  file: File,
+  task: OsteologyTaskId,
+  patientId?: string
+): Promise<ApiResponse<OsteologyPredictionData>> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await api.post<ApiResponse<OsteologyPredictionData>>(
+    "/specialties/osteology/predict-image",
+    formData,
+    {
+      params: {
+        task,
+        explain: true,
+        ...(patientId ? { patient_id: patientId } : {}),
+      },
+      headers: { "Content-Type": undefined },
+      timeout: 120_000,
+    }
+  );
+  return data;
+}
+
 // ── Admin Governance (Requires Admin Role Bearer Token) ────────
 export async function getAdminReviews(params?: {
   specialty?: string;
@@ -376,6 +412,196 @@ export async function deleteAdminPatient(
   const { data } = await api.delete(
     `/admin/patients/${encodeURIComponent(patientId)}`
   );
+  return data;
+}
+
+export async function getAdminDoctors(): Promise<
+  ApiListResponse<UserData> & { enabled_departments: string[]; total: number }
+> {
+  const { data } = await api.get<
+    ApiListResponse<UserData> & { enabled_departments: string[]; total: number }
+  >("/admin/doctors");
+  return data;
+}
+
+export async function createAdminDoctor(
+  body: AdminCreateDoctorRequest
+): Promise<ApiResponse<UserData>> {
+  const { data } = await api.post<ApiResponse<UserData>>("/admin/doctors", body);
+  return data;
+}
+
+export async function getAdminAssistants(): Promise<
+  ApiListResponse<UserData> & { enabled_departments: string[]; total: number }
+> {
+  const { data } = await api.get<
+    ApiListResponse<UserData> & { enabled_departments: string[]; total: number }
+  >("/admin/assistants");
+  return data;
+}
+
+export async function createAdminAssistant(
+  body: AdminCreateAssistantRequest
+): Promise<ApiResponse<UserData>> {
+  const { data } = await api.post<ApiResponse<UserData>>("/admin/assistants", body);
+  return data;
+}
+
+export async function assignAssistantDepartment(
+  userId: string,
+  body: AssignAssistantDepartmentRequest
+): Promise<ApiResponse<UserData>> {
+  const { data } = await api.put<ApiResponse<UserData>>(
+    `/admin/assistants/${encodeURIComponent(userId)}/department`,
+    body
+  );
+  return data;
+}
+
+// ── Patient Intake Reports ───────────────────────────────────────────
+export async function getPatientReports(
+  patientId: string
+): Promise<ApiListResponse<PatientReportRecord> & { total: number }> {
+  const { data } = await api.get<ApiListResponse<PatientReportRecord> & { total: number }>(
+    `/patients/${encodeURIComponent(patientId)}/reports`
+  );
+  return data;
+}
+
+export async function savePatientExtractedReports(
+  patientId: string,
+  body: SavePatientExtractedReportsRequest
+): Promise<ApiListResponse<PatientReportRecord> & { total: number }> {
+  const { data } = await api.post<ApiListResponse<PatientReportRecord> & { total: number }>(
+    `/patients/${encodeURIComponent(patientId)}/reports`,
+    body
+  );
+  return data;
+}
+
+export async function uploadPatientIntakeReport(
+  patientId: string,
+  file: File,
+  symptoms?: Record<string, string>
+): Promise<ApiResponse<UploadedPatientIntakeResult>> {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (symptoms && Object.keys(symptoms).length > 0) {
+    formData.append("symptoms", JSON.stringify(symptoms));
+  }
+  const { data } = await api.post<ApiResponse<UploadedPatientIntakeResult>>(
+    `/patients/${encodeURIComponent(patientId)}/reports/upload`,
+    formData,
+    {
+      headers: { "Content-Type": undefined },
+      timeout: 60_000,
+    }
+  );
+  return data;
+}
+
+export async function fetchPatientReportFileBlob(
+  patientId: string,
+  reportId: string
+): Promise<Blob> {
+  const { data } = await api.get<Blob>(
+    `/patients/${encodeURIComponent(patientId)}/reports/${encodeURIComponent(reportId)}/file`,
+    { responseType: "blob" }
+  );
+  return data;
+}
+
+export async function deletePatientReport(
+  patientId: string,
+  reportId: string
+): Promise<ApiResponse<{ report_id: string; patient_id: string }>> {
+  const { data } = await api.delete<ApiResponse<{ report_id: string; patient_id: string }>>(
+    `/patients/${encodeURIComponent(patientId)}/reports/${encodeURIComponent(reportId)}`
+  );
+  return data;
+}
+
+// ── Cardiology 12-Lead Digital ECG & Reconciliation ──────────────────
+export async function getCardiologyEcgMetadata(): Promise<ApiResponse<EcgMetadata>> {
+  const { data } = await api.get<ApiResponse<EcgMetadata>>(
+    "/specialties/cardiology/ecg/metadata"
+  );
+  return data;
+}
+
+export function getCardiologyEcgPlotUrl(
+  plotName: "calibration_curve" | "per_class_metrics" | "pr_curve" | "robustness" | "roc_curve"
+): string {
+  return `${BASE_URL}/specialties/cardiology/ecg/evaluation/${plotName}`;
+}
+
+export async function predictCardiologyEcg(params: {
+  files: File[];
+  explain?: boolean;
+  explainLabel?: string;
+  patientId?: string;
+  samplingRateHz?: number;
+  amplitudeUnit?: "mv" | "uv" | "v";
+  acquiredAt?: string;
+}): Promise<ApiResponse<EcgPredictionData>> {
+  const formData = new FormData();
+  for (const file of params.files) {
+    formData.append("files", file);
+  }
+  if (params.samplingRateHz !== undefined) {
+    formData.append("sampling_rate_hz", String(params.samplingRateHz));
+  }
+  if (params.amplitudeUnit) {
+    formData.append("amplitude_unit", params.amplitudeUnit);
+  }
+  if (params.acquiredAt) {
+    formData.append("acquired_at", params.acquiredAt);
+  }
+  const { data } = await api.post<ApiResponse<EcgPredictionData>>(
+    "/specialties/cardiology/predict-ecg",
+    formData,
+    {
+      params: {
+        explain: params.explain ?? false,
+        ...(params.explainLabel ? { explain_label: params.explainLabel } : {}),
+        ...(params.patientId ? { patient_id: params.patientId } : {}),
+      },
+      headers: { "Content-Type": undefined },
+      timeout: 60_000,
+    }
+  );
+  return data;
+}
+
+export async function reconcileCardiology(body: {
+  rf_assessment_id?: string | null;
+  ecg_assessment_id?: string | null;
+}): Promise<ApiResponse<ReconciliationResult>> {
+  const { data } = await api.post<ApiResponse<ReconciliationResult>>(
+    "/specialties/cardiology/reconcile",
+    body
+  );
+  return data;
+}
+
+export async function createCardiologyReview(
+  body: CreateCardiologyReviewRequest
+): Promise<ApiResponse<CardiologyReviewRecord>> {
+  const { data } = await api.post<ApiResponse<CardiologyReviewRecord>>(
+    "/specialties/cardiology/reviews",
+    body
+  );
+  return data;
+}
+
+export async function getCardiologyReviews(
+  patientId?: string
+): Promise<ApiListResponse<CardiologyReviewRecord> & { total: number }> {
+  const { data } = await api.get<
+    ApiListResponse<CardiologyReviewRecord> & { total: number }
+  >("/specialties/cardiology/reviews", {
+    params: patientId ? { patient_id: patientId } : undefined,
+  });
   return data;
 }
 

@@ -1,60 +1,47 @@
 # MediXAI — Project Handover & Development Progress
 
-**Last Updated:** 2026-12-04  
-**Milestone Status:** Foundation + Cardiology End-to-End Workflow COMPLETE & VERIFIED  
-**Architecture:** Modular Monolith (FastAPI + SQLAlchemy/SQLite + React/Vite/TS + Tailwind CSS)
+**Last Updated:** 2026-12-22  
+**Milestone Status:** Build Brief v3 — Phases 1–8 Implemented & Verified (Ready for Cardiologist Review)  
+**Architecture:** Modular Monolith (FastAPI + SQLAlchemy/SQLite + React/Vite/TS + Tailwind CSS, local CPU-only inference)
 
 ---
 
-## Completed Work Since Handover
+## Completed Milestones (Build Brief v3)
 
-- [x] **Task 1 (ML & SHAP Fixes):** Fixed 3D `(N, 13, 2)` SHAP slicing in `scripts/train_cardiology.py` and `apps/api/app/specialties/cardiology/module.py`; regenerated authentic `shap_summary.png` & `shap_bar.png`; aligned `CardiologyInput` bounds to UCI Cleveland (`cp: 1–4`, `slope: 1–3`, `ca: 0–3`, `thal: {3, 6, 7}`) with `ui:group` / `ui:widget` / `ui:options` / `ui:unit` metadata.
-- [x] **Task 2 (API Fixes & Clean Lint):** Fixed CORS in `apps/api/app/main.py` (`X-Request-ID` in `allow_headers` & `expose_headers`); seeded `Model`/`ModelVersion` records on startup; added `GET /api/v1/specialties` 4-department status + `GET /api/v1/specialties/{name}/evaluation/{plot_name}`; fixed duplicate cached explanation lookup & patient validation in `prediction_service.py` / `patient_service.py`; enriched `/assessments` endpoints; fixed all 11 Ruff errors (`ruff check app tests` = clean).
-- [x] **Task 3 (Frontend Build & Theme System):** Fixed `apps/web/package.json` `typecheck` script (`tsconfig.app.json`), fixed `layouts/*` relative imports and `LucideIcon` types, added `ThemeContext` Light/Dark mode toggle, moved Google Fonts into `index.html`, and updated `ProbabilityGauge` to report `"Predicted Probability"` and `"Low-Probability Flag"` honestly.
-- [x] **Task 4 (Frontend Core Components):** Built `SchemaForm` (100% schema-driven via RHF + Zod v4 + `ui:*` hints + image upload seam + duplicate-submit guard), `PatientSelector`, `PredictionResultCard`, `LowConfidenceAlert`, `FeatureChart` (Recharts SHAP), `ExplanationView`, `FeedbackForm`, `ModelInfoCard` (metrics + real evaluation plots), `DataTable`, `ErrorBoundary`, `DisclaimerBanner`.
-- [x] **Task 5 (Frontend Pages & Routing):** Rebuilt `DashboardPage`, `SpecialtySelectionPage`, `PredictionWorkspacePage`, `PredictionResultsPage`, `HistoryPage`, `ModelInfoPage`, and `SystemInfoPage`; updated `src/app/App.tsx`; removed dead legacy `src/app/layout/` and `specialtyRegistry.ts`.
-- [x] **Task 6 (Contracts, Alembic & Tests):** Exported `contracts/openapi.json` via `scripts/generate_openapi.py`; initialized async Alembic and generated `237eef4ef84c_initial_srs_schema.py` covering all 11 SRS tables; added backend pytest suite (`test_phase1_core.py`, `test_cardiology_module.py`, `test_api_workflow.py` — 12 tests passing) and frontend Vitest suite (`contract.test.ts`, `SchemaForm.test.tsx`, `PredictionResultCard.test.tsx`, `DashboardPage.test.tsx` — 5 tests passing).
-- [x] **Task 7 (Documentation):** Created `docs/SETUP.md`, updated `docs/architecture.md`, `DECISIONS.md` (`D-007`, `D-008`), `README.md`, and brain `task.md`.
-
----
-
-## Modified / Added Files
-
-### Backend & Scripts
-- `scripts/train_cardiology.py` — Fixed 3D SHAP slicing & UCI labels; regenerated model & plots
-- `scripts/generate_openapi.py` — OpenAPI export script
-- `contracts/openapi.json` — Exported FastAPI OpenAPI 3.1 contract (`14` paths)
-- `apps/api/alembic.ini`, `apps/api/alembic/env.py`, `apps/api/alembic/versions/237eef4ef84c_initial_srs_schema.py` — Async Alembic migration setup
-- `apps/api/pyproject.toml` — Added `asyncio_default_fixture_loop_scope = "function"`
-- `apps/api/app/main.py` — CORS `X-Request-ID`, `Model`/`ModelVersion` DB seeding
-- `apps/api/app/domain/schemas.py` — Gender normalization & Ruff cleanup
-- `apps/api/app/repository/{base.py,assessment_repo.py}` — Eager-loaded relations & Ruff cleanup
-- `apps/api/app/services/{auth_service.py,patient_service.py,prediction_service.py}` — Patient check, duplicate cached explanation fix, ModelVersion linkage
-- `apps/api/app/api/routes/{specialties.py,predictions.py}` — All 4 departments status, evaluation plot serving, enriched assessment payloads
-- `apps/api/app/specialties/cardiology/{schema.py,module.py}` — UCI bounds (`cp` 1–4, `slope` 1–3, `thal` {3,6,7}) + 3D SHAP fix
-- `apps/api/tests/{conftest.py,test_phase1_core.py,test_cardiology_module.py,test_api_workflow.py}`
-
-### Frontend
-- `apps/web/{package.json,index.html,tailwind.config.js}`
-- `apps/web/src/styles/globals.css`, `apps/web/src/main.tsx`, `apps/web/src/contexts/ThemeContext.tsx`
-- `apps/web/src/api/{types.ts,client.ts,health.ts,contract.test.ts}`, `apps/web/src/hooks/useApi.ts`
-- `apps/web/src/layouts/{AppLayout,Header,Sidebar}.tsx`
-- `apps/web/src/components/common/{DataTable,DisclaimerBanner,EmptyState,ErrorBoundary,ErrorState,LoadingState,PageHeader}.tsx`
-- `apps/web/src/components/patient/PatientSelector.tsx`
-- `apps/web/src/components/prediction/{ExplanationView,FeatureChart,FeedbackForm,LowConfidenceAlert,PredictionResultCard,ProbabilityGauge,SchemaForm}.tsx` + tests
-- `apps/web/src/components/model/ModelInfoCard.tsx`, `apps/web/src/components/specialties/SpecialtyCard.tsx`
-- `apps/web/src/pages/{DashboardPage,SpecialtySelectionPage,PredictionWorkspacePage,PredictionResultsPage,HistoryPage,ModelInfoPage,SystemInfoPage}.tsx`
-- `apps/web/src/app/App.tsx` (deleted legacy `src/app/layout/` & `src/features/specialties/specialtyRegistry.ts`)
-
-### Docs
-- `PROJECT_HANDOVER.md`, `DECISIONS.md`, `README.md`, `docs/architecture.md`, `docs/SETUP.md`
+- [x] **Phase 1 — Cardiology RF Repair (`F1–F6`):**
+  - Removed synthetic fallback & duplicate `heart_disease_combined.csv`.
+  - Repaired `scripts/train_cardiology.py` (nested 5×5-fold CV strictly on `X_train` `n=242`, OOF Platt calibration, OOF uncertain band `[0.35, 0.65]`, additive OHE SHAP aggregation to 13 features, 1,000-resample bootstrap CIs on locked `n=61`).
+  - Locked Hold-Out (`n=61`): AUROC `0.9524` (`0.8972–0.9925`), AUPRC `0.9413`, Acc `0.8689`, Brier `0.0925`, ECE `0.0820`.
+- [x] **Phase 2 & 3 — 12-Lead Digital ECG (`cardio14`, `resnet1d18-cardio14`):**
+  - Shared single-source-of-truth preprocessing (`apps/api/app/specialties/cardiology/ecg/preprocessing.py`), `ResNet1D18` (`8,751,758` params), pure-PyTorch Integrated Gradients (`explain.py`).
+  - Trained 3 seeds on Kaggle T4 GPU (PTB-XL v1.0.3, patient-disjoint `strat_fold`); selected median Fold-9 seed `101`, Platt scaling, frozen Fold-9 thresholds.
+  - Locked Fold-10 (`2,198` records, `1,904` patients, `0` excluded): Macro AUROC `0.9491` (`0.9450–0.9533`), Macro AUPRC `0.7639` (`0.7434–0.7842`), ECE `0.0123`, Brier `0.0458`.
+  - Installed verified artifact & evaluation outputs locally: `models/artifacts/cardiology_ecg/resnet1d18-cardio14/`, `models/evaluation/cardiology_ecg/`, `samples/ecg_fold10/` (SHA-256 `2ee0e4c137594034319a78d45babf9fcbbf489df8bde548b3d941acab34ae735`).
+- [x] **Phase 4 — ECG Backend, `model_key` Migration, Local/Production Auth Hardening (`F7–F10`, §6a):**
+  - Added `model_key` column & composite `UNIQUE(specialty, model_key)` (`alembic/versions/002_add_model_key.py` + `_ensure_model_key_column` SQLite helper).
+  - Updated `ModelRepository` (`get_by_key`, primary-preferring `get_by_specialty`), `domain/specialties.py`, `main.py` lazy ECG verification & registry seeding.
+  - Added `ecg/{labels,io,artifacts,engine}.py` + `routes/ecg.py` (`/predict-ecg`, `/ecg/metadata`, `/ecg/evaluation/{plot_name}`). WFDB headers stripped of comments/PII; strict CSV requires explicit `sampling_rate_hz` & `amplitude_unit`; PDF/image digitization rejected (`415`); raw waveforms never stored or logged.
+  - Upgraded auth to salted `bcrypt` (transparent upgrade from legacy SHA-256 on login) + signed HS256 `PyJWT` tokens + `MEDIXAI_ENVIRONMENT=production` lockdown (blocks weak secrets, wildcard CORS, `demo-token-*`, anonymous fallback, default demo seeding).
+  - Fixed `test_phase1_core.py::test_auth_seam_register_and_login` isolation & JWT assertion.
+- [x] **Phase 5 — Side-by-Side Evidence Reconciliation (§4B):**
+  - Pure-function versioned rule engine `reconciliation.py` (`0.1.0-pending-cardiologist-review`), states `A`–`F`, ischemia focus (`MI`/`STTC`), non-ischemic findings separated, `restecg` mismatch warnings (never auto-overwrite), `24h` gap warning, **zero combined probability/verdict invariant**.
+  - Added `CardiologyReview` ORM model, `alembic/versions/003_cardiology_reviews.py`, and `routes/reconciliation.py` (`/reconcile`, `POST/GET /reviews`).
+- [x] **Phase 6 — Frontend (`Cardiology Tabs`, Strip Viewer, Reconciliation UI, Offline & Honesty Fixes):**
+  - Removed external Google Fonts CDN links from `apps/web/index.html` (offline-ready).
+  - Fixed F11 (`thal` thallium stress perfusion wording) & F12 (>50% angiographic narrowing target) in `schema.py`, tagged pending cardiologist review.
+  - Removed hardcoded preview arrays/metric fallbacks in `LandingPage.tsx`; fixed hardcoded `Dr. Demo` in `PredictionResultsPage.tsx`; enabled `known_limitations` unconditionally in `ModelInfoCard.tsx`; added RF `pr_curve` & `calibration_curve` plots.
+  - Added `EcgStripViewer.tsx`, `EcgAnalysisPanel.tsx` (non-color-only threshold flags, CSV explicit `fs`/unit inputs, IG overlay, multi-label feedback), `ReconciliationPanel.tsx` (strict side-by-side, clinician-first pre-reveal gate, resolution capture), and `EcgModelInfoSection.tsx` (reads live `evaluation.json`).
+- [x] **Phase 7 & 8 — `ECGFounder` Gate & Hospital-Readiness Documentation:**
+  - `docs/ecg-model-card.md` (includes explicit `ECGFounder` keep/gate recommendation)
+  - `docs/reconciliation-design.md`
+  - `docs/hospital-readiness-checklist.md`
+  - `docs/clinical-evaluation-plan.md`
+  - `docs/doctor-review-sheet.md` (printable 1-page review sheet for cardiologists & faculty)
+  - Updated `DECISIONS.md` (`D-009`..`D-012`), `requirements.txt` (`PyJWT==2.15.1`, `bcrypt==4.3.0`), `requirements-dl.txt` (`wfdb==4.3.1`, `scipy==1.17.1`), regenerated `contracts/openapi.json`.
 
 ---
 
-## Known Environment Notes
-- On Windows inside sandboxed terminals, `aiosqlite` thread creation hangs unless commands run with `BypassSandbox: true`. Always start Uvicorn or run async SQLite tests outside the sandbox.
-
-## Next Recommended Tasks (Post-Foundation Milestone)
-1. Add second specialty module (Pulmonology Chest X-ray + Grad-CAM) under `apps/api/app/specialties/pulmonology/` using the existing `SpecialtyModule` contract and `heatmap_base64` / `ui:widget: "file"` seams.
-2. Implement Admin feedback verification & retraining runner UI consuming the existing `RetrainingData` / `RetrainingRun` tables.
-3. Replace `auth_service.py` SHA-256 demo token with signed JWT / bcrypt + RBAC route guards.
+## Remaining / Optional Next Steps (Before Any Git Push or Clinical Pilot)
+1. **Git tracking decision for ECG artifact:** `models/artifacts/cardiology_ecg/resnet1d18-cardio14/model.pt` (`33.4 MB`), `models/evaluation/cardiology_ecg/*`, and `samples/ecg_fold10/*` are currently gitignored (`*.pt`, `*.png`). Add narrow `.gitignore` exceptions if clones should run ECG out of the box without copying artifacts manually.
+2. **Cardiologist & Faculty Review:** Walk through `docs/doctor-review-sheet.md` and finalize wording/thresholds before moving rule version out of `0.1.0-pending-cardiologist-review`.
+3. **Production Deployment Prep:** Follow `docs/hospital-readiness-checklist.md` (TLS proxy, `MEDIXAI_ENVIRONMENT=production`, `MEDIXAI_JWT_SECRET`, offline wheelhouse, IRB silent-mode evaluation).

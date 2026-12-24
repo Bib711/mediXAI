@@ -16,6 +16,8 @@ from sqlalchemy.orm import selectinload
 from app.core.errors import FeedbackError, ResourceNotFoundError
 from app.domain.models import Assessment, Feedback, RetrainingData
 from app.repository.audit_repo import AuditLogRepository
+from app.services.auth_service import AuthService, get_enabled_departments
+from app.specialties.osteology.review_store import get_osteology_feedback_repo
 from app.specialties.pulmonology.review_store import get_pulmonology_feedback_repo
 
 logger = logging.getLogger("medixai")
@@ -122,6 +124,32 @@ class AdminService:
                     }
                 )
 
+        if spec_filter in (None, "", "osteology"):
+            osteo_repo = get_osteology_feedback_repo()
+            for row in osteo_repo.list_feedback(status=status_filter or None):
+                items.append(
+                    {
+                        "specialty": "osteology",
+                        "feedback_id": row["feedback_id"],
+                        "source_ref": row["review_id"],
+                        "decision": row["decision"],
+                        "predicted_label": f"{row['task_display_name']}: {row['predicted_label']}",
+                        "predicted_score": round(float(row["score"]) * 100.0, 2),
+                        "corrected_label": row["corrected_finding"],
+                        "comments": row["comments"],
+                        "review_status": row["review_status"],
+                        "doctor_ref": row["reviewer_id"],
+                        "model_version": row["model_version"],
+                        "clinical_snapshot": {
+                            "task_id": row["task_id"],
+                            "target_label": row["target_label"],
+                            "score_pct": round(float(row["score"]) * 100.0, 2),
+                            "artifact_hash_prefix": str(row["artifact_hash"])[:12],
+                        },
+                        "created_at": row["created_at"],
+                    }
+                )
+
         items.sort(key=lambda r: r.get("created_at") or "", reverse=True)
         return items
 
@@ -211,6 +239,31 @@ class AdminService:
                 "review_status": updated["review_status"],
             }
 
+        if cleaned_spec == "osteology":
+            now_iso = datetime.now(timezone.utc).isoformat()
+            osteo_repo = get_osteology_feedback_repo()
+            await self._audit_repo.create(
+                {
+                    "user_id": admin_user["id"],
+                    "action": f"admin_review_{cleaned_status}",
+                    "entity_type": "osteology_feedback",
+                    "entity_id": feedback_id,
+                    "ip_address": ip_address,
+                }
+            )
+            updated = osteo_repo.verify_feedback(
+                feedback_id,
+                new_status=cleaned_status,
+                verified_by=str(admin_user["id"]),
+                data_id=f"otd_{uuid4().hex[:16]}",
+                added_at=now_iso,
+            )
+            return {
+                "specialty": "osteology",
+                "feedback_id": updated["feedback_id"],
+                "review_status": updated["review_status"],
+            }
+
         raise ResourceNotFoundError(f"Unknown review specialty '{specialty}'.")
 
     async def list_training_data(self) -> dict[str, Any]:
@@ -274,6 +327,29 @@ class AdminService:
                 }
             )
 
+        osteo_rows = get_osteology_feedback_repo().list_training_data()
+        for row in osteo_rows:
+            entries.append(
+                {
+                    "data_id": row["data_id"],
+                    "specialty": "osteology",
+                    "feedback_id": row["feedback_id"],
+                    "source_ref": None,
+                    "data_type": "image",
+                    "target_label": row["target_label"],
+                    "original_prediction": f"{row['task_display_name']}: {row['predicted_label']}",
+                    "predicted_score": round(float(row["score"]) * 100.0, 2),
+                    "decision": row["decision"],
+                    "comments": row["comments"],
+                    "model_version": row["model_version"],
+                    "clinical_snapshot": {
+                        "task_id": row["task_id"],
+                        "artifact_hash_prefix": str(row["artifact_hash"])[:12],
+                    },
+                    "added_at": row["added_at"],
+                }
+            )
+
         entries.sort(key=lambda r: r.get("added_at") or "", reverse=True)
         return {
             "items": entries,
@@ -281,5 +357,116 @@ class AdminService:
                 "total": len(entries),
                 "cardiology_count": len(cardio_rows),
                 "pulmonology_count": len(pulm_rows),
+                "osteology_count": len(osteo_rows),
             },
         }
+
+    async def list_doctors(self) -> dict[str, Any]:
+        """List registered clinical doctors along with enabled department IDs."""
+        doctors = await AuthService(self._db).list_doctors()
+        return {
+            "items": doctors,
+            "enabled_departments": get_enabled_departments(),
+        }
+
+    async def create_doctor(
+        self,
+        *,
+        name: str,
+        email: str,
+        password: str,
+        department: str,
+        authorized_departments: list[str] | None = None,
+        registration_number: str | None = None,
+        phone: str | None = None,
+        admin_user: dict[str, Any],
+        ip_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Create a doctor account assigned to a department (requiring first-login confirmation)."""
+        doctor = await AuthService(self._db).register(
+            name=name,
+            email=email,
+            password=password,
+            role="doctor",
+            department=department,
+            authorized_departments=authorized_departments,
+            registration_number=registration_number,
+            phone=phone,
+            department_confirmed=False,
+        )
+        await self._audit_repo.create(
+            {
+                "user_id": admin_user["id"],
+                "action": "admin_doctor_created",
+                "entity_type": "user",
+                "entity_id": doctor["user_id"],
+                "ip_address": ip_address,
+            }
+        )
+        return doctor
+
+    async def list_assistants(self) -> dict[str, Any]:
+        """List registered department assistants along with enabled department IDs."""
+        assistants = await AuthService(self._db).list_assistants()
+        return {
+            "items": assistants,
+            "enabled_departments": get_enabled_departments(),
+        }
+
+    async def create_assistant(
+        self,
+        *,
+        name: str,
+        email: str,
+        password: str,
+        department: str,
+        registration_number: str | None = None,
+        phone: str | None = None,
+        admin_user: dict[str, Any],
+        ip_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Create a department assistant account assigned to an enabled clinical department."""
+        assistant = await AuthService(self._db).register(
+            name=name,
+            email=email,
+            password=password,
+            role="assistant",
+            department=department,
+            registration_number=registration_number,
+            phone=phone,
+            department_confirmed=True,
+        )
+        await self._audit_repo.create(
+            {
+                "user_id": admin_user["id"],
+                "action": "admin_assistant_created",
+                "entity_type": "user",
+                "entity_id": assistant["user_id"],
+                "ip_address": ip_address,
+            }
+        )
+        return assistant
+
+    async def assign_assistant_department(
+        self,
+        *,
+        user_id: str,
+        department: str,
+        admin_user: dict[str, Any],
+        ip_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Assign or reassign a department assistant account to a department."""
+        updated = await AuthService(self._db).assign_assistant_department(
+            user_id=user_id,
+            department=department,
+        )
+        await self._audit_repo.create(
+            {
+                "user_id": admin_user["id"],
+                "action": "admin_assistant_department_assigned",
+                "entity_type": "user",
+                "entity_id": user_id,
+                "ip_address": ip_address,
+            }
+        )
+        return updated
