@@ -26,5 +26,11 @@ SPECIALTIES = (
         "planned",
         "Chest X-ray thoracic screening research demo (not for clinical use).",
     ),
-    Specialty("osteology", "Osteology", "Imaging or structured data", "not_configured", "Target condition is not yet selected."),
+    Specialty(
+        "osteology",
+        "Osteology",
+        "Limb & joint X-ray imaging",
+        "planned",
+        "Fracture, knee osteoarthritis (KL 0–4), and bone tumor research screening.",
+    ),
 )

@@ -29,6 +29,8 @@ import type {
   SpecialtyDocumentProfile,
   DocumentExtractionBatch,
   PredictionResponseData,
+  OsteologyPredictionData,
+  OsteologyTaskId,
   PulmonologyPredictionData,
   AssessmentListItem,
   AssessmentDetail,
@@ -203,6 +205,8 @@ export function getEvaluationPlotUrl(
     | "per_class_metrics"
     | "shap_summary"
     | "shap_bar"
+    | "osteology_examples"
+    | "fracture_examples"
 ): string {
   return `${BASE_URL}/specialties/${encodeURIComponent(specialty)}/evaluation/${plotName}`;
 }
@@ -314,6 +318,29 @@ export async function predictPulmonologyImage(
       },
       headers: { "Content-Type": undefined },
       timeout: 60_000,
+    }
+  );
+  return data;
+}
+
+export async function predictOsteologyImage(
+  file: File,
+  task: OsteologyTaskId,
+  patientId?: string
+): Promise<ApiResponse<OsteologyPredictionData>> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await api.post<ApiResponse<OsteologyPredictionData>>(
+    "/specialties/osteology/predict-image",
+    formData,
+    {
+      params: {
+        task,
+        explain: true,
+        ...(patientId ? { patient_id: patientId } : {}),
+      },
+      headers: { "Content-Type": undefined },
+      timeout: 120_000,
     }
   );
   return data;

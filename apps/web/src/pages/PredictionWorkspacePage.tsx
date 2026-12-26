@@ -20,11 +20,13 @@ import {
   useGenerateReport,
   usePatientReports,
   usePredictCardiologyEcg,
+  usePredictOsteologyImage,
   usePredictPulmonologyImage,
   useReconcileCardiology,
   useSpecialties,
   useSpecialtyMetadata,
   useSpecialtySchema,
+  useSubmitOsteologyFeedback,
   useSubmitPulmonologyFeedback,
   useUploadPatientIntakeReport,
 } from "../hooks/useApi";
@@ -55,6 +57,8 @@ import {
 import { PulmonologyResultsPanel } from "../components/pulmonology/PulmonologyResultsPanel";
 import { EcgAnalysisPanel } from "../components/cardiology/EcgAnalysisPanel";
 import { ReconciliationPanel } from "../components/cardiology/ReconciliationPanel";
+import { OsteologyUploadPanel } from "../components/osteology/OsteologyUploadPanel";
+import { OsteologyResultsPanel } from "../components/osteology/OsteologyResultsPanel";
 import {
   clearStoredReviewerSession,
   createPulmonologyDemoSession,
@@ -67,6 +71,10 @@ import { useAuth } from "../contexts/AuthContext";
 import type {
   EcgPredictionData,
   ExtractedField,
+  OsteologyFeedbackData,
+  OsteologyFeedbackRequest,
+  OsteologyPredictionData,
+  OsteologyTaskId,
   Patient,
   PredictionResponseData,
   ProcessedDocument,
@@ -125,6 +133,8 @@ export function PredictionWorkspacePage() {
 
   const isPulmonology = selectedSpecialty === "pulmonology";
   const isCardiology = selectedSpecialty === "cardiology";
+  const isOsteology = selectedSpecialty === "osteology";
+  const isImageSpecialty = isPulmonology || isOsteology;
   const selectedSpecInfo = allSpecialties.find((s) => s.name === selectedSpecialty);
   const [cardiologyTab, setCardiologyTab] = useState<"clinical" | "ecg">("clinical");
   const [ecgResult, setEcgResult] = useState<EcgPredictionData | null>(null);
@@ -133,7 +143,17 @@ export function PredictionWorkspacePage() {
     isPulmonology &&
     selectedSpecInfo?.status === "active" &&
     selectedSpecInfo?.demo_enabled !== false;
+  const isOsteologyDemoActive =
+    isOsteology &&
+    selectedSpecInfo?.status === "active" &&
+    selectedSpecInfo?.demo_enabled !== false;
 
+  const [osteologyTask, setOsteologyTask] = useState<OsteologyTaskId>("fracture");
+  const [osteologyResult, setOsteologyResult] = useState<{
+    data: OsteologyPredictionData;
+    processingTime?: number | null;
+  } | null>(null);
+  const [osteologyReview, setOsteologyReview] = useState<OsteologyFeedbackData | null>(null);
   const [pulmonologyResult, setPulmonologyResult] = useState<{
     data: PulmonologyPredictionData;
     processingTime?: number | null;
@@ -182,7 +202,7 @@ export function PredictionWorkspacePage() {
     isError: schemaError,
     error: schemaErr,
     refetch: refetchSchema,
-  } = useSpecialtySchema(selectedSpecialty, !isPulmonology && !isDepartmentBlocked);
+  } = useSpecialtySchema(selectedSpecialty, !isImageSpecialty && !isDepartmentBlocked);
 
   const { data: metadata } = useSpecialtyMetadata(
     selectedSpecialty,
@@ -190,13 +210,15 @@ export function PredictionWorkspacePage() {
   );
   const { data: documentProfile } = useDocumentProfile(
     selectedSpecialty,
-    !isPulmonology && !isDepartmentBlocked
+    !isImageSpecialty && !isDepartmentBlocked
   );
 
   const createPrediction = useCreatePrediction();
   const createPatient = useCreatePatient();
   const generateReport = useGenerateReport();
   const extractDocuments = useExtractDocuments(selectedSpecialty);
+  const predictOsteologyImage = usePredictOsteologyImage();
+  const submitOsteologyFeedback = useSubmitOsteologyFeedback();
   const predictPulmonologyImage = usePredictPulmonologyImage();
   const submitPulmonologyFeedback = useSubmitPulmonologyFeedback();
   const uploadIntakeReport = useUploadPatientIntakeReport();
@@ -745,6 +767,40 @@ export function PredictionWorkspacePage() {
     submitPulmonologyFeedback.reset();
   };
 
+  const clearOsteologyWorkspace = () => {
+    setOsteologyResult(null);
+    setOsteologyReview(null);
+    predictOsteologyImage.reset();
+    submitOsteologyFeedback.reset();
+  };
+
+  const handleOsteologySubmit = async (file: File, task: OsteologyTaskId) => {
+    setOsteologyResult(null);
+    setOsteologyReview(null);
+    submitOsteologyFeedback.reset();
+    try {
+      const res = await predictOsteologyImage.mutateAsync({
+        file,
+        task,
+        patientId: selectedPatient?.patient_id,
+      });
+      setOsteologyResult({
+        data: res.data,
+        processingTime: res.meta?.processing_time_ms,
+      });
+    } catch {
+      // Displayed via predictOsteologyImage.error
+    }
+  };
+
+  const handleSubmitOsteologyReview = async (
+    payload: OsteologyFeedbackRequest
+  ): Promise<OsteologyFeedbackData> => {
+    const res = await submitOsteologyFeedback.mutateAsync(payload);
+    setOsteologyReview(res.data);
+    return res.data;
+  };
+
   const handleSignOutReviewer = () => {
     logout();
     clearStoredReviewerSession(true);
@@ -804,6 +860,8 @@ export function PredictionWorkspacePage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {isPulmonology
               ? "Chest X-ray evaluation workspace with multi-label scoring, Grad-CAM/LIME explanations, and clinician review."
+              : isOsteology
+              ? "Limb & joint X-ray research workspace for fracture detection, knee OA (KL 0–4), and bone tumor screening with Grad-CAM & LIME."
               : "Schema-driven assessment with real-time SHAP feature attribution and clinician sign-off."}
           </p>
         </div>
@@ -847,6 +905,7 @@ export function PredictionWorkspacePage() {
                     setSelectedSpecialty(spec.name);
                     setLatestResult(null);
                     clearPulmonologyWorkspace();
+                    clearOsteologyWorkspace();
                     clearDocumentWorkspace();
                     handleResetFormAll();
                     navigate(`/predict/${spec.name}`, { replace: true });
@@ -877,7 +936,86 @@ export function PredictionWorkspacePage() {
         </div>
       </div>
 
-      {isPulmonology ? (
+      {isOsteology ? (
+        loadingSpecs ? (
+          <LoadingState text="Checking Osteology availability..." />
+        ) : !isOsteologyDemoActive ? (
+          <EmptyState
+            title="Osteology Workspace Unavailable"
+            action={
+              <Link
+                to={activeDepartment ? `/predict/${activeDepartment}` : "/dashboard"}
+                className="btn-primary"
+              >
+                Return to Workspace
+              </Link>
+            }
+          >
+            Osteology limb X-ray inference is not currently enabled in this configuration. Set{" "}
+            <code className="font-mono">MEDIXAI_OSTEOLOGY_DEMO_ENABLED=true</code> locally and
+            restart the FastAPI server to enable it.
+          </EmptyState>
+        ) : (
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div className="xl:col-span-7 space-y-5">
+              <PatientSelector
+                selectedPatient={selectedPatient}
+                onSelect={setSelectedPatient}
+              />
+
+              {osteologyResult?.data.assessment_id && (
+                <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3 border-emerald-500/30 bg-emerald-950/20">
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+                    <div>
+                      <p className="font-semibold text-foreground">
+                        Saved to Doctor Portal for{" "}
+                        {osteologyResult.data.patient?.name ?? selectedPatient?.name ?? "Patient"}
+                      </p>
+                      <p className="text-[11px] font-mono text-muted-foreground">
+                        Assessment ID: {osteologyResult.data.assessment_id.slice(0, 12)}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to={`/results/${osteologyResult.data.assessment_id}`}
+                    className="btn-secondary text-xs py-1.5 px-3"
+                  >
+                    Open Saved Report <ArrowRight size={12} />
+                  </Link>
+                </div>
+              )}
+
+              <OsteologyUploadPanel
+                selectedTask={osteologyTask}
+                onTaskChange={(next) => {
+                  setOsteologyTask(next);
+                  setOsteologyResult(null);
+                }}
+                modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
+                isSubmitting={predictOsteologyImage.isPending}
+                serverError={
+                  predictOsteologyImage.isError ? predictOsteologyImage.error.message : null
+                }
+                onSubmitFile={handleOsteologySubmit}
+                onClearAll={clearOsteologyWorkspace}
+              />
+            </div>
+
+            <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5">
+              <OsteologyResultsPanel
+                result={osteologyResult}
+                modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
+                modelType={metadata?.model_type ?? selectedSpecInfo?.model_type}
+                reviewerSession={reviewerSession}
+                recordedReview={osteologyReview}
+                onSubmitReview={handleSubmitOsteologyReview}
+                onSignInDemoReviewer={handleSignInDemoReviewer}
+              />
+            </div>
+          </div>
+        )
+      ) : isPulmonology ? (
         loadingSpecs ? (
           <LoadingState text="Checking Pulmonology availability..." />
         ) : !isPulmonologyDemoActive ? (

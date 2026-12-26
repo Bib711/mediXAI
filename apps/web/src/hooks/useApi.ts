@@ -8,6 +8,7 @@ import {
   type UseQueryOptions,
 } from "@tanstack/react-query";
 import * as api from "../api/client";
+import * as osteologyReviewApi from "../api/osteologyReview";
 import * as pulmonologyReviewApi from "../api/pulmonologyReview";
 import type {
   HealthResponse,
@@ -16,6 +17,8 @@ import type {
   SavePatientExtractedReportsRequest,
   AssessmentCreateRequest,
   FeedbackRequest,
+  OsteologyFeedbackRequest,
+  OsteologyTaskId,
   PulmonologyFeedbackRequest,
   AdminCreateDoctorRequest,
   AdminCreateAssistantRequest,
@@ -251,6 +254,38 @@ export function usePredictPulmonologyImage() {
         queryClient.invalidateQueries({ queryKey: ["assessments"] });
         queryClient.invalidateQueries({ queryKey: ["patients"] });
       }
+    },
+  });
+}
+
+export function usePredictOsteologyImage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      file,
+      task,
+      patientId,
+    }: {
+      file: File;
+      task: OsteologyTaskId;
+      patientId?: string;
+    }) => api.predictOsteologyImage(file, task, patientId),
+    onSuccess: (_res, vars) => {
+      if (vars.patientId) {
+        queryClient.invalidateQueries({ queryKey: ["assessments"] });
+        queryClient.invalidateQueries({ queryKey: ["patients"] });
+      }
+    },
+  });
+}
+
+export function useSubmitOsteologyFeedback() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: OsteologyFeedbackRequest) =>
+      osteologyReviewApi.submitOsteologyFeedback(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "reviews"] });
     },
   });
 }

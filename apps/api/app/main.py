@@ -46,7 +46,7 @@ async def _seed_model_registry_record(
         version_repo = ModelVersionRepository(session)
 
         input_type = input_type_override or (
-            "image" if meta.specialty in {"pulmonology", "neurology"} else "clinical"
+            "image" if meta.specialty in {"pulmonology", "neurology", "osteology"} else "clinical"
         )
         framework = "pytorch" if "PyTorch" in meta.model_type else "scikit-learn"
         description = (
@@ -55,7 +55,7 @@ async def _seed_model_registry_record(
             else f"Research demo ({meta.model_type})"
         )
         version_status = status_override or (
-            "draft" if meta.specialty == "pulmonology" and meta.status != "deployed" else "deployed"
+            "draft" if meta.specialty in {"pulmonology", "osteology"} and meta.status != "deployed" else "deployed"
         )
 
         db_model = await model_repo.get_by_key(meta.specialty, resolved_key)
@@ -217,6 +217,29 @@ async def lifespan(app: FastAPI):
             )
         except Exception as e:
             logger.error(f"Failed to load pulmonology module: {e}")
+
+    if live_settings.osteology_demo_enabled:
+        try:
+            from app.specialties.osteology.module import OsteologyModule
+
+            osteo = (
+                registry.get("osteology")
+                if registry.has("osteology")
+                else OsteologyModule(allow_research_demo=True)
+            )
+            if not registry.has("osteology"):
+                registry.register("osteology", osteo)
+            await _seed_model_registry_record(osteo)
+            logger.info("Osteology research demo module registered successfully")
+        except FileNotFoundError as e:
+            logger.warning(f"Osteology model not found, skipping registration: {e}")
+        except ModuleNotFoundError as e:
+            logger.warning(
+                f"Osteology DL dependency missing ({e}); install with "
+                "'pip install --index-url https://download.pytorch.org/whl/cpu -r requirements-dl.txt'"
+            )
+        except Exception as e:
+            logger.error(f"Failed to load osteology module: {e}")
 
     yield
 

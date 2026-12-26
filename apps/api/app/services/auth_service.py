@@ -103,12 +103,16 @@ def get_enabled_departments() -> list[str]:
             continue
         if spec.id == "pulmonology" and not settings.pulmonology_demo_enabled:
             continue
+        if spec.id == "osteology" and not settings.osteology_demo_enabled:
+            continue
         ordered.append(spec.id)
 
     for name in registry.list_specialties():
         if name in ordered:
             continue
         if name == "pulmonology" and not settings.pulmonology_demo_enabled:
+            continue
+        if name == "osteology" and not settings.osteology_demo_enabled:
             continue
         ordered.append(name)
 
@@ -175,6 +179,16 @@ def get_demo_accounts_payload() -> dict[str, Any]:
             "email": "pulmonology.demo@medixai.local",
             "password": "pulm123",
             "description": "Accesses Pulmonology chest X-ray screening & Grad-CAM/LIME only.",
+        })
+    if "osteology" in enabled:
+        accounts.append({
+            "label": "Osteology Doctor Demo",
+            "role": "doctor",
+            "department": "osteology",
+            "department_label": spec_display.get("osteology", "Osteology"),
+            "email": "osteology.demo@medixai.local",
+            "password": "osteo123",
+            "description": "Accesses Osteology limb/joint X-ray suite (Fracture, Knee OA, Bone Tumor) & Grad-CAM/LIME.",
         })
 
     accounts.append({
@@ -480,6 +494,16 @@ class AuthService:
             department="pulmonology",
             authorized_departments=["pulmonology"],
             registration_number="DEMO-PULM-001",
+        )
+        await self._ensure_user(
+            user_id="demo-osteology",
+            name="Dr. Kabir Nair (Osteology)",
+            email="osteology.demo@medixai.local",
+            password="osteo123",
+            role="doctor",
+            department="osteology",
+            authorized_departments=["osteology"],
+            registration_number="DEMO-OSTEO-001",
         )
         await self._session.commit()
         logger.info("Default department demo doctors and admin seeded.")

@@ -10,8 +10,9 @@ function formatDepartmentName(value: string): string {
 }
 
 const DEPARTMENT_DESCRIPTIONS: Record<string, string> = {
-  cardiology: "Tabular UCI clinical risk scoring, medical report extraction, and SHAP explanations.",
+  cardiology: "Tabular UCI clinical risk scoring, 12-lead ECG screening, medical report extraction, and SHAP explanations.",
   pulmonology: "Chest X-ray multi-finding screening, Grad-CAM/LIME visualizations, and clinician review.",
+  osteology: "Limb & joint X-ray screening (Fracture, Knee OA KL 0–4, Bone Tumor), Grad-CAM/LIME explanations, and clinician review.",
 };
 
 export function DepartmentSetupPage() {

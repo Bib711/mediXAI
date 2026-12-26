@@ -505,7 +505,8 @@ export function AdminPage() {
           </p>
           <p className="mt-1 text-xs font-mono text-foreground">
             Cardiology: {trainingData?.summary.cardiology_count ?? 0} · Pulmonology:{" "}
-            {trainingData?.summary.pulmonology_count ?? 0}
+            {trainingData?.summary.pulmonology_count ?? 0} · Osteology:{" "}
+            {trainingData?.summary.osteology_count ?? 0}
           </p>
         </div>
       </div>
@@ -599,6 +600,7 @@ export function AdminPage() {
               <option value="">All Specialties</option>
               <option value="cardiology">Cardiology</option>
               <option value="pulmonology">Pulmonology</option>
+              <option value="osteology">Osteology</option>
             </select>
             <select
               aria-label="Filter reviews by status"
@@ -623,8 +625,8 @@ export function AdminPage() {
             />
           ) : reviews.length === 0 ? (
             <EmptyState title="No clinician reviews recorded yet">
-              Reviews submitted by clinicians in Cardiology or Pulmonology will appear here without
-              patient identifiers.
+              Reviews submitted by clinicians in Cardiology, Pulmonology, or Osteology will appear
+              here without patient identifiers.
             </EmptyState>
           ) : (
             <div className="space-y-3">
