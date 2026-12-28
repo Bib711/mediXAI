@@ -1,0 +1,25 @@
+name: MediXAI API health
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the public API health response
+        shell: bash
+        run: |
+          for attempt in {1..6}; do
+            if curl --silent --show-error --fail --connect-timeout 5 --max-time 30 \
+              https://medixai-athul-demo-api.onrender.com/api/v1/health | \
+              jq -e '.service == "medixai-api" and .status == "ok"' >/dev/null; then
+              echo 'MediXAI API healthy'
+              exit 0
+            fi
+            sleep 12
+          done
+          echo '::error::MediXAI API did not return a healthy response'
+          exit 1
