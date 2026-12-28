@@ -1,0 +1,10 @@
+{
+  "task": "knee_oa_kl",
+  "classes": 5,
+  "image_size": 160,
+  "training_images": 1229,
+  "evaluation_images": 462,
+  "split": "patient-disjoint internal holdout",
+  "metric": "quadratic_weighted_kappa",
+  "value": 0.6126559536879927
+}

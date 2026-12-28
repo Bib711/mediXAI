@@ -1,0 +1,29 @@
+[
+  {
+    "task": "Fracture",
+    "image_id": "IMG0003341.jpg",
+    "reference": "fracture",
+    "target": "fracture",
+    "score": 0.3632364273071289,
+    "lime_local_r2": 0.32377387673472935,
+    "gradcam_nonzero": true
+  },
+  {
+    "task": "Knee osteoarthritis",
+    "image_id": "test/3/9429101R.png",
+    "reference": "KL grade 3",
+    "target": "KL grade 3",
+    "score": 0.4617055356502533,
+    "lime_local_r2": 0.34206007380830195,
+    "gradcam_nonzero": true
+  },
+  {
+    "task": "Bone tumor",
+    "image_id": "BTXRD/images/IMG001465.jpeg",
+    "reference": "tumor",
+    "target": "tumor",
+    "score": 0.9992769360542297,
+    "lime_local_r2": 0.3949447066425682,
+    "gradcam_nonzero": true
+  }
+]

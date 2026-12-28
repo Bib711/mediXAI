@@ -1,0 +1,44 @@
+{
+  "task": "bone_tumor_btxrd_finetuned",
+  "source": "BTXRD",
+  "classes": 2,
+  "image_size": 160,
+  "selected_epoch": 3,
+  "split": "source 1 training and internal selection; sources 2 and 3 external evaluation",
+  "counts": {
+    "train": 2279,
+    "external": 750,
+    "validation": 501
+  },
+  "internal_validation": [
+    {
+      "epoch": 1,
+      "auroc": 0.8741083477925583,
+      "average_precision": 0.8682522893540368
+    },
+    {
+      "epoch": 2,
+      "auroc": 0.883153396311291,
+      "average_precision": 0.8696645793024153
+    },
+    {
+      "epoch": 3,
+      "auroc": 0.8978857399910031,
+      "average_precision": 0.8964023254610154
+    },
+    {
+      "epoch": 4,
+      "auroc": 0.8836514362830153,
+      "average_precision": 0.8813057940518563
+    },
+    {
+      "epoch": 5,
+      "auroc": 0.8964558832979885,
+      "average_precision": 0.8809298034422147
+    }
+  ],
+  "external": {
+    "auroc": 0.7004605724485242,
+    "average_precision": 0.8068659090125251
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "specialty": "osteology",
+  "model_version": "1.0.0-osteology2-resnet18",
+  "model_type": "PyTorch ResNet-18 Suite (3 Tasks)",
+  "training_date": "2026-12-14",
+  "dataset_name": "FracAtlas + Knee OA KL Severity + BTXRD",
+  "dataset_source": "Figshare FracAtlas (22363012), Kaggle Knee OA Severity (shashwatwork), BTXRD / MedOtter",
+  "dataset_size": 9246,
+  "class_distribution": {
+    "fracture_train": 3219,
+    "fracture_val": 805,
+    "knee_oa_train": 1229,
+    "knee_oa_eval": 462,
+    "bone_tumor_train": 2279,
+    "bone_tumor_val": 501,
+    "bone_tumor_external": 750
+  },
+  "metrics": {
+    "fracture_val_auroc": 0.9248,
+    "fracture_val_ap": 0.78,
+    "knee_oa_qwk": 0.6127,
+    "bone_tumor_val_auroc": 0.8979,
+    "bone_tumor_external_auroc": 0.7005,
+    "bone_tumor_external_ap": 0.8069
+  },
+  "supported_conditions": [
+    "Limb Fracture Detection (Binary, FracAtlas)",
+    "Knee Osteoarthritis Grading (KL Grades 0-4)",
+    "Suspected Bone Tumor Screening (Binary, BTXRD Fine-Tuned)"
+  ],
+  "known_limitations": [
+    "Research demo only — outputs are unapproved experimental scores and must never replace radiologist or orthopedic review.",
+    "Fracture model uses an image-level split from FracAtlas and outputs uncalibrated sigmoid scores.",
+    "Knee osteoarthritis model is a frozen-encoder ResNet-18 linear probe evaluated on a patient-disjoint internal holdout (QWK 0.613).",
+    "Bone tumor model shows domain shift between internal source 1 validation (AUROC 0.898) and external sources 2 & 3 (AUROC 0.700).",
+    "Grad-CAM and LIME highlight image regions influencing the model score, not definitive anatomical pathology or causation."
+  ],
+  "xai_method": "Grad-CAM (layer4) + Superpixel LIME",
+  "preprocessing_steps": [
+    "Validate JPEG/PNG container, magic bytes, size (<=25 MB), and dimensions",
+    "Convert radiograph to 3-channel RGB (discard EXIF/metadata)",
+    "Resize to task resolution (224x224 for fracture; 160x160 for knee OA and bone tumor)",
+    "Normalize with ImageNet mean [0.485, 0.456, 0.406] and std [0.229, 0.224, 0.225]"
+  ],
+  "tasks": {
+    "fracture": {
+      "filename": "fracture.pt",
+      "sha256": "ec0eeb3787082d81e24cb0ffbd4dd12e9a7c8b1771d14e57205326d81b958867",
+      "num_classes": 1,
+      "image_size": 224,
+      "activation": "sigmoid",
+      "dataset": "FracAtlas",
+      "best_epoch": 3,
+      "threshold": 0.5
+    },
+    "knee_oa": {
+      "filename": "knee_oa_kl.pt",
+      "sha256": "325db6f1c003ac4d17f93544afe48917191db241117cb7393e05e2891cd36494",
+      "num_classes": 5,
+      "image_size": 160,
+      "activation": "softmax",
+      "dataset": "Knee Osteoarthritis Severity (KL 0-4)",
+      "threshold": 0.4
+    },
+    "bone_tumor": {
+      "filename": "bone_tumor_btxrd_finetuned.pt",
+      "sha256": "1ab432658ad5226ddf599cb1c978b42149e72c5aa4a98485f5143a839adb7efd",
+      "num_classes": 2,
+      "image_size": 160,
+      "activation": "softmax",
+      "dataset": "BTXRD (fine-tuned layer3+layer4+fc)",
+      "best_epoch": 3,
+      "threshold": 0.5
+    }
+  },
+  "artifact_hash": "ec0eeb3787082d81e24cb0ffbd4dd12e9a7c8b1771d14e57205326d81b958867",
+  "status": "candidate"
+}
