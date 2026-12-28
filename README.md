@@ -1,18 +1,18 @@
 # MediXAI
 
-**Explainable AI-Based Multi-Specialty Clinical Decision Support Platform with Human-in-the-Loop (HITL) Review.**
+[Open the research demo](https://medixai-athul-demo.onrender.com/) · [View model scores](https://medixai-athul-demo.onrender.com/models) · [Check API health](https://medixai-athul-demo-api.onrender.com/api/v1/health) · [Run locally](#installation--running-on-a-new-machine)
 
-MediXAI supports **Cardiology** (repaired tabular clinical-parameter Random Forest + SHAP, medical report OCR extraction, **12-lead digital ECG `ResNet1D18` + Integrated Gradients**, and **side-by-side evidence reconciliation with zero score fusion**) and **Pulmonology** (chest X-ray research demo + Grad-CAM/LIME), behind role-based Doctor, Department Assistant, and privacy-safe Admin portals. It is built strictly as an **experimental decision-support platform for physician review** — never as a standalone diagnostic device.
+MediXAI lets clinicians review model predictions alongside the evidence behind them. It supports clinical measurements and 12-lead ECGs in **Cardiology**, chest X-rays in **Pulmonology**, and limb and joint X-rays in **Osteology**. Department assistants handle intake, doctors review predictions, and administrators manage access and review queues.
 
 > [!IMPORTANT]
-> **Clinical Disclaimer (`research_only`):** All models, thresholds, Integrated Gradients / SHAP / Grad-CAM attributions, and draft reconciliation messages (`0.1.0-pending-cardiologist-review`) are for research and educational decision-support purposes only. Nothing in MediXAI is clinically validated or approved for real patient care.
-
----
+> **Research and education only.** These models have no clinical approval for patient care. Use synthetic data or the supplied public samples in the hosted demo. Never upload identifiable patient records.
 
 ## Table of Contents
 
 - [Key Capabilities](#key-capabilities)
 - [Department & Model Status](#department--model-status)
+- [Evaluation results](#evaluation-results)
+- [Hosted demo and deployment](#hosted-demo-and-deployment)
 - [System Architecture](#system-architecture)
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
@@ -46,6 +46,9 @@ MediXAI supports **Cardiology** (repaired tabular clinical-parameter Random Fore
   - **Never** computes or displays a combined RF + ECG probability, gauge, or verdict. Includes optional clinician-first pre-reveal impression and `cardiology_reviews` persistence (`review_status="pending"`).
 - **Pulmonology Research Demo (`joint15-tbx11k`):**
   - DenseNet121 chest X-ray screening research demo with Grad-CAM/LIME and authenticated clinician feedback (`MEDIXAI_PULMONOLOGY_DEMO_ENABLED=true`).
+- **Osteology research demo**
+  - Three ResNet-18 models evaluate fractures, knee osteoarthritis grades and bone tumors. Select one task or run all three. Grad-CAM and LIME show which image regions influenced the result.
+  - Set `MEDIXAI_OSTEOLOGY_DEMO_ENABLED=true` to enable the module. The [image route](apps/api/app/api/routes/osteology.py) accepts `fracture`, `knee_oa`, `bone_tumor` or `all` as the `task` query parameter.
 - **Security, RBAC & Multi-Portal Governance:**
   - Salted **`bcrypt`** password hashing (auto-upgrades legacy SHA-256 hashes on login) and signed HS256 **`PyJWT`** tokens.
   - **Doctor Portal** (department-isolated workspaces), **Department Assistant Intake** (create/update patients & attach reports/scans, blocked from running AI assessments), and **Admin Portal** (manage doctors/assistants, patient directory, verify de-identified reviews with **zero patient PII** in review/training queues).
@@ -55,15 +58,54 @@ MediXAI supports **Cardiology** (repaired tabular clinical-parameter Random Fore
 
 ## Department & Model Status
 
-| Department | Model Key | Modality | Status | Notes |
+| Department | Model or task | Modality | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **Cardiology** | `cardiology_clinical` | Tabular Clinical (13 features) | **Active** | Repaired RF v1.0.0 + OOF Platt + SHAP + Report OCR |
 | **Cardiology** | `cardiology_ecg` | 12-Lead Digital ECG (`cardio14`) | **Active (`research_only`)** | `ResNet1D18` (PTB-XL v1.0.3), CPU-only, IG overlay |
 | **Pulmonology** | `pulmonology_cxr` | Chest X-ray (`14` findings) | **Active (Research Demo)** | DenseNet121 + Grad-CAM/LIME (gated via env flag) |
 | **Neurology** | — | Brain MRI | **Planned** | Seam ready behind `SpecialtyModule` |
-| **Osteology** | — | Bone / Joint | **Not Configured** | Target condition pending |
+| **Osteology** | `fracture`, `knee_oa`, `bone_tumor` | Limb and joint X-rays | **Active (Research Demo)** | ResNet-18 with Grad-CAM and LIME |
 
 *(Both `cardiology_clinical` and `cardiology_ecg` coexist in the `models` table via composite `UNIQUE(specialty, model_key)`.)*
+
+---
+
+## Evaluation results
+
+Each score belongs to a specific task and evaluation set. Only the clinical cardiology row reports accuracy. AUROC measures ranking across thresholds. Weighted kappa measures agreement on ordered grades.
+
+| Task | Evaluation | Reported result |
+| --- | --- | --- |
+| [Clinical cardiology](models/artifacts/cardiology/metadata.json) | UCI Cleveland, 61 held-out records | Accuracy **86.9%**, AUROC **0.9524** |
+| [12-lead ECG](models/evaluation/cardiology_ecg/evaluation.json) | PTB-XL fold 10, 2,198 records | Macro AUROC **0.9491** |
+| [Chest X-ray](models/artifacts/pulmonology/joint15-tbx11k/metadata.json) | 14 evaluated findings | Macro AUROC **0.8409**, micro AUROC **0.8699** |
+| [Fracture](models/artifacts/osteology/metadata.json) | Validation set | AUROC **0.9248** |
+| [Knee osteoarthritis](models/artifacts/osteology/metadata.json) | Kellgren–Lawrence grades 0–4 | Quadratic weighted kappa **0.6127** |
+| [Bone tumor](models/artifacts/osteology/metadata.json) | Validation and external sets | AUROC **0.8979** on validation, **0.7005** externally |
+
+The bone tumor model performed worse on external data. Report both scores together. The chest X-ray averages also hide differences between individual findings.
+
+---
+
+## Hosted demo and deployment
+
+| Component | Where it runs | What to check |
+| --- | --- | --- |
+| React and Vite | Render Static Site, `apps/web` | The public [model page](https://medixai-athul-demo.onrender.com/models) shows selected evaluation results from the deployed commit. |
+| FastAPI | Render Web Service, CPU inference | The [health endpoint](https://medixai-athul-demo-api.onrender.com/api/v1/health) reports API availability. Check [registered specialties](https://medixai-athul-demo-api.onrender.com/api/v1/specialties) separately. |
+| Application database | Neon PostgreSQL | Accounts and records written to the main database persist across API restarts. Local development defaults to SQLite. |
+
+**Storage boundary.** Pulmonology and Osteology have separate feedback stores that default to `pulmonology_feedback.db` and `osteology_feedback.db`. Local files on the free Render service can disappear after a restart, redeploy or idle shutdown. The Neon connection alone does not preserve those files.
+
+### Releasing a change
+
+1. Run the [project checks](#testing-linting--contract-verification) and merge reviewed changes into `Bib711/mediXAI` on `main`. Pushes to a personal fork or feature branch do not deploy the team demo.
+2. The [deployment workflow](.github/workflows/medixai-deploy.yml) requests both builds using the GitHub Actions secrets `RENDER_API_DEPLOY_HOOK` and `RENDER_WEB_DEPLOY_HOOK`. A green [workflow run](https://github.com/Bib711/mediXAI/actions/workflows/medixai-deploy.yml) confirms that Render accepted the requests. Check **both** Render deployment logs for the expected commit and final status.
+3. Verify API health, the specialty list and the public scores. A healthy API can still have a missing model. If a signed-out request for full metadata returns 401, use the public scores page or sign in with an authorized account.
+
+**Before changing build commands**, review the existing Render settings. The API build installs psycopg, skips SQLite-specific startup operations on PostgreSQL, adjusts timestamp handling and memory-maps Osteology weights. It runs a synthetic prediction check for all three bone tasks. The frontend build generates the public score summaries and checks API health separately. These changes run during deployment and are absent from a fresh clone. Edits to the affected source files can break the build-time changes.
+
+UptimeRobot checks API health every five minutes. A [GitHub Actions health check](.github/workflows/medixai-health.yml) is scheduled every ten minutes. Checks can be delayed, and the free service can still restart or take time to wake up.
 
 ---
 
@@ -78,7 +120,8 @@ flowchart LR
   API --> CardioECG["Cardiology 12-Lead ECG (ResNet1D18 CPU + IG)"]
   API --> Recon["Side-by-Side Reconciliation (States A-F, No Fusion)"]
   API --> Pulm["Pulmonology CXR Research Demo (DenseNet121)"]
-  API --> DB[("SQLite / PostgreSQL (Alembic 001->003)")]
+  API --> Osteo["Osteology · Three ResNet-18 models"]
+  API --> DB[("SQLite locally or Neon PostgreSQL on Render")]
 ```
 
 ---
@@ -111,6 +154,7 @@ mediXAI/
 │   │   │   ├── services/                # auth (bcrypt+JWT), prediction, patient, admin, feedback, report
 │   │   │   └── specialties/
 │   │   │       ├── cardiology/          # RF module, schema, reconciliation.py, ecg/{preprocessing,model,explain,io,artifacts,engine,labels}.py
+│   │   │       ├── osteology/           # Limb X-ray models, explanations and feedback
 │   │   │       └── pulmonology/         # DenseNet121 research demo module & review store
 │   │   ├── tests/                       # pytest unit, integration, offline ECG, reconciliation & prod-hardening tests
 │   │   ├── requirements.txt             # core API + OCR + PyJWT + bcrypt
@@ -124,11 +168,12 @@ mediXAI/
 │           ├── components/cardiology/   # EcgStripViewer, EcgAnalysisPanel, ReconciliationPanel, EcgModelInfoSection
 │           ├── components/pulmonology/  # CXR upload, results & review components
 │           └── pages/                   # Landing, Login, DepartmentSetup, PatientIntake, Dashboard, Workspace, Results, History, Models, Admin, System
-├── contracts/openapi.json               # Exported FastAPI OpenAPI schema (41 paths)
+├── contracts/openapi.json               # Exported FastAPI OpenAPI schema
 ├── docs/                                # Model card, reconciliation design, hospital checklist, eval plan, doctor review sheet, runbooks
 ├── models/
 │   ├── artifacts/cardiology/            # Pre-trained RF model.joblib + metadata.json
 │   ├── artifacts/cardiology_ecg/        # Pre-trained ResNet1D18 cardio14 model.pt (33.4 MB) + config.json + metadata.json
+│   ├── artifacts/osteology/             # ResNet-18 checkpoints and task metrics
 │   ├── artifacts/pulmonology/           # Pulmonology artifact directory (if enabled)
 │   └── evaluation/{cardiology,cardiology_ecg}/  # Locked evaluation JSON & plots
 ├── samples/
@@ -145,7 +190,7 @@ mediXAI/
 
 ## Installation & Running on a New Machine
 
-**Prerequisites:** Git, **Python `3.11+`**, **Node.js `20+`** LTS (`npm 10+`). No GPU is required.
+**Prerequisites:** Git, **Python `3.12`** (recommended), **Node.js `20+`** LTS (`npm 10+`). No GPU is required.
 
 ### 1. Clone
 
@@ -155,6 +200,8 @@ cd mediXAI
 ```
 
 ### 2. Backend (`apps/api`)
+
+For a local demo, keep the default SQLite URL. You do not need a Neon account. Copy the environment examples only on first setup to avoid overwriting local settings.
 
 Always run Alembic and Uvicorn **from inside `apps/api`** so relative SQLite (`./medixai.db`) and model paths (`../../models`) resolve correctly.
 
@@ -192,7 +239,7 @@ Verify backend: `http://localhost:8000/api/v1/health` · Swagger docs: `http://l
 In a second terminal:
 ```bash
 cd apps/web
-npm install
+npm ci
 cp .env.example .env   # PowerShell: Copy-Item .env.example .env
 npm run dev
 ```
@@ -203,7 +250,7 @@ Open **`http://localhost:5173`**.
 
 ## Demo Accounts (Development Mode Only)
 
-Seeded automatically only when `MEDIXAI_ENVIRONMENT=development` (disabled in `production`):
+The following accounts are for local development with `MEDIXAI_ENVIRONMENT=development`. Production disables demo seeding. Use separately provisioned accounts for the hosted demo and keep credentials out of Git.
 
 | Portal / Role | Email | Password |
 | :--- | :--- | :--- |
@@ -265,10 +312,11 @@ apps\api\.venv\Scripts\python scripts\generate_openapi.py
 | `POST` | `/specialties/cardiology/predict-ecg` | Ephemeral CPU 12-lead ECG inference + optional IG overlay |
 | `POST` | `/specialties/cardiology/reconcile` | Side-by-side rule reconciliation (`A`–`F`, zero merged score) |
 | `GET`, `POST` | `/specialties/cardiology/reviews` | Save/list clinician reconciliation resolutions (`pending`) |
+| `POST` | `/specialties/osteology/predict-image`, `/specialties/osteology/feedback` | Limb and joint X-ray predictions and clinician feedback |
 | `POST` | `/specialties/pulmonology/predict-image`, `/feedback` | Pulmonology CXR research demo & feedback |
 | `GET`, `POST`, `PUT`, `DELETE` | `/admin/*` | Zero-PII review verification, training queue, doctor/assistant & patient management |
 
-Full schema: [contracts/openapi.json](contracts/openapi.json) (`41` paths).
+See the [exported schema](contracts/openapi.json) and compare it with the running API at `http://localhost:8000/docs`.
 
 ---
 
