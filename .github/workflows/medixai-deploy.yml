@@ -1,0 +1,36 @@
+name: Deploy MediXAI to Render
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: medixai-render-main
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'Bib711/mediXAI' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger API and website builds
+        env:
+          API_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+          WEB_HOOK: ${{ secrets.RENDER_WEB_DEPLOY_HOOK }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for hook in "$API_HOOK" "$WEB_HOOK"; do
+            [[ "$hook" == https://api.render.com/deploy/srv-* ]] || { echo '::error::Missing or invalid Render hook'; exit 1; }
+          done
+          failed=0
+          for service in API WEB; do
+            key="${service}_HOOK"
+            if curl --silent --fail --max-time 30 --request POST --output /dev/null "${!key}"; then
+              echo "$service build requested"
+            else
+              echo "::error::$service deployment request failed"
+              failed=1
+            fi
+          done
+          exit "$failed"
