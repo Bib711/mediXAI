@@ -1,6 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { AxiosError } from "axios";
 import { describe, expect, it, vi } from "vitest";
+import { formatApiErrorMessage } from "../../api/client";
 import { ResetPasswordModal } from "./ResetPasswordModal";
 import type { UserData } from "../../api/types";
 
@@ -135,5 +137,65 @@ describe("ResetPasswordModal", () => {
     );
     expect((screen.getByLabelText("New Password") as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText("Confirm New Password") as HTMLInputElement).value).toBe("");
+  });
+
+  it("refuses to render for Admin accounts", () => {
+    const adminUser: UserData = {
+      ...sampleDoctor,
+      user_id: "admin-1",
+      role: "admin",
+      department: "Governance",
+    };
+    const { container } = render(
+      <ResetPasswordModal
+        targetUser={adminUser}
+        isSubmitting={false}
+        onClose={vi.fn()}
+        onConfirmReset={vi.fn()}
+      />
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("replaces generic Network Error with actionable sanitized messages", () => {
+    const netErr = { message: "Network Error" } as AxiosError;
+    expect(formatApiErrorMessage(netErr)).toMatch(/Unable to reach the server/i);
+
+    const timeoutErr = { code: "ECONNABORTED", message: "timeout" } as AxiosError;
+    expect(formatApiErrorMessage(timeoutErr)).toMatch(/timed out/i);
+
+    const expiredErr = {
+      response: { status: 401, data: {} },
+      message: "Request failed",
+    } as AxiosError;
+    expect(formatApiErrorMessage(expiredErr)).toMatch(/session has expired/i);
+
+    const forbiddenErr = {
+      response: { status: 403, data: {} },
+      message: "Request failed",
+    } as AxiosError;
+    expect(formatApiErrorMessage(forbiddenErr)).toMatch(/Permission denied/i);
+
+    const dbErr = {
+      response: {
+        status: 500,
+        data: {
+          error: {
+            code: "database_error",
+            message: "Database update failed while saving the new password. Please try again.",
+          },
+        },
+      },
+      message: "Request failed",
+    } as AxiosError;
+    expect(formatApiErrorMessage(dbErr)).toBe(
+      "Database update failed while saving the new password. Please try again."
+    );
+
+    const opaque500 = {
+      response: { status: 500, data: { detail: "psycopg traceback secret" } },
+      message: "Request failed",
+    } as AxiosError;
+    expect(formatApiErrorMessage(opaque500)).not.toMatch(/psycopg|secret/i);
   });
 });

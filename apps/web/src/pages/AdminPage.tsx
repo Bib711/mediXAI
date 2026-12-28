@@ -335,6 +335,9 @@ export function AdminPage() {
   };
 
   const openResetPasswordModal = (target: UserData) => {
+    if (target.role !== "doctor" && target.role !== "assistant") {
+      return;
+    }
     setResetApiError(null);
     setResetTargetUser(target);
   };

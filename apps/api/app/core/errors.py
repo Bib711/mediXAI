@@ -154,6 +154,7 @@ async def medixai_error_handler(request: Request, exc: MediXAIError) -> JSONResp
         "not_found": 404,
         "conflict": 409,
         "rate_limit_exceeded": 429,
+        "database_error": 500,
     }
     status_code = status_map.get(exc.code, 500)
     details = getattr(exc, "details", None)

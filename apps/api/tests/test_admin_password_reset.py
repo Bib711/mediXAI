@@ -443,3 +443,109 @@ async def test_changed_password_survives_restart_and_reseeding(tmp_path) -> None
         assert db_user is not None
         assert claims["tv"] != db_user.token_version
     await engine2.dispose()
+
+
+@pytest.mark.asyncio
+async def test_cors_preflight_allows_patch_and_preserves_origin_allowlist(
+    api_client: AsyncClient,
+) -> None:
+    """Confirm cross-origin PATCH preflight succeeds for allowed origins and blocks unknown ones."""
+    allowed_origin = "http://localhost:5173"
+    ok_preflight = await api_client.options(
+        "/api/v1/admin/users/test-user-id/password",
+        headers={
+            "Origin": allowed_origin,
+            "Access-Control-Request-Method": "PATCH",
+            "Access-Control-Request-Headers": "authorization,content-type,x-request-id",
+        },
+    )
+    assert ok_preflight.status_code == 200, ok_preflight.text
+    assert ok_preflight.headers.get("access-control-allow-origin") == allowed_origin
+    allow_methods = {
+        m.strip().upper()
+        for m in (ok_preflight.headers.get("access-control-allow-methods") or "").split(",")
+    }
+    assert "PATCH" in allow_methods
+
+    blocked_preflight = await api_client.options(
+        "/api/v1/admin/users/test-user-id/password",
+        headers={
+            "Origin": "https://untrusted.example.com",
+            "Access-Control-Request-Method": "PATCH",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+    assert blocked_preflight.status_code == 400
+    assert "access-control-allow-origin" not in blocked_preflight.headers
+
+
+def test_postgresql_naive_timestamp_column_upgrade_emits_timestamptz(monkeypatch) -> None:
+    """Verify PostgreSQL helper upgrades naive password_changed_at without losing rows."""
+    import sqlalchemy as sa
+    from app import database as db_mod
+
+    executed: list[str] = []
+
+    class _FakeDialect:
+        name = "postgresql"
+
+    class _FakeConn:
+        dialect = _FakeDialect()
+
+        def exec_driver_sql(self, sql: str) -> None:
+            executed.append(sql)
+
+    class _FakeInspector:
+        def get_table_names(self) -> list[str]:
+            return ["users"]
+
+        def get_columns(self, table_name: str) -> list[dict]:
+            assert table_name == "users"
+            return [
+                {"name": "user_id", "type": sa.String()},
+                {"name": "password_changed_at", "type": sa.DateTime(timezone=False)},
+            ]
+
+    monkeypatch.setattr(db_mod, "inspect", lambda _conn: _FakeInspector())
+    db_mod._ensure_user_token_version_columns(_FakeConn())
+    assert any("ADD COLUMN token_version INTEGER NOT NULL DEFAULT 1" in s for s in executed)
+    assert any("TYPE TIMESTAMP WITH TIME ZONE" in s for s in executed)
+
+
+@pytest.mark.asyncio
+async def test_database_error_returns_sanitized_500_without_leaking_secret(
+    api_client: AsyncClient,
+    monkeypatch,
+) -> None:
+    """Simulate a PostgreSQL commit error and verify sanitized 500 JSON with zero secret leaks."""
+    from sqlalchemy.exc import OperationalError
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    admin_auth = await _login(api_client, "admin@medixai.local", "admin123")
+    admin_headers = {"Authorization": f"Bearer {admin_auth['token']}"}
+    doc_auth = await _login(api_client, "cardiology.demo@medixai.local", "cardio123")
+    doc_id = doc_auth["user"]["user_id"]
+
+    original_commit = AsyncSession.commit
+
+    async def _fail_once(self):
+        raise OperationalError("UPDATE users SET password_hash=...", {}, Exception("db down"))
+
+    monkeypatch.setattr(AsyncSession, "commit", _fail_once)
+    secret = "Willow!Lantern#9912-Cove"
+    try:
+        resp = await api_client.patch(
+            f"/api/v1/admin/users/{doc_id}/password",
+            headers=admin_headers,
+            json={"new_password": secret, "confirm_password": secret},
+        )
+    finally:
+        monkeypatch.setattr(AsyncSession, "commit", original_commit)
+
+    assert resp.status_code == 500
+    body = resp.json()
+    assert body["error"]["code"] == "database_error"
+    assert "Database update failed" in body["error"]["message"]
+    assert secret not in resp.text
+    assert "password_hash" not in resp.text
+    assert "db down" not in resp.text

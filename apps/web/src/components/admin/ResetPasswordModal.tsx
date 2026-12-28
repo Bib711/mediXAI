@@ -68,7 +68,7 @@ export function ResetPasswordModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetUser, isSubmitting]);
 
-  if (!targetUser) {
+  if (!targetUser || (targetUser.role !== "doctor" && targetUser.role !== "assistant")) {
     return null;
   }
 
