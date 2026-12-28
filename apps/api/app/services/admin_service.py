@@ -10,6 +10,7 @@ from typing import Any
 from uuid import uuid4
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -17,6 +18,7 @@ from app.core.errors import (
     FeedbackError,
     ForbiddenError,
     InputValidationError,
+    MediXAIError,
     RateLimitExceededError,
     ResourceNotFoundError,
 )
@@ -492,21 +494,35 @@ class AdminService:
         commit_immediately: bool = False,
     ) -> None:
         safe_role = (target_role or "unknown").strip().lower() or "unknown"
-        await self._audit_repo.create(
-            {
-                "user_id": admin_id,
-                "action": (
-                    "admin_password_reset_succeeded"
-                    if succeeded
-                    else "admin_password_reset_failed"
-                ),
-                "entity_type": f"user:{safe_role}",
-                "entity_id": target_user_id,
-                "ip_address": ip_address,
-            }
-        )
-        if commit_immediately:
-            await self._db.commit()
+        try:
+            await self._audit_repo.create(
+                {
+                    "user_id": admin_id,
+                    "action": (
+                        "admin_password_reset_succeeded"
+                        if succeeded
+                        else "admin_password_reset_failed"
+                    ),
+                    "entity_type": f"user:{safe_role}",
+                    "entity_id": target_user_id,
+                    "ip_address": ip_address,
+                }
+            )
+            if commit_immediately:
+                await self._db.commit()
+        except SQLAlchemyError as exc:
+            await self._db.rollback()
+            logger.error(
+                "Unable to persist password reset audit log: admin_id=%s target_user_id=%s err=%s",
+                admin_id,
+                target_user_id,
+                type(exc).__name__,
+            )
+            if succeeded:
+                raise MediXAIError(
+                    "Database update failed while recording the password change. Please try again.",
+                    code="database_error",
+                ) from exc
 
     async def reset_user_password(
         self,
@@ -624,6 +640,18 @@ class AdminService:
                 commit_immediately=True,
             )
             raise InputValidationError(str(exc)) from exc
+        except SQLAlchemyError as exc:
+            await self._db.rollback()
+            logger.error(
+                "Admin password reset database error: admin_id=%s target_user_id=%s err=%s",
+                admin_id,
+                clean_target_id,
+                type(exc).__name__,
+            )
+            raise MediXAIError(
+                "Database update failed while saving the new password. Please try again.",
+                code="database_error",
+            ) from exc
 
         await self._audit_password_reset(
             admin_id=admin_id,
@@ -631,6 +659,6 @@ class AdminService:
             target_role=result["role"],
             succeeded=True,
             ip_address=ip_address,
-            commit_immediately=False,
+            commit_immediately=True,
         )
         return result

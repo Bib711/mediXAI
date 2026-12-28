@@ -73,12 +73,52 @@ api.interceptors.request.use((config) => {
 
 export const REVIEWER_TOKEN_STORAGE_KEY = "medixai.reviewer.token";
 
+export function formatApiErrorMessage(error: AxiosError): string {
+  if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+    return "Request timed out after 30 seconds. Please try again.";
+  }
+
+  const status = error.response?.status;
+  const data = error.response?.data as Record<string, unknown> | undefined;
+  const errObj = data?.error as Record<string, unknown> | undefined;
+  const serverCode = typeof errObj?.code === "string" ? errObj.code : undefined;
+  const serverMessage =
+    (typeof errObj?.message === "string" && errObj.message.trim()) ||
+    (typeof data?.detail === "string" && data.detail.trim()) ||
+    undefined;
+
+  if (!error.response) {
+    return "Unable to reach the server. Please check your connection, verify the backend service is running, and try again.";
+  }
+
+  if (status === 401) {
+    return serverMessage ?? "Your session has expired. Please sign in again.";
+  }
+  if (status === 403) {
+    return serverMessage ?? "Permission denied. You do not have access to perform this action.";
+  }
+  if (status === 404) {
+    return serverMessage ?? "The requested account or resource could not be found.";
+  }
+  if (status === 422) {
+    return serverMessage ?? "Invalid request details. Please check your entries and try again.";
+  }
+  if (status === 429) {
+    return serverMessage ?? "Too many requests. Please wait a moment and try again.";
+  }
+  if (status !== undefined && status >= 500) {
+    if (serverCode === "database_error" && serverMessage) {
+      return serverMessage;
+    }
+    return "The server could not complete your request due to an internal error. Please try again.";
+  }
+
+  return serverMessage ?? "Unable to complete the request. Please try again.";
+}
+
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    if (error.code === "ECONNABORTED") {
-      return Promise.reject(new Error("Request timed out after 30 seconds. Please try again."));
-    }
     const status = error.response?.status;
     const reqUrl = String(error.config?.url ?? "");
     if (status === 401 && !reqUrl.includes("/auth/login")) {
@@ -90,14 +130,7 @@ api.interceptors.response.use(
         // Ignore storage errors
       }
     }
-    const data = error.response?.data as Record<string, unknown> | undefined;
-    const errObj = data?.error as Record<string, unknown> | undefined;
-    const message =
-      (errObj?.message as string) ??
-      (typeof data?.detail === "string" ? data.detail : undefined) ??
-      error.message ??
-      "An unexpected error occurred";
-    return Promise.reject(new Error(String(message)));
+    return Promise.reject(new Error(formatApiErrorMessage(error)));
   }
 );
 
