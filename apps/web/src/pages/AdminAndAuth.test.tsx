@@ -44,6 +44,18 @@ const mockAssignAssistantDepartment = vi.fn(
       },
     })
 );
+const mockResetAdminUserPassword = vi.fn(() =>
+  Promise.resolve({
+    status: "success",
+    data: {
+      user_id: "demo-cardiology",
+      role: "doctor",
+      password_updated: true,
+      sessions_invalidated: true,
+      password_changed_at: "2026-12-28T13:50:00Z",
+    },
+  })
+);
 const mockCreateIntakePatient = vi.fn((body: Record<string, unknown>) =>
   Promise.resolve({
     status: "success",
@@ -319,6 +331,12 @@ vi.mock("../hooks/useApi", () => ({
     isError: false,
     error: null,
   }),
+  useResetAdminUserPassword: () => ({
+    mutateAsync: mockResetAdminUserPassword,
+    isPending: false,
+    isError: false,
+    error: null,
+  }),
   usePatients: () => ({
     data: {
       patients: mockPatientsList,
@@ -534,6 +552,26 @@ describe("Admin Governance & Login Pages", () => {
     expect(screen.getByText("Dr. Maya Rao (Cardiology)")).toBeInTheDocument();
     expect(screen.getByText("Dr. Aarav Menon (Pulmonology)")).toBeInTheDocument();
 
+    // Change Password button opens modal for a registered doctor
+    await user.click(
+      screen.getByRole("button", { name: /Change password for Dr\. Maya Rao \(Cardiology\)/i })
+    );
+    expect(screen.getByTestId("reset-password-modal")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("New Password"), "copper lantern river birch");
+    await user.type(screen.getByLabelText("Confirm New Password"), "copper lantern river birch");
+    await user.click(screen.getByRole("button", { name: /^Save Changes$/i }));
+    await user.click(screen.getByRole("button", { name: /Confirm & Save Changes/i }));
+    expect(mockResetAdminUserPassword).toHaveBeenCalledWith({
+      userId: "demo-cardiology",
+      body: {
+        new_password: "copper lantern river birch",
+        confirm_password: "copper lantern river birch",
+      },
+    });
+    expect(
+      await screen.findByText(/Password updated for Dr\. Maya Rao \(Cardiology\)/i)
+    ).toBeInTheDocument();
+
     await user.type(screen.getByLabelText(/Full Name/i), "Dr. Kavya Iyer");
     await user.type(screen.getByLabelText(/Email Address/i), "kavya.iyer@medixai.local");
     await user.selectOptions(screen.getByLabelText(/Assigned Department/i), "pulmonology");
@@ -607,6 +645,11 @@ describe("Admin Governance & Login Pages", () => {
       userId: "asst-1",
       department: "cardiology",
     });
+
+    // Change Password button also appears on assistant rows
+    expect(
+      screen.getByRole("button", { name: /Change password for Maya Intake/i })
+    ).toBeInTheDocument();
   }, 15_000);
 
   it("removes public doctor signup from login and shows per-department demo accounts only in demo mode", async () => {

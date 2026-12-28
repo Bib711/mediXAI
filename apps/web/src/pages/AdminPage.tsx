@@ -5,6 +5,7 @@ import {
   ClipboardPlus,
   Database,
   Edit3,
+  KeyRound,
   Layers,
   Loader2,
   Lock,
@@ -26,6 +27,7 @@ import {
   useCreateAdminAssistant,
   useCreateAdminDoctor,
   useDeleteAdminPatient,
+  useResetAdminUserPassword,
   useSpecialties,
   useSpecialtyMetadata,
   useUpdateAdminPatient,
@@ -37,8 +39,14 @@ import { PasswordInput } from "../components/common/PasswordInput";
 import { ErrorState } from "../components/common/ErrorState";
 import { EmptyState } from "../components/common/EmptyState";
 import { SpecialtyIcon } from "../components/common/SpecialtyIcon";
+import { ResetPasswordModal } from "../components/admin/ResetPasswordModal";
 import { getSpecialtyMeta } from "../lib/constants";
-import type { ModelMetadata, Patient } from "../api/types";
+import type {
+  AdminResetPasswordRequest,
+  ModelMetadata,
+  Patient,
+  UserData,
+} from "../api/types";
 
 function AdminModelSummaryCard({
   specialtyName,
@@ -195,6 +203,8 @@ export function AdminPage() {
   const [assistantDeptDrafts, setAssistantDeptDrafts] = useState<Record<string, string>>({});
   const [assistantSuccessMsg, setAssistantSuccessMsg] = useState<string | null>(null);
   const [assistantErrorMsg, setAssistantErrorMsg] = useState<string | null>(null);
+  const [resetTargetUser, setResetTargetUser] = useState<UserData | null>(null);
+  const [resetApiError, setResetApiError] = useState<string | null>(null);
   const [editingPatientId, setEditingPatientId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<{
@@ -243,6 +253,7 @@ export function AdminPage() {
   } = useAdminAssistants();
   const createAssistant = useCreateAdminAssistant();
   const assignAssistantDept = useAssignAssistantDepartment();
+  const resetUserPassword = useResetAdminUserPassword();
   const updatePatient = useUpdateAdminPatient();
   const deletePatient = useDeleteAdminPatient();
 
@@ -320,6 +331,41 @@ export function AdminPage() {
       setAssistantErrorMsg(
         err instanceof Error ? err.message : "Failed to reassign assistant department."
       );
+    }
+  };
+
+  const openResetPasswordModal = (target: UserData) => {
+    setResetApiError(null);
+    setResetTargetUser(target);
+  };
+
+  const closeResetPasswordModal = () => {
+    setResetApiError(null);
+    setResetTargetUser(null);
+  };
+
+  const handleConfirmPasswordReset = async (
+    userId: string,
+    payload: AdminResetPasswordRequest
+  ) => {
+    if (!resetTargetUser) return;
+    setResetApiError(null);
+    try {
+      await resetUserPassword.mutateAsync({ userId, body: payload });
+      const msg = `Password updated for ${resetTargetUser.name} (${resetTargetUser.email}). Existing login sessions have been invalidated; the user must sign in again.`;
+      if (resetTargetUser.role === "assistant") {
+        setAssistantErrorMsg(null);
+        setAssistantSuccessMsg(msg);
+      } else {
+        setDoctorValidationError(null);
+        setDoctorSuccessMsg(msg);
+      }
+      setResetTargetUser(null);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to reset user password.";
+      setResetApiError(message);
+      throw err;
     }
   };
 
@@ -1362,6 +1408,18 @@ export function AdminPage() {
                             : ""}
                         </p>
                       </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          aria-label={`Change password for ${doc.name}`}
+                          onClick={() => openResetPasswordModal(doc)}
+                          className="btn-secondary px-3 py-1.5 text-xs"
+                        >
+                          <KeyRound size={12} />
+                          Change Password
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -1611,6 +1669,15 @@ export function AdminPage() {
                         >
                           {draftDept === currentDept ? "Assigned" : "Reassign Department"}
                         </button>
+                        <button
+                          type="button"
+                          aria-label={`Change password for ${asst.name}`}
+                          onClick={() => openResetPasswordModal(asst)}
+                          className="btn-secondary px-3 py-1.5 text-xs"
+                        >
+                          <KeyRound size={12} />
+                          Change Password
+                        </button>
                       </div>
                     </div>
                   );
@@ -1620,6 +1687,14 @@ export function AdminPage() {
           </div>
         </div>
       )}
+
+      <ResetPasswordModal
+        targetUser={resetTargetUser}
+        isSubmitting={resetUserPassword.isPending}
+        apiError={resetApiError}
+        onClose={closeResetPasswordModal}
+        onConfirmReset={handleConfirmPasswordReset}
+      />
     </div>
   );
 }

@@ -22,6 +22,7 @@ import type {
   PulmonologyFeedbackRequest,
   AdminCreateDoctorRequest,
   AdminCreateAssistantRequest,
+  AdminResetPasswordRequest,
   CreateCardiologyReviewRequest,
 } from "../api/types";
 
@@ -425,6 +426,18 @@ export function useAssignAssistantDepartment() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.adminAssistants });
     },
+  });
+}
+
+export function useResetAdminUserPassword() {
+  return useMutation({
+    mutationFn: ({
+      userId,
+      body,
+    }: {
+      userId: string;
+      body: AdminResetPasswordRequest;
+    }) => api.resetAdminUserPassword(userId, body),
   });
 }
 

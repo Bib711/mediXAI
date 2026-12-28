@@ -44,6 +44,8 @@ class User(Base):
     registration_number = Column(String, nullable=True)
     phone = Column(String, nullable=True)
     is_active = Column(Boolean, nullable=False, default=True)
+    token_version = Column(Integer, nullable=False, default=1, server_default="1")
+    password_changed_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime, default=_utcnow, nullable=False)
 
     # Relationships

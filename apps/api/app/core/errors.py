@@ -96,6 +96,17 @@ class ConflictError(MediXAIError):
         super().__init__(message=message, code="conflict")
 
 
+class RateLimitExceededError(MediXAIError):
+    """Raised when too many sensitive requests are attempted in a short window."""
+    def __init__(
+        self,
+        message: str = "Too many requests. Please wait before trying again.",
+        retry_after_seconds: int = 60,
+    ):
+        super().__init__(message=message, code="rate_limit_exceeded")
+        self.retry_after_seconds = retry_after_seconds
+
+
 # --- Error Response Helper ---
 
 def error_response(
@@ -142,16 +153,21 @@ async def medixai_error_handler(request: Request, exc: MediXAIError) -> JSONResp
         "forbidden": 403,
         "not_found": 404,
         "conflict": 409,
+        "rate_limit_exceeded": 429,
     }
     status_code = status_map.get(exc.code, 500)
     details = getattr(exc, "details", None)
-    return error_response(
+    resp = error_response(
         status_code=status_code,
         code=exc.code,
         message=exc.message,
         details=details,
         request_id=_get_request_id(request),
     )
+    retry_after = getattr(exc, "retry_after_seconds", None)
+    if retry_after is not None:
+        resp.headers["Retry-After"] = str(int(retry_after))
+    return resp
 
 
 async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResponse:

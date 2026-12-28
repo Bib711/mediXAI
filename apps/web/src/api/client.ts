@@ -13,6 +13,8 @@ import type {
   UserData,
   AdminCreateAssistantRequest,
   AdminCreateDoctorRequest,
+  AdminResetPasswordRequest,
+  AdminResetPasswordResult,
   AssignAssistantDepartmentRequest,
   ConfirmDepartmentRequest,
   DemoAccountsPayload,
@@ -69,11 +71,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+export const REVIEWER_TOKEN_STORAGE_KEY = "medixai.reviewer.token";
+
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.code === "ECONNABORTED") {
       return Promise.reject(new Error("Request timed out after 30 seconds. Please try again."));
+    }
+    const status = error.response?.status;
+    const reqUrl = String(error.config?.url ?? "");
+    if (status === 401 && !reqUrl.includes("/auth/login")) {
+      try {
+        if (typeof window !== "undefined" && window.sessionStorage.getItem(REVIEWER_TOKEN_STORAGE_KEY)) {
+          window.dispatchEvent(new CustomEvent("medixai:unauthorized"));
+        }
+      } catch {
+        // Ignore storage errors
+      }
     }
     const data = error.response?.data as Record<string, unknown> | undefined;
     const errObj = data?.error as Record<string, unknown> | undefined;
@@ -85,8 +100,6 @@ api.interceptors.response.use(
     return Promise.reject(new Error(String(message)));
   }
 );
-
-export const REVIEWER_TOKEN_STORAGE_KEY = "medixai.reviewer.token";
 
 api.interceptors.request.use((config) => {
   try {
@@ -453,6 +466,17 @@ export async function assignAssistantDepartment(
 ): Promise<ApiResponse<UserData>> {
   const { data } = await api.put<ApiResponse<UserData>>(
     `/admin/assistants/${encodeURIComponent(userId)}/department`,
+    body
+  );
+  return data;
+}
+
+export async function resetAdminUserPassword(
+  userId: string,
+  body: AdminResetPasswordRequest
+): Promise<ApiResponse<AdminResetPasswordResult>> {
+  const { data } = await api.patch<ApiResponse<AdminResetPasswordResult>>(
+    `/admin/users/${encodeURIComponent(userId)}/password`,
     body
   );
   return data;
