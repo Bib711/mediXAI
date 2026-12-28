@@ -80,6 +80,8 @@ models/artifacts/*
 models/artifacts/pulmonology/*/
 !models/artifacts/pulmonology/joint15-tbx11k/
 !models/artifacts/pulmonology/joint15-tbx11k/**
+!models/artifacts/osteology/
+!models/artifacts/osteology/**
 models/evaluation/*
 !models/evaluation/.gitkeep
 !models/evaluation/cardiology/
@@ -90,3 +92,5 @@ models/evaluation/*
 !models/evaluation/pulmonology/.gitkeep
 models/evaluation/pulmonology/*/
 !models/evaluation/pulmonology/*.png
+!models/evaluation/osteology/
+!models/evaluation/osteology/**

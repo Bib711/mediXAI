@@ -1,0 +1,43 @@
+{
+  "model": "ResNet-18",
+  "source": "FracAtlas",
+  "split": "stratified by image",
+  "train_images": 3219,
+  "validation_images": 805,
+  "best_epoch": 3,
+  "validation_auroc": 0.9247772734913431,
+  "validation_average_precision": 0.7799594035384514,
+  "history": [
+    {
+      "epoch": 1,
+      "auroc": 0.8993948562783661,
+      "average_precision": 0.7275129039254895
+    },
+    {
+      "epoch": 2,
+      "auroc": 0.9112771053958649,
+      "average_precision": 0.7171094815916785
+    },
+    {
+      "epoch": 3,
+      "auroc": 0.9247772734913431,
+      "average_precision": 0.7799594035384514
+    }
+  ],
+  "explanations": [
+    {
+      "image_id": "IMG0003341.jpg",
+      "reference": "fracture",
+      "score": 0.3632364273071289,
+      "lime_local_r2": 0.45226854983692144,
+      "gradcam_nonzero": true
+    },
+    {
+      "image_id": "IMG0003461.jpg",
+      "reference": "no fracture",
+      "score": 0.05524911731481552,
+      "lime_local_r2": 0.4624682611891834,
+      "gradcam_nonzero": true
+    }
+  ]
+}
