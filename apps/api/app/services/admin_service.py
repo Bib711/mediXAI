@@ -13,10 +13,20 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.errors import FeedbackError, ResourceNotFoundError
+from app.core.errors import (
+    FeedbackError,
+    ForbiddenError,
+    InputValidationError,
+    RateLimitExceededError,
+    ResourceNotFoundError,
+)
 from app.domain.models import Assessment, Feedback, RetrainingData
 from app.repository.audit_repo import AuditLogRepository
 from app.services.auth_service import AuthService, get_enabled_departments
+from app.services.rate_limiter import (
+    admin_password_reset_limiter,
+    target_password_reset_limiter,
+)
 from app.specialties.osteology.review_store import get_osteology_feedback_repo
 from app.specialties.pulmonology.review_store import get_pulmonology_feedback_repo
 
@@ -470,3 +480,157 @@ class AdminService:
             }
         )
         return updated
+
+    async def _audit_password_reset(
+        self,
+        *,
+        admin_id: str,
+        target_user_id: str,
+        target_role: str,
+        succeeded: bool,
+        ip_address: str | None,
+        commit_immediately: bool = False,
+    ) -> None:
+        safe_role = (target_role or "unknown").strip().lower() or "unknown"
+        await self._audit_repo.create(
+            {
+                "user_id": admin_id,
+                "action": (
+                    "admin_password_reset_succeeded"
+                    if succeeded
+                    else "admin_password_reset_failed"
+                ),
+                "entity_type": f"user:{safe_role}",
+                "entity_id": target_user_id,
+                "ip_address": ip_address,
+            }
+        )
+        if commit_immediately:
+            await self._db.commit()
+
+    async def reset_user_password(
+        self,
+        *,
+        user_id: str,
+        new_password: str,
+        confirm_password: str,
+        admin_user: dict[str, Any],
+        ip_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Rate-limit, validate, reset a doctor/assistant password, and audit outcome."""
+        admin_id = str(admin_user["id"])
+        clean_target_id = user_id.strip()
+
+        auth = AuthService(self._db)
+        target_user = await auth.get_user_by_id(clean_target_id)
+        target_role = (target_user.role if target_user else "unknown").lower()
+
+        admin_allowed, admin_retry = admin_password_reset_limiter.check_and_record(
+            f"admin:{admin_id}"
+        )
+        if not admin_allowed:
+            logger.warning(
+                "Admin password reset rate-limited: admin_id=%s target_user_id=%s target_role=%s",
+                admin_id,
+                clean_target_id,
+                target_role,
+            )
+            await self._audit_password_reset(
+                admin_id=admin_id,
+                target_user_id=clean_target_id,
+                target_role=target_role,
+                succeeded=False,
+                ip_address=ip_address,
+                commit_immediately=True,
+            )
+            raise RateLimitExceededError(
+                f"Too many password reset attempts. Please wait {admin_retry} seconds.",
+                retry_after_seconds=admin_retry,
+            )
+
+        target_allowed, target_retry = target_password_reset_limiter.check_and_record(
+            f"target:{admin_id}:{clean_target_id}"
+        )
+        if not target_allowed:
+            logger.warning(
+                "Target password reset rate-limited: admin_id=%s target_user_id=%s target_role=%s",
+                admin_id,
+                clean_target_id,
+                target_role,
+            )
+            await self._audit_password_reset(
+                admin_id=admin_id,
+                target_user_id=clean_target_id,
+                target_role=target_role,
+                succeeded=False,
+                ip_address=ip_address,
+                commit_immediately=True,
+            )
+            raise RateLimitExceededError(
+                f"Too many password reset attempts for this user. Please wait {target_retry} seconds.",
+                retry_after_seconds=target_retry,
+            )
+
+        try:
+            result = await auth.admin_reset_password(
+                user_id=clean_target_id,
+                new_password=new_password,
+                confirm_password=confirm_password,
+            )
+        except LookupError as exc:
+            logger.warning(
+                "Admin password reset failed (not found): admin_id=%s target_user_id=%s",
+                admin_id,
+                clean_target_id,
+            )
+            await self._audit_password_reset(
+                admin_id=admin_id,
+                target_user_id=clean_target_id,
+                target_role="unknown",
+                succeeded=False,
+                ip_address=ip_address,
+                commit_immediately=True,
+            )
+            raise ResourceNotFoundError(str(exc)) from exc
+        except PermissionError as exc:
+            logger.warning(
+                "Admin password reset blocked (forbidden role): admin_id=%s target_user_id=%s target_role=%s",
+                admin_id,
+                clean_target_id,
+                target_role,
+            )
+            await self._audit_password_reset(
+                admin_id=admin_id,
+                target_user_id=clean_target_id,
+                target_role=target_role,
+                succeeded=False,
+                ip_address=ip_address,
+                commit_immediately=True,
+            )
+            raise ForbiddenError(str(exc)) from exc
+        except ValueError as exc:
+            logger.warning(
+                "Admin password reset failed (validation): admin_id=%s target_user_id=%s target_role=%s",
+                admin_id,
+                clean_target_id,
+                target_role,
+            )
+            await self._audit_password_reset(
+                admin_id=admin_id,
+                target_user_id=clean_target_id,
+                target_role=target_role,
+                succeeded=False,
+                ip_address=ip_address,
+                commit_immediately=True,
+            )
+            raise InputValidationError(str(exc)) from exc
+
+        await self._audit_password_reset(
+            admin_id=admin_id,
+            target_user_id=result["user_id"],
+            target_role=result["role"],
+            succeeded=True,
+            ip_address=ip_address,
+            commit_immediately=False,
+        )
+        return result

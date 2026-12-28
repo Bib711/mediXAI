@@ -122,6 +122,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [token]);
 
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      clearStoredReviewerSession(false);
+      setToken(null);
+      setUser(null);
+      queryClient.clear();
+    };
+    window.addEventListener("medixai:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("medixai:unauthorized", handleUnauthorized);
+  }, [queryClient]);
+
   const login = useCallback(
     async (email: string, password: string): Promise<UserData> => {
       const res = await apiLogin({ email: email.trim(), password });

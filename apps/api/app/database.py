@@ -5,7 +5,7 @@ Uses SQLAlchemy 2.0 async with aiosqlite for SQLite.
 import json
 import logging
 
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -229,11 +229,30 @@ def _ensure_model_key_column(sync_conn) -> None:
         sync_conn.exec_driver_sql("PRAGMA foreign_keys=ON")
 
 
+def _ensure_user_token_version_columns(sync_conn) -> None:
+    """Safely add token_version and password_changed_at to users on SQLite or PostgreSQL."""
+    inspector = inspect(sync_conn)
+    if "users" not in inspector.get_table_names():
+        return
+    cols = {col["name"] for col in inspector.get_columns("users")}
+    dialect = sync_conn.dialect.name
+    if "token_version" not in cols:
+        sync_conn.exec_driver_sql(
+            "ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 1"
+        )
+    if "password_changed_at" not in cols:
+        dt_type = "TIMESTAMP WITH TIME ZONE" if dialect == "postgresql" else "DATETIME"
+        sync_conn.exec_driver_sql(
+            f"ALTER TABLE users ADD COLUMN password_changed_at {dt_type}"
+        )
+
+
 async def init_db() -> None:
     """Create all tables and ensure forward-compatible columns. Called on startup."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_ensure_user_department_columns)
+        await conn.run_sync(_ensure_user_token_version_columns)
         await conn.run_sync(_ensure_model_key_column)
         await conn.run_sync(_backfill_legacy_patient_departments)
         await conn.run_sync(_normalize_legacy_pulmonology_probabilities)

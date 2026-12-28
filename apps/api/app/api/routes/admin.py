@@ -10,6 +10,7 @@ from app.dependencies import get_authenticated_admin, get_db, get_request_id
 from app.domain.schemas import (
     AdminCreateAssistantRequest,
     AdminCreateDoctorRequest,
+    AdminResetPasswordRequest,
     AssignDepartmentRequest,
     PatientUpdate,
 )
@@ -311,5 +312,31 @@ async def assign_assistant_department(
     return {
         "status": "success",
         "data": updated,
+        "meta": {"request_id": get_request_id(request)},
+    }
+
+
+@router.patch(
+    "/users/{user_id}/password",
+    summary="Reset a Doctor or Department Assistant password (Admin only)",
+)
+async def reset_admin_user_password(
+    user_id: str,
+    body: AdminResetPasswordRequest,
+    request: Request,
+    admin_user: dict[str, Any] = Depends(get_authenticated_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Reset a Doctor or Assistant password and invalidate existing JWT sessions."""
+    result = await AdminService(db).reset_user_password(
+        user_id=user_id,
+        new_password=body.new_password,
+        confirm_password=body.confirm_password,
+        admin_user=admin_user,
+        ip_address=request.client.host if request.client else None,
+    )
+    return {
+        "status": "success",
+        "data": result,
         "meta": {"request_id": get_request_id(request)},
     }

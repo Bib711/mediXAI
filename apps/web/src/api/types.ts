@@ -91,6 +91,19 @@ export interface AssignAssistantDepartmentRequest {
   department: string;
 }
 
+export interface AdminResetPasswordRequest {
+  new_password: string;
+  confirm_password: string;
+}
+
+export interface AdminResetPasswordResult {
+  user_id: string;
+  role: string;
+  password_updated: boolean;
+  sessions_invalidated: boolean;
+  password_changed_at: string;
+}
+
 export interface ConfirmDepartmentRequest {
   department: string;
 }

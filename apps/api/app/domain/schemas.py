@@ -67,6 +67,12 @@ class AssignDepartmentRequest(BaseModel):
     department: str = Field(min_length=1, max_length=64)
 
 
+class AdminResetPasswordRequest(BaseModel):
+    """Admin-initiated password reset payload (validated by password_policy without echoing secrets)."""
+    new_password: str = Field(default="")
+    confirm_password: str = Field(default="")
+
+
 class ConfirmDepartmentRequest(BaseModel):
     department: str = Field(min_length=1, max_length=64)
 

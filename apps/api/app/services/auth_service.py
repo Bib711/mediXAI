@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.password_policy import validate_password_confirmation
 from app.core.registry import registry
 from app.domain.models import User
 from app.domain.specialties import SPECIALTIES
@@ -72,6 +73,7 @@ def create_access_token(user: User) -> str:
     payload = {
         "sub": user.user_id,
         "role": user.role,
+        "tv": int(getattr(user, "token_version", 1) or 1),
         "iat": int(now.timestamp()),
         "exp": int(expires.timestamp()),
         "typ": "access",
@@ -373,6 +375,51 @@ class AuthService:
             normalized_dept,
         )
         return self._user_to_dict(user)
+
+    async def admin_reset_password(
+        self,
+        user_id: str,
+        new_password: str,
+        confirm_password: str,
+    ) -> dict[str, Any]:
+        """Reset password for an existing doctor or assistant and invalidate existing sessions.
+
+        Raises:
+            LookupError: target user does not exist.
+            PermissionError: target user role is not doctor/assistant (e.g. admin).
+            ValueError: password violates policy or does not match confirmation.
+        """
+        stmt = select(User).where(User.user_id == user_id)
+        result = await self._session.execute(stmt)
+        user = result.scalar_one_or_none()
+        if not user:
+            raise LookupError(f"User account '{user_id}' not found.")
+
+        if (user.role or "").lower() not in {"doctor", "assistant"}:
+            raise PermissionError(
+                "Password resets through this endpoint are restricted to Doctor and Department Assistant accounts."
+            )
+
+        validated = validate_password_confirmation(new_password, confirm_password)
+        now = datetime.now(timezone.utc)
+        user.password_hash = _hash_password(validated)
+        user.token_version = int(getattr(user, "token_version", 1) or 1) + 1
+        user.password_changed_at = now
+        await self._session.flush()
+
+        # Never log plaintext passwords, hashes, or tokens.
+        logger.info(
+            "Admin password reset succeeded: target_user_id=%s target_role=%s",
+            user.user_id,
+            user.role,
+        )
+        return {
+            "user_id": user.user_id,
+            "role": user.role,
+            "password_updated": True,
+            "sessions_invalidated": True,
+            "password_changed_at": now.isoformat(),
+        }
 
     async def get_user_by_id(self, user_id: str) -> User | None:
         stmt = select(User).where(User.user_id == user_id)

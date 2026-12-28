@@ -74,16 +74,26 @@ async def _resolve_user_from_auth_header(
     user_id: str | None = None
     settings = get_settings()
 
+    token_version_claim: int | None = None
+    is_demo_token = False
     if raw_token.startswith("demo-token-"):
         if settings.is_production:
             raise UnauthorizedError("Demo tokens are rejected in production mode.")
         if len(raw_token) <= len("demo-token-"):
             raise UnauthorizedError("Invalid or unrecognized clinician token.")
         user_id = raw_token[len("demo-token-") :]
+        is_demo_token = True
     else:
         try:
             claims = decode_access_token(raw_token)
             user_id = str(claims.get("sub") or "").strip() or None
+            raw_tv = claims.get("tv")
+            if raw_tv is None:
+                token_version_claim = 1
+            elif isinstance(raw_tv, bool) or not isinstance(raw_tv, int):
+                raise UnauthorizedError("Invalid authentication token version.")
+            else:
+                token_version_claim = raw_tv
         except jwt.ExpiredSignatureError as exc:
             raise UnauthorizedError("Authentication token has expired.") from exc
         except jwt.PyJWTError as exc:
@@ -95,6 +105,15 @@ async def _resolve_user_from_auth_header(
     user = await AuthService(db).get_user_by_id(user_id)
     if user is None or not user.is_active:
         raise UnauthorizedError("Authenticated reviewer account is invalid or inactive.")
+    current_tv = int(getattr(user, "token_version", 1) or 1)
+    if is_demo_token and current_tv > 1:
+        raise UnauthorizedError(
+            "Session has been invalidated due to a password reset. Please sign in again."
+        )
+    if not is_demo_token and token_version_claim != current_tv:
+        raise UnauthorizedError(
+            "Session has been invalidated due to a password reset. Please sign in again."
+        )
     if user.role not in {"doctor", "clinician", "assistant", "admin"}:
         raise ForbiddenError("Account role is not authorized for platform access.")
 
