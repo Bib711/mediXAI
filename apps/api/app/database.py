@@ -25,6 +25,9 @@ engine = create_async_engine(
     settings.database_url,
     echo=False,
     future=True,
+    # Recover connections closed while Neon is suspended or idle.
+    pool_pre_ping=True,
+    pool_recycle=240,
 )
 
 async_session_factory = async_sessionmaker(
