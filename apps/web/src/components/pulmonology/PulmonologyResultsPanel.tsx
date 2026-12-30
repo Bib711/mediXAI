@@ -100,7 +100,7 @@ export function PulmonologyResultsPanel({
             Ready for chest X-ray analysis
           </h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Upload a JPEG or PNG chest X-ray on the left to compute and rank all {labelCount}{" "}
+            Upload a JPEG or PNG chest X-ray above to compute and rank all {labelCount}{" "}
             calibrated model scores from highest to lowest using DenseNet121.
           </p>
         </div>

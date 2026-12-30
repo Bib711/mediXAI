@@ -957,8 +957,8 @@ export function PredictionWorkspacePage() {
             restart the FastAPI server to enable it.
           </EmptyState>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            <div className="xl:col-span-7 space-y-5">
+          <div className="space-y-5">
+            <div className="space-y-5">
               <PatientSelector
                 selectedPatient={selectedPatient}
                 onSelect={setSelectedPatient}
@@ -1003,7 +1003,7 @@ export function PredictionWorkspacePage() {
               />
             </div>
 
-            <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5">
+            <div className="space-y-5">
               <OsteologyResultsPanel
                 result={osteologyResult}
                 modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
@@ -1033,8 +1033,8 @@ export function PredictionWorkspacePage() {
             restart the FastAPI server to enable it.
           </EmptyState>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            <div className="xl:col-span-7 space-y-5">
+          <div className="space-y-5">
+            <div className="space-y-5">
               <PatientSelector
                 selectedPatient={selectedPatient}
                 onSelect={setSelectedPatient}
@@ -1095,7 +1095,7 @@ export function PredictionWorkspacePage() {
               />
             </div>
 
-            <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5">
+            <div className="space-y-5">
               <PulmonologyResultsPanel
                 result={pulmonologyResult}
                 modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
@@ -1193,11 +1193,11 @@ export function PredictionWorkspacePage() {
               )}
             </div>
           ) : (
-        /* 12-Column Split Clinical Workspace */
+        /* Stacked Full-Width Clinical Workspace (results below inputs) */
         <div className="space-y-5">
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Column (7 cols): Patient Intake + Report Intelligence + Dynamic Schema Form */}
-        <div className="xl:col-span-7 space-y-5">
+        <div className="space-y-5">
+        {/* Input Section: Patient Intake + Report Intelligence + Dynamic Schema Form */}
+        <div className="space-y-5">
           <PatientSelector
             selectedPatient={selectedPatient}
             onSelect={setSelectedPatient}
@@ -1310,8 +1310,8 @@ export function PredictionWorkspacePage() {
           </div>
         </div>
 
-        {/* Right Column (5 cols): Sticky Live Result, SHAP Analysis, Report & HITL Review */}
-        <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5">
+        {/* Results Section (below inputs): Live Result, SHAP Analysis, Report & HITL Review */}
+        <div className="space-y-5">
           {!latestResult ? (
             <div className="surface-card p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-border pb-3.5">
@@ -1329,7 +1329,7 @@ export function PredictionWorkspacePage() {
                   Ready for {specialtyMeta.label} evaluation
                 </h3>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Select or register a patient on the left and submit the clinical parameters to run
+                  Select or register a patient above and submit the clinical parameters to run
                   model inference and compute SHAP feature attributions.
                 </p>
               </div>
