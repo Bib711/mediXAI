@@ -1964,6 +1964,169 @@
         }
       }
     },
+    "/api/v1/explanations/status": {
+      "get": {
+        "tags": [
+          "clinical-explanations"
+        ],
+        "summary": "Get Clinical Explanation Engine status",
+        "description": "Return Hybrid RAG index statistics and active backends (zero secrets).",
+        "operationId": "get_explanation_engine_status_api_v1_explanations_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Explanation Engine Status Api V1 Explanations Status Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explanations/generate": {
+      "post": {
+        "tags": [
+          "clinical-explanations"
+        ],
+        "summary": "Generate grounded Hybrid RAG clinical explanation from structured model output",
+        "description": "Generate a citation-grounded, structured explanation for any specialty's model output.\n\nDepartment assistants are forbidden; doctors are restricted to their active department.\nNo identifiable patient information is accepted or sent to external LLM providers.",
+        "operationId": "generate_clinical_explanation_api_v1_explanations_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClinicalExplanationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Generate Clinical Explanation Api V1 Explanations Generate Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explanations/assessments/{assessment_id}": {
+      "post": {
+        "tags": [
+          "clinical-explanations"
+        ],
+        "summary": "Generate grounded Hybrid RAG explanation for a persisted assessment",
+        "description": "Load a persisted assessment, strip all PII, and run Hybrid RAG explanation generation.",
+        "operationId": "generate_explanation_for_assessment_api_v1_explanations_assessments__assessment_id__post",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Assessment Id"
+            }
+          },
+          {
+            "name": "force_refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Force Refresh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Generate Explanation For Assessment Api V1 Explanations Assessments  Assessment Id  Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explanations/retrieve": {
+      "post": {
+        "tags": [
+          "clinical-explanations"
+        ],
+        "summary": "Run diagnostic Hybrid RAG retrieval without explanation generation",
+        "description": "Inspect BM25, dense FAISS, RRF, and cross-encoder candidates for evaluation/auditing.",
+        "operationId": "retrieve_evidence_chunks_api_v1_explanations_retrieve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Retrieve Evidence Chunks Api V1 Explanations Retrieve Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/reviews": {
       "get": {
         "tags": [
@@ -2470,6 +2633,60 @@
           }
         }
       }
+    },
+    "/api/v1/admin/users/{user_id}/password": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reset a Doctor or Department Assistant password (Admin only)",
+        "description": "Reset a Doctor or Assistant password and invalidate existing JWT sessions.",
+        "operationId": "reset_admin_user_password_api_v1_admin_users__user_id__password_patch",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminResetPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Reset Admin User Password Api V1 Admin Users  User Id  Password Patch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2606,6 +2823,23 @@
         ],
         "title": "AdminCreateDoctorRequest"
       },
+      "AdminResetPasswordRequest": {
+        "properties": {
+          "new_password": {
+            "type": "string",
+            "title": "New Password",
+            "default": ""
+          },
+          "confirm_password": {
+            "type": "string",
+            "title": "Confirm Password",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "AdminResetPasswordRequest",
+        "description": "Admin-initiated password reset payload (validated by password_policy without echoing secrets)."
+      },
       "AdminVerifyRequest": {
         "properties": {
           "review_status": {
@@ -2662,6 +2896,49 @@
           "department"
         ],
         "title": "AssignDepartmentRequest"
+      },
+      "AttributionItem": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "negative",
+              "neutral"
+            ],
+            "title": "Direction",
+            "default": "neutral"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "value"
+        ],
+        "title": "AttributionItem",
+        "description": "Feature attribution summary from SHAP, Integrated Gradients, or model scores."
       },
       "Body_extract_specialty_documents_api_v1_specialties__name__documents_extract_post": {
         "properties": {
@@ -2791,6 +3068,146 @@
         ],
         "title": "Body_upload_patient_intake_report_api_v1_patients__patient_id__reports_upload_post"
       },
+      "ClinicalExplanationRequest": {
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "specialty": {
+            "type": "string",
+            "enum": [
+              "cardiology",
+              "pulmonology",
+              "osteology",
+              "neurology"
+            ],
+            "title": "Specialty"
+          },
+          "modality": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Modality"
+          },
+          "model_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Model Name"
+          },
+          "model_version": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model Version"
+          },
+          "model_limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Model Limitations"
+          },
+          "primary_prediction": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Primary Prediction"
+          },
+          "probability_display": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability Display"
+          },
+          "is_calibrated": {
+            "type": "boolean",
+            "title": "Is Calibrated",
+            "default": false
+          },
+          "score_type": {
+            "type": "string",
+            "enum": [
+              "calibrated_probability",
+              "uncalibrated_score"
+            ],
+            "title": "Score Type",
+            "default": "uncalibrated_score"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "low_confidence_flag": {
+            "type": "boolean",
+            "title": "Low Confidence Flag",
+            "default": false
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FlaggedFindingInput"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Findings"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionItem"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Attributions"
+          },
+          "visual_explanations": {
+            "items": {
+              "$ref": "#/components/schemas/VisualExplanationSummary"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Visual Explanations"
+          },
+          "clinical_context": {
+            "type": "object",
+            "title": "Clinical Context"
+          },
+          "force_refresh": {
+            "type": "boolean",
+            "title": "Force Refresh",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "specialty",
+          "modality",
+          "model_name",
+          "model_version",
+          "primary_prediction",
+          "probability_display"
+        ],
+        "title": "ClinicalExplanationRequest",
+        "description": "Structured request for grounded clinical explanation generation.\n\nIntentionally excludes patient names, emails, phones, addresses, DOBs,\npatient codes, and raw image/waveform bytes."
+      },
       "ConfirmDepartmentRequest": {
         "properties": {
           "department": {
@@ -2919,6 +3336,80 @@
           "decision"
         ],
         "title": "FeedbackRequest"
+      },
+      "FlaggedFindingInput": {
+        "properties": {
+          "label_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label Id"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "above_threshold": {
+            "type": "boolean",
+            "title": "Above Threshold",
+            "default": false
+          },
+          "is_calibrated": {
+            "type": "boolean",
+            "title": "Is Calibrated",
+            "default": false
+          },
+          "score_type": {
+            "type": "string",
+            "enum": [
+              "calibrated_probability",
+              "uncalibrated_score"
+            ],
+            "title": "Score Type",
+            "default": "uncalibrated_score"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label_id",
+          "display_name",
+          "score"
+        ],
+        "title": "FlaggedFindingInput",
+        "description": "Structured model output for a single disease/finding label."
       },
       "HTTPValidationError": {
         "properties": {
@@ -3395,6 +3886,77 @@
         ],
         "title": "RegisterRequest"
       },
+      "RetrieveRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 800,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "specialty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cardiology",
+                  "pulmonology",
+                  "osteology",
+                  "neurology"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialty"
+          },
+          "modality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modality"
+          },
+          "condition_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Condition Tags"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bm25",
+              "dense",
+              "hybrid_rrf",
+              "hybrid_rrf_rerank"
+            ],
+            "title": "Mode",
+            "default": "hybrid_rrf_rerank"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 6
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "RetrieveRequest",
+        "description": "Diagnostic retrieval-only request used for inspection and evaluation."
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -3427,6 +3989,67 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VisualExplanationSummary": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Method"
+          },
+          "target_label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unreliable",
+              "unavailable"
+            ],
+            "title": "Status",
+            "default": "ok"
+          },
+          "fit_r2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fit R2"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 400
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method"
+        ],
+        "title": "VisualExplanationSummary",
+        "description": "Metadata summary of visual/waveform attribution evidence (never raw pixels)."
       }
     }
   }

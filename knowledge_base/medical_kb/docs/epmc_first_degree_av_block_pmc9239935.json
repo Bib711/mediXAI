@@ -1,0 +1,30 @@
+{
+  "doc_id": "epmc_first_degree_av_block_pmc9239935",
+  "kb_version": "1.0.0",
+  "title": "AV timing in pacemaker patients with first-degree AV block: which is preferable, intrinsic AV conduction or pacing?",
+  "alt_titles": [],
+  "source_org": "Heart and vessels",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9239935/",
+  "license": "CC BY",
+  "publication_date": "2022-02-08",
+  "pmcid": "PMC9239935",
+  "pmid": "35133499",
+  "doi": "10.1007/s00380-022-02037-8",
+  "authors": "Aizawa Y, Nakai T, Ikeya Y, Kogawa R, Saito Y, Toyama K, Yumikura T, Otsuka N, Nagashima K, Okumura Y.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "1AVB",
+    "CD",
+    "conduction_disturbance"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Some patients with pacemakers present with first-degree atrioventricular (AV) block. To avoid right ventricular (RV) pacing, preserving intrinsic AV conduction as much as possible is recommended. However, there is no clear cutoff AV interval to determine whether intrinsic AV conduction should be preserved or RV pacing should be delivered. This study aimed to compare a pacing mode-preserving, intrinsic AV conduction with the DDD mode delivering RV pacing in terms of echocardiographic parameters in patients with first-degree AV block and to investigate whether RV pacing induces heart failure (HF). Stroke volume (SV) was measured to determine the optimal AV delay with the intrinsic AV conduction rhythm and the DDD pacing delivering RV pacing. Echocardiographic evaluation was performed for 6-month follow-up period. Seventeen patients were studied. At baseline, mean intrinsic PQ interval was 250 ± 40 ms. SV was greater with RV pacing with optimal AV delay of 160 ms than with intrinsic AV conduction rhythm in all patients. Therefore, pacemakers were set to the DDD to deliver RV pacing. During follow-up, seven patients developed HF. Mean baseline E/E' ratio in patients who developed HF (HF group) during RV pacing was higher than in patients without HF (non = HF group; 17.9 ± 8 versus 11.5 ± 2, P = 0.018) Even within HF group patients without a high baseline E/E' ratio, it increased with RV pacing (22.2 ± 6 versus 11.6 ± 2; P   15 during intrinsic AV conduction or RV pacing. RV pacing should be avoided in patients with high E/E' ratio under intrinsic AV conduction or RV pacing."
+    }
+  ],
+  "content_sha256": "d2566f9ba32904a869f32d3e7d720d5232beeb3d34ce46b4cdc797ed13a154af",
+  "retrieved_at": "2026-12-30T03:50:35.566669+00:00"
+}

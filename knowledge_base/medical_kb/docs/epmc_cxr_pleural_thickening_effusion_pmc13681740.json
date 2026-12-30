@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_cxr_pleural_thickening_effusion_pmc13681740",
+  "kb_version": "1.0.0",
+  "title": "Chylothorax vs. Pseudochylothorax: Cholesterol Crystal Finding in Pleural Effusion.",
+  "alt_titles": [],
+  "source_org": "Case reports in immunology",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13681740/",
+  "license": "CC BY",
+  "publication_date": "2026-10-20",
+  "pmcid": "PMC13681740",
+  "pmid": "42904038",
+  "doi": "10.1155/crii/2358654",
+  "authors": "Pizarro Peña E, Artero MR, García AJ, Rabaneda CG, Luna FG.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "pleural_thickening",
+    "pleural_effusion"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Chylothorax and pseudochylothorax are both rare forms of pleural effusion characterized by a milky appearance of the pleural fluid. Despite their similarities, they have distinct etiologies, clinical implications, and medical management strategies. Pleural fluid analysis of cholesterol and triglyceride levels is crucial to differentiate between them, establish a proper diagnosis, and guide clinical evaluation and treatment. This case report describes an uncommon presentation of pseudochylothorax associated with long-standing rheumatoid arthritis (RA) in a patient with no prior history of pleural disease."
+    }
+  ],
+  "content_sha256": "425ebb2a78bc82e513129a5b9e9cc755cd6c98cfa2931d8b922474412652a201",
+  "retrieved_at": "2026-12-30T03:50:44.031453+00:00"
+}

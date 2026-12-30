@@ -1,0 +1,29 @@
+{
+  "doc_id": "mlp_pulmonary_fibrosis",
+  "kb_version": "1.0.0",
+  "title": "Pulmonary Fibrosis",
+  "alt_titles": [
+    "IPF",
+    "Idiopathic pulmonary fibrosis"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/pulmonaryfibrosis.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "pulmonary_fibrosis",
+    "fibrosis",
+    "interstitial_lung_disease"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "Pulmonary fibrosis is a condition in which the tissue deep in your lungs becomes scarred over time. This tissue gets thick and stiff. That makes it hard for you to catch your breath, and your blood may not get enough oxygen.\n\nCauses of pulmonary fibrosis include environmental pollutants, some medicines, some connective tissue diseases, and interstitial lung disease. Interstitial lung disease is the name for a large group of diseases that inflame or scar the lungs . In most cases, the cause cannot be found. This is called idiopathic pulmonary fibrosis.\n\nSymptoms include:\n\n- Shortness of breath\n- A dry, hacking cough that doesn't get better\n- Fatigue\n- Weight loss for no known reason\n- Aching muscles and joints\n- Clubbing, which is the widening and rounding of the tips of the fingers or toes\n Your doctor may use your medical history, imaging tests, a biopsy, and lung function tests to diagnose pulmonary fibrosis. There is no cure. Treatments can help with symptoms and improve your quality of life. They include medicines, oxygen therapy, pulmonary rehabilitation, or a lung transplant.\n\nNIH: National Heart, Lung , and Blood Institute"
+    }
+  ],
+  "content_sha256": "9ac7fa55f82b386b957db2aa8db812ed19eb685986eb096049ef7e28ce50ac0b",
+  "retrieved_at": "2026-12-30T03:50:23.688864+00:00"
+}

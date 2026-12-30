@@ -1,0 +1,45 @@
+{
+  "doc_id": "epmc_glioma_mri_pmc13857659",
+  "kb_version": "1.0.0",
+  "title": "Comparison of a Compact ConvNeXt-Mamba Hybrid with Seven 3D Networks for Glioma MRI Segmentation.",
+  "alt_titles": [],
+  "source_org": "Diagnostics (Basel, Switzerland)",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13857659/",
+  "license": "CC BY",
+  "publication_date": "2026-12-07",
+  "pmcid": "PMC13857659",
+  "pmid": "43174560",
+  "doi": "10.3390/diagnostics16234164",
+  "authors": "Bayat Toksöz S, Işık G, Şahin G, Akın E.",
+  "specialty": "neurology",
+  "condition_tags": [
+    "glioma",
+    "brain_tumor"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "Background/"
+    },
+    {
+      "heading": "Objectives",
+      "text": "We tested whether BrainMambaNeXt, a ConvNeXt-Mamba hybrid with a 216-token state-space bottleneck, could approach the accuracy of a stage-wise SegMamba reimplementation."
+    },
+    {
+      "heading": "Methods",
+      "text": "Eight architectures and five component variants were trained under one shared recipe for 15,000 scheduled iterations on BraTS2023-GLI (900 training, 100 validation and 251 test cases). Both main models were trained with three seeds. We measured runtime and GPU memory."
+    },
+    {
+      "heading": "Results",
+      "text": "Mean Dice was 88.13 ± 0.28% for BrainMambaNeXt and 90.17 ± 0.27% for SegMamba (mean ± standard deviation). The paired difference was -2.04 percentage points (95% confidence interval from case bootstrapping: -2.78 to -1.37). Forty-one test cases shared identifier prefixes with development cases; the difference was -2.07 points across 205 development-disjoint test prefixes using the original checkpoints. Tumor-core sensitivity was 88.41% versus 91.16%. Single-seed Dice decreases after removing the gate or Mamba layers were within observed run-to-run variation; removing full-resolution refinement gave the largest decrease (2.39 points). BrainMambaNeXt had 78.2% fewer trainable parameters but a longer median case prediction time (0.390 versus 0.251 s)."
+    },
+    {
+      "heading": "Conclusions",
+      "text": "At this budget, the smaller hybrid was less accurate and slower per case. Patient-independent performance remains unresolved."
+    }
+  ],
+  "content_sha256": "6ddc4b2e8b2818c8b2420f099ab2dc7016e695505e74fe521ca53105b845241d",
+  "retrieved_at": "2026-12-30T03:50:49.289724+00:00"
+}

@@ -1,0 +1,51 @@
+{
+  "doc_id": "mlp_emphysema",
+  "kb_version": "1.0.0",
+  "title": "Emphysema",
+  "alt_titles": [
+    "Pulmonary Emphysema"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/emphysema.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "emphysema",
+    "copd"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "What is emphysema?\n Emphysema is a type of COPD (chronic obstructive pulmonary disease). COPD is a group of lung diseases that make it hard to breathe and get worse over time. The other main type of COPD is chronic bronchitis. Most people with COPD have both emphysema and chronic bronchitis, but how severe each type is can be different from person to person.",
+      "text": "Emphysema affects the air sacs in your lungs. Normally, these sacs are elastic or stretchy. When you breathe in, each air sac fills up with air, like a small balloon. When you breathe out, the air sacs deflate, and the air goes out.\n\nIn emphysema, the walls between many of the air sacs in the lungs are damaged. This causes the air sacs to lose their shape and become floppy. The damage also can destroy the walls of the air sacs, leading to fewer and larger air sacs instead of many tiny ones. This makes it harder for your lungs to move oxygen in and carbon dioxide out of your body."
+    },
+    {
+      "heading": "What causes emphysema?\n The cause of emphysema is usually long-term exposure to irritants that damage your lungs and the airways. In the United States, cigarette smoke is the main cause. Pipe, cigar, and other types of tobacco smoke can also cause emphysema, especially if you inhale them.",
+      "text": "Exposure to other inhaled irritants can contribute to emphysema. These include secondhand smoke, air pollution, and chemical fumes or dusts from the environment or workplace.\n\nRarely, a genetic condition called alpha-1 antitrypsin deficiency can play a role in causing emphysema."
+    },
+    {
+      "heading": "Who is at risk for emphysema?\n The risk factors for emphysema include:",
+      "text": "- Smoking. This the main risk factor. Up to 75% of people who have emphysema smoke or used to smoke.\n- Long-term exposure to other lung irritants, such as secondhand smoke, air pollution, and chemical fumes and dusts from the environment or workplace.\n- Age. Most people who have emphysema are at least 40 years old when their symptoms begin.\n- Genetics. This includes alpha-1 antitrypsin deficiency, which is a genetic condition. Also, smokers who get emphysema are more likely to get it if they have a family history of COPD."
+    },
+    {
+      "heading": "What are the symptoms of emphysema?\n At first, you may have no symptoms or only mild symptoms. As the disease gets worse, your symptoms usually become more severe. They can include:",
+      "text": "- Frequent coughing or wheezing\n- A cough that produces a lot mucus\n- Shortness of breath, especially with physical activity\n- A whistling or squeaky sound when you breathe\n- Tightness in your chest\n Some people with emphysema get frequent respiratory infections such as colds and the flu. In severe cases, emphysema can cause weight loss, weakness in your lower muscles, and swelling in your ankles, feet, or legs."
+    },
+    {
+      "heading": "How is emphysema diagnosed?\n Your health care provider may use many tools to make a diagnosis:",
+      "text": "- A medical history, which includes asking about your symptoms\n- A family history\n- Other tests, such as lung function tests, a chest x-ray or CT scan, and blood tests"
+    },
+    {
+      "heading": "What are the treatments for emphysema?\n There is no cure for emphysema. However, treatments can help with symptoms, slow the progress of the disease, and improve your ability to stay active. There are also treatments to prevent or treat complications of the disease. Treatments include:",
+      "text": "- Lifestyle changes, such as\n - Quitting smoking if you are a smoker. This is the most important step you can take to treat emphysema.\n- Avoiding secondhand smoke and places where you might breathe in other lung irritants\n- Ask your health care provider for an eating plan that will meet your nutritional needs. Also ask about how much physical activity you can do. Physical activity can strengthen the muscles that help you breathe and improve your overall wellness.\n\n- Medicines, such as\n - Bronchodilators, which relax the muscles around your airways. This helps open your airways and makes breathing easier. Most bronchodilators are taken through an inhaler. In more severe cases, the inhaler may also contain steroids to reduce inflammation.\n- Vaccines for the flu and pneumococcal pneumonia, since people with emphysema are at higher risk for serious problems from these diseases\n- Antibiotics if you get a bacterial or viral lung infection\n\n- Oxygen therapy, if you have severe emphysema and low levels of oxygen in your blood. Oxygen therapy can help you breathe better. You may need extra oxygen all the time or only at certain times.\n- Pulmonary rehabilitation, which is a program that helps improve the well-being of people who have chronic breathing problems. It may include\n - An exercise program\n- Disease management training\n- Nutritional counseling\n- Psychological counseling\n\n- Surgery, usually as a last resort for people who have severe symptoms that have not gotten better with medicines. There are surgeries to \n - Remove damaged lung tissue\n- Remove large air spaces (bullae) that can form when air sacs are destroyed. The bullae can interfere with breathing.\n- Do a lung transplant. This is might be an option if you have very severe emphysema.\n\nIf you have emphysema, it's important to know when and where to get help for your symptoms. You should get emergency care if you have severe symptoms, such as trouble catching your breath or talking. Call your health care provider if your symptoms are getting worse or if you have signs of an infection, such as a fever."
+    },
+    {
+      "heading": "Can emphysema be prevented?\n Since smoking causes most cases of emphysema, the best way to prevent it is to not smoke. It's also important to try to avoid lung irritants such as secondhand smoke, air pollution, chemical fumes, and dusts.",
+      "text": "NIH: National Heart, Lung, and Blood Institute"
+    }
+  ],
+  "content_sha256": "6f8712754bcbfdc9a66d99775c678cae5f3e4555cdc060c260cbd581b3ca2776",
+  "retrieved_at": "2026-12-30T03:50:23.207257+00:00"
+}

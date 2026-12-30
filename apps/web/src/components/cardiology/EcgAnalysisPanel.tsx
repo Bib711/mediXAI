@@ -11,6 +11,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { EcgStripViewer } from "./EcgStripViewer";
+import { ClinicalExplanationPanel } from "../explanation/ClinicalExplanationPanel";
+import { buildCardiologyEcgRagRequest } from "../explanation/requestBuilders";
 import { cn } from "../../lib/utils";
 import { useSubmitFeedback } from "../../hooks/useApi";
 import type { EcgMetadata, EcgPredictionData, Patient } from "../../api/types";
@@ -406,9 +408,6 @@ export function EcgAnalysisPanel({
                 {result.processing_time_ms.toFixed(0)} ms ({result.device})
               </span>
             </div>
-            <span className="font-mono text-[10px] text-muted-foreground">
-              SHA-256: {result.artifact_hash_sha256.slice(0, 12)}…
-            </span>
           </div>
 
           {result.quality_warnings.length > 0 && (
@@ -438,7 +437,7 @@ export function EcgAnalysisPanel({
                   14-Label Calibrated Findings ({result.calibration_method})
                 </h3>
                 <p className="text-[11px] text-muted-foreground">
-                  Thresholds frozen strictly on PTB-XL Fold 9 · Pending cardiologist review
+                  Pending cardiologist review
                 </p>
               </div>
               <span className="font-mono text-[11px] text-foreground">
@@ -547,6 +546,14 @@ export function EcgAnalysisPanel({
           )}
 
           {/* Multi-Label Clinician Feedback (when persisted with patient_id) */}
+          <ClinicalExplanationPanel
+            request={buildCardiologyEcgRagRequest(result)}
+            resetKey={
+              result.assessment_id ??
+              `${result.artifact_hash_sha256}-${result.flagged_labels.join(",")}-${result.processing_time_ms}`
+            }
+          />
+
           {result.assessment_id && (
             <form onSubmit={handleFeedbackSubmit} className="surface-card p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-border pb-2.5">

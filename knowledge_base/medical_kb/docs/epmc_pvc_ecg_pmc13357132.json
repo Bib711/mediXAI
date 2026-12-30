@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_pvc_ecg_pmc13357132",
+  "kb_version": "1.0.0",
+  "title": "Advancements in artificial intelligence for the localization of premature ventricular contraction origins.",
+  "alt_titles": [],
+  "source_org": "Frontiers in cardiovascular medicine",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13357132/",
+  "license": "CC BY",
+  "publication_date": "2026-06-29",
+  "pmcid": "PMC13357132",
+  "pmid": "42445534",
+  "doi": "10.3389/fcvm.2026.1864886",
+  "authors": "Wang C, Pei Z, Cai X.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "PVC",
+    "arrhythmia"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Premature ventricular contraction (PVC) is one of the most common types of arrhythmias, and accurately locating the origin sites of PVC is the key to establishing catheter ablation strategies. However, traditional manual analysis methods that rely on electrocardiogram (ECG) features are highly subjective and inefficient, making it difficult to meet the demands of clinical precision treatment. The emergence of artificial intelligence (AI) has provided new opportunities to address these limitations through automated analysis of complex ECG data. This review traces the evolution of ECG-based PVC localization criteria, summarizes recent advances in AI algorithm models for identifying PVC origins. Recent studies have shown that AI-based approaches can improve the efficiency and accuracy of PVC origin identification by extracting high-dimensional features from ECG data and enabling automated classification of different origin sites. This review discusses the prospects and challenges of AI application in the precise diagnosis of PVC."
+    }
+  ],
+  "content_sha256": "e7e7e4ad7ef0be1efa3e9893f98aa796e89e6c59e7222929837033f3da76f5d6",
+  "retrieved_at": "2026-12-30T03:50:38.138185+00:00"
+}

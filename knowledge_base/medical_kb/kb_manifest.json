@@ -1,0 +1,1216 @@
+{
+  "kb_version": "1.0.0",
+  "generated_at": "2026-12-30T03:50:53.559925+00:00",
+  "total_documents": 75,
+  "documents_by_specialty": {
+    "cardiology": 27,
+    "pulmonology": 24,
+    "osteology": 11,
+    "neurology": 13
+  },
+  "licensing_policy": "Strictly U.S. Government Public Domain (NLM MedlinePlus Health Topics API; no A.D.A.M. encyclopedia pages) and Europe PMC Open-Access peer-reviewed abstracts licensed under CC BY, CC0, or CC BY-SA.",
+  "errors": [
+    "medlineplus:mlp_pulmonary_edema: no match"
+  ],
+  "documents": [
+    {
+      "doc_id": "mlp_coronary_artery_disease",
+      "file": "docs/mlp_coronary_artery_disease.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "coronary_artery_disease",
+        "heart_disease",
+        "cad",
+        "ischemia"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/coronaryarterydisease.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "f1c4f97e4e4d11af92f448dc294290bd56c3cbaaf0bd85b34a0b2420f67d42d7",
+      "section_count": 8
+    },
+    {
+      "doc_id": "mlp_heart_disease",
+      "file": "docs/mlp_heart_disease.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "heart_disease",
+        "cardiovascular_disease"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/heartdiseases.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "5c3ed515c699a9ed7a2ee802c757a5fbba9ea2a00d5cd08a3b01f839f778e351",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_heart_health_tests",
+      "file": "docs/mlp_heart_health_tests.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "AFIB",
+        "ecg",
+        "electrocardiogram"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/hearthealthtests.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "a074180f0548a989afb45d01eb1aea252231e9e715a12f92678d01168a743404",
+      "section_count": 8
+    },
+    {
+      "doc_id": "mlp_heart_attack",
+      "file": "docs/mlp_heart_attack.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "MI",
+        "myocardial_infarction",
+        "ischemia",
+        "STTC"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/heartattack.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "4c9cc2a224944f6a7e11c4250483a0dcb160325e3b6b52f666022b507f447f4b",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_angina",
+      "file": "docs/mlp_angina.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "angina",
+        "cp",
+        "chest_pain",
+        "heart_disease",
+        "ischemia"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/angina.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "7ce45f4299176f555c31d13415bc618b1fec5cdbcb98a3d7bd177f1e604f024c",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_atrial_fibrillation",
+      "file": "docs/mlp_atrial_fibrillation.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "AFIB",
+        "atrial_fibrillation",
+        "arrhythmia"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/atrialfibrillation.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "fd52efe40d15491a36611e8dcf83485f31e774ec4f83686c0f4fa199a89eba3d",
+      "section_count": 7
+    },
+    {
+      "doc_id": "mlp_arrhythmia",
+      "file": "docs/mlp_arrhythmia.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "arrhythmia",
+        "STACH",
+        "SBRAD",
+        "PVC",
+        "CD",
+        "1AVB",
+        "AFIB",
+        "NORM"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/arrhythmia.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "ae0bd997a67fb604ed47a0ca475d1034f6f4338b0b37dda1674b437ab6c5288e",
+      "section_count": 6
+    },
+    {
+      "doc_id": "mlp_heart_failure",
+      "file": "docs/mlp_heart_failure.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "heart_failure",
+        "cardiomegaly",
+        "pulmonary_edema",
+        "HYP",
+        "LVH"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/heartfailure.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "afd8f64d87ad63b954ede197276ea2e812ad16789c31b9a53fc53711860dd604",
+      "section_count": 8
+    },
+    {
+      "doc_id": "mlp_high_blood_pressure",
+      "file": "docs/mlp_high_blood_pressure.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "hypertension",
+        "trestbps",
+        "LVH",
+        "HYP",
+        "heart_disease"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/highbloodpressure.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "9697c1e4b4d1aa7be801648d0d6332f9d489d2461c868c2779452d898ba84e5c",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_cholesterol",
+      "file": "docs/mlp_cholesterol.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "cholesterol",
+        "chol",
+        "coronary_artery_disease",
+        "heart_disease"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/cholesterol.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "8b495b81199750eedb12098be8c3fa23ed9dac397287a2e27f7a33aeccd7c197",
+      "section_count": 2
+    },
+    {
+      "doc_id": "mlp_cardiomyopathy",
+      "file": "docs/mlp_cardiomyopathy.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "cardiomegaly",
+        "HYP",
+        "LVH",
+        "heart_failure",
+        "heart_disease"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/cardiomyopathy.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "d6676bfd78d0c056d3023b772afc57f185584592c9a6320c0c3f2c4943636077",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_heart_valve_diseases",
+      "file": "docs/mlp_heart_valve_diseases.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "heart_disease",
+        "heart_valve"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/heartvalvediseases.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "076f502e0767dd2b11ec5509e8464fa17c640a7284c655d6f2895d78ad544700",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_pneumonia",
+      "file": "docs/mlp_pneumonia.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pneumonia",
+        "consolidation",
+        "infiltration"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/pneumonia.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "67e821d6973843021d2a8e37b4239df0202f056324b480b10241a5e5ba5aa78a",
+      "section_count": 7
+    },
+    {
+      "doc_id": "mlp_pleural_disorders",
+      "file": "docs/mlp_pleural_disorders.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pleural_effusion",
+        "pleural_thickening",
+        "pneumothorax"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/pleuraldisorders.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "59b302ac8d1c9d5b99525f4e7710f91b658a233fa616b37991bfd95688c7eca6",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_collapsed_lung",
+      "file": "docs/mlp_collapsed_lung.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pneumothorax",
+        "atelectasis"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/collapsedlung.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "34c6412371805332d0e2ba5f2fa67ab2883fe0706616abe21f428a4f95bf1379",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_lung_diseases",
+      "file": "docs/mlp_lung_diseases.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "infiltration",
+        "consolidation",
+        "lung_nodule",
+        "lung_mass",
+        "pulmonary_fibrosis"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/interstitiallungdiseases.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "d6b6bbfba81da76b6988c8cd00782597392743580df904dab802de9e4293f56b",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_emphysema",
+      "file": "docs/mlp_emphysema.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "emphysema",
+        "copd"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/emphysema.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "6f8712754bcbfdc9a66d99775c678cae5f3e4555cdc060c260cbd581b3ca2776",
+      "section_count": 7
+    },
+    {
+      "doc_id": "mlp_pulmonary_fibrosis",
+      "file": "docs/mlp_pulmonary_fibrosis.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pulmonary_fibrosis",
+        "fibrosis",
+        "interstitial_lung_disease"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/pulmonaryfibrosis.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "9ac7fa55f82b386b957db2aa8db812ed19eb685986eb096049ef7e28ce50ac0b",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_lung_cancer",
+      "file": "docs/mlp_lung_cancer.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "lung_nodule",
+        "lung_mass",
+        "nodule",
+        "mass"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/lungcancer.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "21fa646e1fc6d63b355877d0d2457db5f1e21fa79f8d153c3e95706b855428a0",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_hiatal_hernia",
+      "file": "docs/mlp_hiatal_hernia.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "hernia",
+        "hiatal_hernia"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/hiatalhernia.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "a804073fd7482bdaff441673ec79785cd30946830f0e99c8fe17251044be0682",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_tuberculosis",
+      "file": "docs/mlp_tuberculosis.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "tuberculosis",
+        "tb",
+        "consolidation",
+        "infiltration",
+        "pleural_effusion"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/tuberculosis.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "609bf42d4644520f6b07e52c182345b4b07f0102e700f512b052be3713824866",
+      "section_count": 7
+    },
+    {
+      "doc_id": "mlp_copd",
+      "file": "docs/mlp_copd.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "emphysema",
+        "copd"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/copd.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "3e70a53ff625e9f755e00099d679b83c89197c98818baa14b26f759babb4de07",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_fractures",
+      "file": "docs/mlp_fractures.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "fracture",
+        "limb_fracture"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/fractures.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "7e3a096bd5963dbba23f1c8cf454cd1c2175be9e3b54c1c162ba4d86ba9453ac",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_osteoarthritis",
+      "file": "docs/mlp_osteoarthritis.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "knee_oa",
+        "osteoarthritis"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/osteoarthritis.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "daf4f976e61aa4137b43e811776557f41cf844991699f10223da3c6a70e31378",
+      "section_count": 5
+    },
+    {
+      "doc_id": "mlp_bone_cancer",
+      "file": "docs/mlp_bone_cancer.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "bone_tumor",
+        "bone_lesion",
+        "osteosarcoma"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/bonecancer.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "4a7a30a729a22fc69090ccb0ce4cdc751b7867021f94ea1b9acd43f4feb64b03",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_osteoporosis",
+      "file": "docs/mlp_osteoporosis.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "fracture",
+        "bone_density",
+        "osteoporosis"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/osteoporosis.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "53ec96eb545783a4e67e10a53470a1d3b2363d54847d894195f31fc98c6bedd5",
+      "section_count": 5
+    },
+    {
+      "doc_id": "mlp_xrays",
+      "file": "docs/mlp_xrays.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "fracture",
+        "knee_oa",
+        "bone_tumor",
+        "xray"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/xrays.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "13ca15da0397355ab79e9fb8a0e3e0582728dd5a9aae4f8c21d04fd45fae05d5",
+      "section_count": 2
+    },
+    {
+      "doc_id": "mlp_brain_tumors",
+      "file": "docs/mlp_brain_tumors.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "brain_tumor",
+        "glioma",
+        "meningioma",
+        "pituitary_adenoma"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/braintumors.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "096dbe34dd2f32f91bc91e68c16d984e9fc64e02ffee2d378c078cbe777631d4",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_pituitary_tumors",
+      "file": "docs/mlp_pituitary_tumors.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "pituitary_adenoma",
+        "brain_tumor"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/pituitarytumors.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "0b59200d9aec59a005c03088967b4173d7ef1aa40e8d4b5612f23e93e0dae413",
+      "section_count": 1
+    },
+    {
+      "doc_id": "mlp_stroke",
+      "file": "docs/mlp_stroke.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "stroke",
+        "ischemic_stroke",
+        "hemorrhagic_stroke"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/stroke.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "2691533083e3e497ccdefdb18e7a0fe8003614c22321b9e796625196f75c37fe",
+      "section_count": 7
+    },
+    {
+      "doc_id": "mlp_alzheimers",
+      "file": "docs/mlp_alzheimers.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "alzheimers",
+        "dementia",
+        "neurodegeneration"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/alzheimersdisease.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "6365f41d7b2830138763406f0f6eda35c048dd0018097a5d2491c3a368729307",
+      "section_count": 5
+    },
+    {
+      "doc_id": "mlp_mri_scans",
+      "file": "docs/mlp_mri_scans.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "brain_mri",
+        "brain_tumor",
+        "stroke",
+        "alzheimers"
+      ],
+      "source_type": "medlineplus_health_topic",
+      "source_url": "https://medlineplus.gov/mriscans.html",
+      "license": "Public Domain (U.S. Government / NLM)",
+      "content_sha256": "f9167471b66512fafc73887051814bfd651f3201bb7f49a0a5f5a5d1ff86ab22",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_bundle_branch_block_pmc13743326",
+      "file": "docs/epmc_bundle_branch_block_pmc13743326.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "CLBBB",
+        "CRBBB",
+        "CD",
+        "conduction_disturbance"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13743326/",
+      "license": "CC BY",
+      "content_sha256": "c688c9809920da9ed79fef3dd607ba8458ef3cbc8f6bbfd55ba8e66f3fea6f9d",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_bundle_branch_block_pmc13864154",
+      "file": "docs/epmc_bundle_branch_block_pmc13864154.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "CLBBB",
+        "CRBBB",
+        "CD",
+        "conduction_disturbance"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13864154/",
+      "license": "CC BY",
+      "content_sha256": "4ea6133527efbaa3047e3ce8ccc17d5994bb4cfa429bf2515ed75d9768862e9b",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_lafb_ecg_pmc8226158",
+      "file": "docs/epmc_lafb_ecg_pmc8226158.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "LAFB",
+        "CD",
+        "conduction_disturbance"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8226158/",
+      "license": "CC BY",
+      "content_sha256": "04f111de03b3cd957d4bb0e8c23e390e789bbf151b715198df96011be50fb2b7",
+      "section_count": 4
+    },
+    {
+      "doc_id": "epmc_first_degree_av_block_pmc9937085",
+      "file": "docs/epmc_first_degree_av_block_pmc9937085.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "1AVB",
+        "CD",
+        "conduction_disturbance"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9937085/",
+      "license": "CC BY",
+      "content_sha256": "80687c8241ad6a223f240c77b368cf397b23b72ee8344106b41f725203f1d043",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_first_degree_av_block_pmc9239935",
+      "file": "docs/epmc_first_degree_av_block_pmc9239935.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "1AVB",
+        "CD",
+        "conduction_disturbance"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9239935/",
+      "license": "CC BY",
+      "content_sha256": "d2566f9ba32904a869f32d3e7d720d5232beeb3d34ce46b4cdc797ed13a154af",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_lvh_ecg_pmc13834761",
+      "file": "docs/epmc_lvh_ecg_pmc13834761.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "LVH",
+        "HYP",
+        "hypertrophy"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13834761/",
+      "license": "CC BY",
+      "content_sha256": "a496536ef5fd4c02e5cfb6c91faae583f988acfbc196a1eabae7f882db36ffac",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_lvh_ecg_pmc12933001",
+      "file": "docs/epmc_lvh_ecg_pmc12933001.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "LVH",
+        "HYP",
+        "hypertrophy"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12933001/",
+      "license": "CC BY",
+      "content_sha256": "0c1939b3399c6c84f804ae566ab9d5ce19bf5a36a0932c568a00c511f740b55e",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_sttc_mi_ecg_pmc13828877",
+      "file": "docs/epmc_sttc_mi_ecg_pmc13828877.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "STTC",
+        "MI",
+        "NORM",
+        "ischemia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13828877/",
+      "license": "CC BY",
+      "content_sha256": "a1547754b954545be27afe1c945a796b47a89c2cb7d9a3035fac7ae648ed0ed3",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_sttc_mi_ecg_pmc13575486",
+      "file": "docs/epmc_sttc_mi_ecg_pmc13575486.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "STTC",
+        "MI",
+        "NORM",
+        "ischemia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13575486/",
+      "license": "CC BY",
+      "content_sha256": "5eb3a2a95746b9feee544bcc10821cda2a64d10607dd661df338ffe41fc90afa",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_pvc_ecg_pmc13871270",
+      "file": "docs/epmc_pvc_ecg_pmc13871270.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "PVC",
+        "arrhythmia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13871270/",
+      "license": "CC BY",
+      "content_sha256": "2c92d383beabfaff80e671578036f6cfeca9a440be4703879955a9c117eb4a6e",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_pvc_ecg_pmc13357132",
+      "file": "docs/epmc_pvc_ecg_pmc13357132.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "PVC",
+        "arrhythmia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13357132/",
+      "license": "CC BY",
+      "content_sha256": "e7e7e4ad7ef0be1efa3e9893f98aa796e89e6c59e7222929837033f3da76f5d6",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_sinus_tachy_brady_pmc13913065",
+      "file": "docs/epmc_sinus_tachy_brady_pmc13913065.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "STACH",
+        "SBRAD",
+        "arrhythmia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13913065/",
+      "license": "CC BY",
+      "content_sha256": "18cc2669cae6d6e6111b9974d74c17c09ee0fee6504b1e0ebf18fd69d3dab019",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_sinus_tachy_brady_pmc13562232",
+      "file": "docs/epmc_sinus_tachy_brady_pmc13562232.json",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "condition_tags": [
+        "STACH",
+        "SBRAD",
+        "arrhythmia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13562232/",
+      "license": "CC BY",
+      "content_sha256": "989f7b0dcdd7a44c68faa706235adcc3961060d5f79bccedf29d5797face8bee",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cad_exercise_ecg_pmc13006592",
+      "file": "docs/epmc_cad_exercise_ecg_pmc13006592.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "coronary_artery_disease",
+        "heart_disease",
+        "oldpeak",
+        "exang",
+        "thalach"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13006592/",
+      "license": "CC BY",
+      "content_sha256": "96712c3649b44bbe2ec10dda3654c9a0fa09178bac8a1d08cec789ada87eb4fd",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cad_exercise_ecg_pmc13600861",
+      "file": "docs/epmc_cad_exercise_ecg_pmc13600861.json",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "condition_tags": [
+        "coronary_artery_disease",
+        "heart_disease",
+        "oldpeak",
+        "exang",
+        "thalach"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13600861/",
+      "license": "CC BY",
+      "content_sha256": "ee8c39e308737a4530ff410eca899fb778a61320fd5ea959f6b19695c8ec46d6",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_cardiomegaly_pmc13771590",
+      "file": "docs/epmc_cxr_cardiomegaly_pmc13771590.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "cardiomegaly"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13771590/",
+      "license": "CC BY",
+      "content_sha256": "20f487abd9f9f023a5a473d30f8cfb10676858f08777aaa73df16991b45b234c",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_cardiomegaly_pmc12091825",
+      "file": "docs/epmc_cxr_cardiomegaly_pmc12091825.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "cardiomegaly"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12091825/",
+      "license": "CC BY",
+      "content_sha256": "c53c3b4b76769b3358829b470552fc66957e4ffd345b9edae3c901aaf50a002b",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_atelectasis_pmc13507955",
+      "file": "docs/epmc_cxr_atelectasis_pmc13507955.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "atelectasis"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13507955/",
+      "license": "CC BY",
+      "content_sha256": "771ceec4e077235310767fe521107a6e0ba40a3463229e1f77669a88aa6e1c03",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_atelectasis_pmc12101387",
+      "file": "docs/epmc_cxr_atelectasis_pmc12101387.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "atelectasis"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12101387/",
+      "license": "CC BY",
+      "content_sha256": "e693a73e69425209e3ea9a879f58f3c825d3502c129cba68686b1c6c4ff3f099",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_consolidation_infiltration_pmc13065877",
+      "file": "docs/epmc_cxr_consolidation_infiltration_pmc13065877.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "consolidation",
+        "infiltration",
+        "pneumonia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13065877/",
+      "license": "CC BY",
+      "content_sha256": "789fe5ed9ab2f1fb3c53036b10b74bf9f0fddc8b4c7730d490e47505fc864768",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_consolidation_infiltration_pmc13829081",
+      "file": "docs/epmc_cxr_consolidation_infiltration_pmc13829081.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "consolidation",
+        "infiltration",
+        "pneumonia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13829081/",
+      "license": "CC BY",
+      "content_sha256": "6ef21bb2916c4b6d308ea9884cf2654cbe2de315c5d7dd624777c76b782cc6c2",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_nodule_mass_pmc13863389",
+      "file": "docs/epmc_cxr_nodule_mass_pmc13863389.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "lung_nodule",
+        "lung_mass",
+        "nodule",
+        "mass"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13863389/",
+      "license": "CC BY",
+      "content_sha256": "ad269f721840301787119084f1acd0a6d364b2d07d90f475a7f2a411a7e3c7a4",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_nodule_mass_pmc13826037",
+      "file": "docs/epmc_cxr_nodule_mass_pmc13826037.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "lung_nodule",
+        "lung_mass",
+        "nodule",
+        "mass"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13826037/",
+      "license": "CC BY",
+      "content_sha256": "5e3ed93dc8a6a0c0ec196db841150dda1c20b5d490553c6f0001b406bc868b22",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_pleural_thickening_effusion_pmc13681740",
+      "file": "docs/epmc_cxr_pleural_thickening_effusion_pmc13681740.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pleural_thickening",
+        "pleural_effusion"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13681740/",
+      "license": "CC BY",
+      "content_sha256": "425ebb2a78bc82e513129a5b9e9cc755cd6c98cfa2931d8b922474412652a201",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_pleural_thickening_effusion_pmc13689961",
+      "file": "docs/epmc_cxr_pleural_thickening_effusion_pmc13689961.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pleural_thickening",
+        "pleural_effusion"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13689961/",
+      "license": "CC BY",
+      "content_sha256": "9d653bec2c7cdc1726b86f280cbdbbf71709c0a551639e8306a6797ce6bc58c0",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_pneumothorax_pmc13214241",
+      "file": "docs/epmc_cxr_pneumothorax_pmc13214241.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pneumothorax"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13214241/",
+      "license": "CC BY",
+      "content_sha256": "9fa9fd95a92b9b34a73df0af8d162cd9a716aa6c4517e68dbd7d1ffcd80719fd",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_pneumothorax_pmc12619629",
+      "file": "docs/epmc_cxr_pneumothorax_pmc12619629.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pneumothorax"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12619629/",
+      "license": "CC BY",
+      "content_sha256": "1f46eccbe8a728d126d3b159e96c9206a62d9409ce1f181339a8f06fdf577078",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_pulmonary_edema_pmc13026454",
+      "file": "docs/epmc_cxr_pulmonary_edema_pmc13026454.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pulmonary_edema",
+        "edema"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13026454/",
+      "license": "CC BY",
+      "content_sha256": "2f4a637f44dcd407f3e97df7751bc758420c758650fab7e388ae74a88cdeb1ba",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_cxr_pulmonary_edema_pmc12522452",
+      "file": "docs/epmc_cxr_pulmonary_edema_pmc12522452.json",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "condition_tags": [
+        "pulmonary_edema",
+        "edema"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12522452/",
+      "license": "CC BY",
+      "content_sha256": "e29b696247dddbeb36dd1126df4b9d377e8b867114ce67a1af31f5bb88b597e8",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_knee_oa_kl_pmc13898181",
+      "file": "docs/epmc_knee_oa_kl_pmc13898181.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "knee_oa",
+        "osteoarthritis"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13898181/",
+      "license": "CC BY",
+      "content_sha256": "1fb211e8af5c8881f072c065e121f8d7001ff814023dce1255a0b57f45274a6c",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_knee_oa_kl_pmc13681812",
+      "file": "docs/epmc_knee_oa_kl_pmc13681812.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "knee_oa",
+        "osteoarthritis"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13681812/",
+      "license": "CC BY",
+      "content_sha256": "b3a9b46aa010d327f499af3408f59305555035f130ab4f3226bac4347906d94c",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_fracture_xray_detection_pmc13373655",
+      "file": "docs/epmc_fracture_xray_detection_pmc13373655.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "fracture",
+        "limb_fracture"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13373655/",
+      "license": "CC BY",
+      "content_sha256": "7213348cb475e4209f930965879c4b4838590b1f2b85b91dcaa09e0c27cf4e76",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_fracture_xray_detection_pmc13649893",
+      "file": "docs/epmc_fracture_xray_detection_pmc13649893.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "fracture",
+        "limb_fracture"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13649893/",
+      "license": "CC BY",
+      "content_sha256": "b31cd1d72ab536c72956e1d927efd409d12aebc17b197ef67ac53388d987a8fc",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_bone_tumor_radiograph_pmc13485020",
+      "file": "docs/epmc_bone_tumor_radiograph_pmc13485020.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "bone_tumor",
+        "bone_lesion",
+        "osteosarcoma"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13485020/",
+      "license": "CC BY",
+      "content_sha256": "870216765cbab1cd4bfb0e1f2c62a3f28d76a2e33a5d16c735f3058e62d8567d",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_bone_tumor_radiograph_pmc13756419",
+      "file": "docs/epmc_bone_tumor_radiograph_pmc13756419.json",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "condition_tags": [
+        "bone_tumor",
+        "bone_lesion",
+        "osteosarcoma"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13756419/",
+      "license": "CC BY",
+      "content_sha256": "bf6f40dc0048707aa9f05c6b7e036c11b3675d98ba669be82adb60b4bc0bf5af",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_glioma_mri_pmc13762152",
+      "file": "docs/epmc_glioma_mri_pmc13762152.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "glioma",
+        "brain_tumor"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13762152/",
+      "license": "CC BY",
+      "content_sha256": "5532ded11638cec32b9389323f3589cb7a212745e3851af3a185b02745c5e968",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_glioma_mri_pmc13857659",
+      "file": "docs/epmc_glioma_mri_pmc13857659.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "glioma",
+        "brain_tumor"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13857659/",
+      "license": "CC BY",
+      "content_sha256": "6ddc4b2e8b2818c8b2420f099ab2dc7016e695505e74fe521ca53105b845241d",
+      "section_count": 5
+    },
+    {
+      "doc_id": "epmc_meningioma_mri_pmc13881398",
+      "file": "docs/epmc_meningioma_mri_pmc13881398.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "meningioma",
+        "brain_tumor"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13881398/",
+      "license": "CC BY",
+      "content_sha256": "97c84be03e04f5524ae40fab7638e865bf0d4d74749a0b8c9e343aa3f8548b12",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_meningioma_mri_pmc13801765",
+      "file": "docs/epmc_meningioma_mri_pmc13801765.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "meningioma",
+        "brain_tumor"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13801765/",
+      "license": "CC BY",
+      "content_sha256": "8cd611e6f91310ae52a55c6343f3f4a5d1d3a0ccfeadaec81db947c6528ce081",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_pituitary_adenoma_mri_pmc13616001",
+      "file": "docs/epmc_pituitary_adenoma_mri_pmc13616001.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "pituitary_adenoma",
+        "brain_tumor"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13616001/",
+      "license": "CC BY",
+      "content_sha256": "c82df1a83bd9cb939bbccf090cba9a73b1c35215972c7a42fb640dd4a237bf74",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_pituitary_adenoma_mri_pmc13235288",
+      "file": "docs/epmc_pituitary_adenoma_mri_pmc13235288.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "pituitary_adenoma",
+        "brain_tumor"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13235288/",
+      "license": "CC BY",
+      "content_sha256": "5e81d222c8c5f06b73aa919f921f4e5c95f1988b6f881708064fb489e860c3d9",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_stroke_alzheimers_mri_pmc13841466",
+      "file": "docs/epmc_stroke_alzheimers_mri_pmc13841466.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "stroke",
+        "ischemic_stroke"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13841466/",
+      "license": "CC BY",
+      "content_sha256": "b7722600de42d44a6e4bbe4419a2db0d4af5d75d463692d2000701c12a1d2591",
+      "section_count": 1
+    },
+    {
+      "doc_id": "epmc_alzheimers_mri_pmc13448560",
+      "file": "docs/epmc_alzheimers_mri_pmc13448560.json",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "condition_tags": [
+        "alzheimers",
+        "dementia"
+      ],
+      "source_type": "europepmc_open_access_abstract",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13448560/",
+      "license": "CC BY",
+      "content_sha256": "c18d14078bfe21a6ede8aff19dd020fe9d34ef1e531475437df193e167d5f7a4",
+      "section_count": 1
+    }
+  ]
+}

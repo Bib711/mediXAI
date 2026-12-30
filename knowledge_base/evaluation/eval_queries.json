@@ -1,0 +1,343 @@
+{
+  "version": "1.0.0",
+  "description": "Manually verified relevance judgments across all 4 MediXAI specialties (grade 2 = primary authoritative match, grade 1 = secondary supporting match). Queries are phrased separately from document titles to evaluate lexical + semantic retrieval fairly.",
+  "queries": [
+    {
+      "query_id": "cardio_01",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "label_id": "heart_disease",
+      "display_name": "Coronary Artery Disease",
+      "condition_tags": ["coronary_artery_disease", "heart_disease"],
+      "query": "plaque buildup narrowing arteries supplying myocardium chest discomfort risk screening",
+      "relevant_docs": {
+        "mlp_coronary_artery_disease": 2,
+        "mlp_angina": 1,
+        "epmc_cad_exercise_ecg_pmc13006592": 1
+      }
+    },
+    {
+      "query_id": "cardio_02",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "label_id": "hypertension",
+      "display_name": "High Blood Pressure",
+      "condition_tags": ["hypertension", "trestbps"],
+      "query": "elevated systolic arterial pressure long-term cardiovascular risk factors",
+      "relevant_docs": {
+        "mlp_high_blood_pressure": 2,
+        "mlp_heart_failure": 1,
+        "mlp_coronary_artery_disease": 1
+      }
+    },
+    {
+      "query_id": "cardio_03",
+      "specialty": "cardiology",
+      "modality": "clinical",
+      "label_id": "cholesterol",
+      "display_name": "Dyslipidemia / Cholesterol",
+      "condition_tags": ["cholesterol", "chol"],
+      "query": "serum lipids LDL HDL atherosclerosis screening cardiovascular prevention",
+      "relevant_docs": {
+        "mlp_cholesterol": 2,
+        "mlp_coronary_artery_disease": 1
+      }
+    },
+    {
+      "query_id": "cardio_04",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "label_id": "AFIB",
+      "display_name": "Atrial Fibrillation",
+      "condition_tags": ["AFIB", "arrhythmia"],
+      "query": "irregularly irregular supraventricular rhythm absent P waves thromboembolic stroke risk",
+      "relevant_docs": {
+        "mlp_atrial_fibrillation": 2,
+        "mlp_arrhythmia": 1
+      }
+    },
+    {
+      "query_id": "cardio_05",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "label_id": "CLBBB",
+      "display_name": "Bundle Branch Block",
+      "condition_tags": ["CLBBB", "CRBBB", "CD"],
+      "query": "widened QRS intraventricular conduction delay across twelve leads",
+      "relevant_docs": {
+        "epmc_bundle_branch_block_pmc13743326": 2,
+        "epmc_bundle_branch_block_pmc13864154": 1,
+        "mlp_arrhythmia": 1
+      }
+    },
+    {
+      "query_id": "cardio_06",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "label_id": "LVH",
+      "display_name": "Left Ventricular Hypertrophy",
+      "condition_tags": ["LVH", "HYP"],
+      "query": "thickened myocardium voltage criteria hypertensive remodeling on electrocardiogram",
+      "relevant_docs": {
+        "epmc_lvh_ecg_pmc12933001": 2,
+        "epmc_lvh_ecg_pmc13834761": 2
+      }
+    },
+    {
+      "query_id": "cardio_07",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "label_id": "PVC",
+      "display_name": "Premature Ventricular Contraction",
+      "condition_tags": ["PVC", "arrhythmia"],
+      "query": "early ectopic ventricular beats burden predicting tachyarrhythmia risk",
+      "relevant_docs": {
+        "epmc_pvc_ecg_pmc13871270": 2,
+        "epmc_pvc_ecg_pmc13357132": 2,
+        "mlp_arrhythmia": 1
+      }
+    },
+    {
+      "query_id": "cardio_08",
+      "specialty": "cardiology",
+      "modality": "ecg",
+      "label_id": "1AVB",
+      "display_name": "First-Degree AV Block",
+      "condition_tags": ["1AVB", "CD"],
+      "query": "prolonged PR interval delayed conduction through atrioventricular node",
+      "relevant_docs": {
+        "epmc_first_degree_av_block_pmc9239935": 2,
+        "epmc_first_degree_av_block_pmc9937085": 1
+      }
+    },
+    {
+      "query_id": "pulm_01",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "pneumonia",
+      "display_name": "Pneumonia",
+      "condition_tags": ["pneumonia", "consolidation"],
+      "query": "infectious lung parenchymal inflammation fluid filling alveolar sacs cough fever",
+      "relevant_docs": {
+        "mlp_pneumonia": 2,
+        "epmc_cxr_consolidation_infiltration_pmc13829081": 1
+      }
+    },
+    {
+      "query_id": "pulm_02",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "tuberculosis",
+      "display_name": "Tuberculosis",
+      "condition_tags": ["tuberculosis", "tb"],
+      "query": "mycobacterial airborne infection chronic cough pleural effusion screening",
+      "relevant_docs": {
+        "mlp_tuberculosis": 2,
+        "epmc_cxr_pleural_thickening_effusion_pmc13689961": 1
+      }
+    },
+    {
+      "query_id": "pulm_03",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "pneumothorax",
+      "display_name": "Pneumothorax",
+      "condition_tags": ["pneumothorax"],
+      "query": "air trapped in pleural cavity causing lung collapse evaluated by chest radiograph",
+      "relevant_docs": {
+        "mlp_collapsed_lung": 2,
+        "epmc_cxr_pneumothorax_pmc13214241": 2,
+        "epmc_cxr_pneumothorax_pmc12619629": 1
+      }
+    },
+    {
+      "query_id": "pulm_04",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "pleural_effusion",
+      "display_name": "Pleural Effusion",
+      "condition_tags": ["pleural_effusion", "pleural_thickening"],
+      "query": "abnormal fluid accumulation between chest wall membranes lining the lungs",
+      "relevant_docs": {
+        "mlp_pleural_disorders": 2,
+        "epmc_cxr_pleural_thickening_effusion_pmc13681740": 1,
+        "epmc_cxr_pleural_thickening_effusion_pmc13689961": 1
+      }
+    },
+    {
+      "query_id": "pulm_05",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "cardiomegaly",
+      "display_name": "Cardiomegaly",
+      "condition_tags": ["cardiomegaly"],
+      "query": "enlarged cardiac silhouette automated chest radiograph screening measurement",
+      "relevant_docs": {
+        "epmc_cxr_cardiomegaly_pmc12091825": 2,
+        "epmc_cxr_cardiomegaly_pmc13771590": 1
+      }
+    },
+    {
+      "query_id": "pulm_06",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "emphysema",
+      "display_name": "Emphysema",
+      "condition_tags": ["emphysema", "copd"],
+      "query": "damaged alveolar walls chronic airflow obstruction dyspnea smoking history",
+      "relevant_docs": {
+        "mlp_emphysema": 2,
+        "mlp_copd": 2
+      }
+    },
+    {
+      "query_id": "pulm_07",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "pulmonary_fibrosis",
+      "display_name": "Pulmonary Fibrosis",
+      "condition_tags": ["pulmonary_fibrosis", "interstitial_lung_disease"],
+      "query": "progressive scarring stiffening of interstitial lung tissue causing breathlessness",
+      "relevant_docs": {
+        "mlp_pulmonary_fibrosis": 2,
+        "mlp_lung_diseases": 1
+      }
+    },
+    {
+      "query_id": "pulm_08",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "lung_nodule",
+      "display_name": "Lung Nodule / Mass",
+      "condition_tags": ["lung_nodule", "lung_mass"],
+      "query": "focal pulmonary spot requiring computed tomography localization and malignancy evaluation",
+      "relevant_docs": {
+        "epmc_cxr_nodule_mass_pmc13863389": 2,
+        "mlp_lung_cancer": 1,
+        "epmc_cxr_nodule_mass_pmc13826037": 1
+      }
+    },
+    {
+      "query_id": "pulm_09",
+      "specialty": "pulmonology",
+      "modality": "chest_xray",
+      "label_id": "hernia",
+      "display_name": "Hiatal Hernia",
+      "condition_tags": ["hernia"],
+      "query": "upper stomach protruding upward through the diaphragm into the thoracic cavity",
+      "relevant_docs": {
+        "mlp_hiatal_hernia": 2
+      }
+    },
+    {
+      "query_id": "osteo_01",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "label_id": "fracture",
+      "display_name": "Limb Fracture",
+      "condition_tags": ["fracture", "limb_fracture"],
+      "query": "broken extremity cortex discontinuity detected on plain limb radiograph",
+      "relevant_docs": {
+        "mlp_fractures": 2,
+        "epmc_fracture_xray_detection_pmc13373655": 2,
+        "epmc_fracture_xray_detection_pmc13649893": 1
+      }
+    },
+    {
+      "query_id": "osteo_02",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "label_id": "knee_oa",
+      "display_name": "Knee Osteoarthritis",
+      "condition_tags": ["knee_oa", "osteoarthritis"],
+      "query": "degenerative joint cartilage loss joint space narrowing early knee stiffness grading",
+      "relevant_docs": {
+        "mlp_osteoarthritis": 2,
+        "epmc_knee_oa_kl_pmc13898181": 2,
+        "epmc_knee_oa_kl_pmc13681812": 1
+      }
+    },
+    {
+      "query_id": "osteo_03",
+      "specialty": "osteology",
+      "modality": "bone_xray",
+      "label_id": "bone_tumor",
+      "display_name": "Bone Tumor / Osteosarcoma",
+      "condition_tags": ["bone_tumor", "osteosarcoma"],
+      "query": "benign and malignant skeletal neoplasm requiring imaging and biopsy evaluation",
+      "relevant_docs": {
+        "mlp_bone_cancer": 2,
+        "epmc_bone_tumor_radiograph_pmc13756419": 2,
+        "epmc_bone_tumor_radiograph_pmc13485020": 1
+      }
+    },
+    {
+      "query_id": "neuro_01",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "label_id": "glioma",
+      "display_name": "Glioma",
+      "condition_tags": ["glioma", "brain_tumor"],
+      "query": "multiparametric magnetic resonance characterization of primary glial neoplasm",
+      "relevant_docs": {
+        "epmc_glioma_mri_pmc13762152": 2,
+        "epmc_glioma_mri_pmc13857659": 1,
+        "mlp_brain_tumors": 1
+      }
+    },
+    {
+      "query_id": "neuro_02",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "label_id": "meningioma",
+      "display_name": "Meningioma",
+      "condition_tags": ["meningioma", "brain_tumor"],
+      "query": "dural-based intracranial mass automated segmentation and molecular diagnosis",
+      "relevant_docs": {
+        "epmc_meningioma_mri_pmc13801765": 2,
+        "epmc_meningioma_mri_pmc13881398": 2,
+        "mlp_brain_tumors": 1
+      }
+    },
+    {
+      "query_id": "neuro_03",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "label_id": "pituitary_adenoma",
+      "display_name": "Pituitary Adenoma",
+      "condition_tags": ["pituitary_adenoma"],
+      "query": "sellar endocrine gland lesion functional imaging and hormonal evaluation",
+      "relevant_docs": {
+        "mlp_pituitary_tumors": 2,
+        "epmc_pituitary_adenoma_mri_pmc13616001": 2,
+        "epmc_pituitary_adenoma_mri_pmc13235288": 1
+      }
+    },
+    {
+      "query_id": "neuro_04",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "label_id": "stroke",
+      "display_name": "Stroke",
+      "condition_tags": ["stroke", "ischemic_stroke"],
+      "query": "interrupted cerebral blood flow acute ischemic follow-up neuroimaging evaluation",
+      "relevant_docs": {
+        "mlp_stroke": 2,
+        "epmc_stroke_alzheimers_mri_pmc13841466": 2
+      }
+    },
+    {
+      "query_id": "neuro_05",
+      "specialty": "neurology",
+      "modality": "brain_mri",
+      "label_id": "alzheimers",
+      "display_name": "Alzheimer Disease",
+      "condition_tags": ["alzheimers", "dementia"],
+      "query": "progressive memory decline neurodegenerative dementia cortical MRI biomarker",
+      "relevant_docs": {
+        "mlp_alzheimers": 2,
+        "epmc_alzheimers_mri_pmc13448560": 2
+      }
+    }
+  ]
+}

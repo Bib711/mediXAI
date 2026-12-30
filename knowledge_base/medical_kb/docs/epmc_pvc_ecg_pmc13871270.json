@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_pvc_ecg_pmc13871270",
+  "kb_version": "1.0.0",
+  "title": "Premature Ventricular Contraction Burden and Incidence of Ventricular Tachyarrhythmia in Patients With Insertable Cardiac Monitors.",
+  "alt_titles": [],
+  "source_org": "JACC. Advances",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13871270/",
+  "license": "CC BY",
+  "publication_date": "2026-12-09",
+  "pmcid": "PMC13871270",
+  "pmid": "43160067",
+  "doi": "10.1016/j.jacadv.2026.103597",
+  "authors": "Pothineni NVK, Dukes JW, Aabel EW, Saha SA, Lakkireddy DR, Sarkar S, Zimmerman P, Deus M, Rajagopal G, King K, Landman SR, Lustgarten DL.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "PVC",
+    "arrhythmia"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Background\nInsertable cardiac monitors (ICM) continuously monitor premature ventricular contraction (PVC) burden (PVCb) and detect ventricular tachycardia (VT) and ventricular fibrillation (VF).\n\n### Objectives\nWe investigated the association of PVCb with incidence of VT/VF in a large real-world retrospective cohort of patients implanted with ICMs.\n\n### Methods\nICM patients with PVC-detection enabled and ≥90-day follow-up were included from a deidentified real-world data warehouse. ICM-detected tachycardia episodes were classified using artificial intelligence. Episodes with the artificial intelligence model indicating >20% probability of VT/VF were manually adjudicated. Time-to-first VT/VF for PVCb groups, based on maximum PVCb in first 30 days, was compared using Cox proportional hazards model. Incidence rate of VT/VF was compared between the PVCb groups for the entire follow-up using time-varying covariate count regression model.\n\n### Results\nIn a total of 14,152 patients (average age: 66.5 ± 15.1 years, 50% males), 1,322 true VT/VF episodes (573 patients) were identified. Patients with max PVCb ≥10% and 5% to 9% in the first 30 days of ICM implant were more likely to have VT/VF compared to PVCb <1% (HR: 3.4; 95% CI: 2.3-4.8 and HR: 3.0; 95% CI: 2.2-4.1, respectively; both P < 0.001). During ongoing follow-up, patients with a max PVCb ≥10% or 5% to 9% in the last 90 days had an increased risk of VT/VF in the next 30 days compared to PVCb <1% (incidence rate ratio: 13.2; 95% CI:5.8-30.4 and incidence rate ratio: 4.4; 95% CI: 3.3-5.7, respectively; both P < 0.001).\n\n### Conclusions\nIn a large group of patients implanted with ICMs, days with ≥5% PVCb was associated with increased risk of VT/VF events. Continuous PVCb measurements provide dynamic risk stratification for predicting VT/VF."
+    }
+  ],
+  "content_sha256": "2c92d383beabfaff80e671578036f6cfeca9a440be4703879955a9c117eb4a6e",
+  "retrieved_at": "2026-12-30T03:50:38.138185+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "doc_id": "epmc_cxr_cardiomegaly_pmc12091825",
+  "kb_version": "1.0.0",
+  "title": "Designing a computer-assisted diagnosis system for cardiomegaly detection and radiology report generation.",
+  "alt_titles": [],
+  "source_org": "PLOS digital health",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12091825/",
+  "license": "CC BY",
+  "publication_date": "2025-05-20",
+  "pmcid": "PMC12091825",
+  "pmid": "40392898",
+  "doi": "10.1371/journal.pdig.0000835",
+  "authors": "Zhu T, Xu K, Son W, Linton-Reid K, Boubnovski-Martell M, Grech-Sollars M, Lain AD, Posma JM.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "cardiomegaly"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Chest X-ray (CXR) is a diagnostic tool for cardiothoracic assessment. They make up 50% of all diagnostic imaging tests. With hundreds of images examined every day, radiologists can suffer from fatigue. This fatigue may reduce diagnostic accuracy and slow down report generation. We describe a prototype computer-assisted diagnosis (CAD) pipeline employing computer vision (CV) and Natural Language Processing (NLP). It was trained and evaluated on the publicly available MIMIC-CXR dataset. We perform image quality assessment, view labelling, and segmentation-based cardiomegaly severity classification. We use the output of the severity classification for large language model-based report generation. Four board-certified radiologists assessed the output accuracy of our CAD pipeline. Across the dataset composed of 377,100 CXR images and 227,827 free-text radiology reports, our system identified 0.18% of cases with mixed-sex mentions, 0.02% of poor quality images (F1 = 0.81), and 0.28% of wrongly labelled views (accuracy 99.4%). We assigned views for 4.18% of images which have unlabelled views. Our binary cardiomegaly classification model has 95.2% accuracy. The inter-radiologist agreement on evaluating the generated report's semantics and correctness for radiologist-MIMIC is 0.62 (strict agreement) and 0.85 (relaxed agreement) similar to the radiologist-CAD agreement of 0.55 (strict) and 0.93 (relaxed). Our work found and corrected several incorrect or missing metadata annotations for the MIMIC-CXR dataset. The performance of our CAD system suggests performance on par with human radiologists. Future improvements revolve around improved text generation and the development of CV tools for other diseases."
+    }
+  ],
+  "content_sha256": "c53c3b4b76769b3358829b470552fc66957e4ffd345b9edae3c901aaf50a002b",
+  "retrieved_at": "2026-12-30T03:50:40.479689+00:00"
+}

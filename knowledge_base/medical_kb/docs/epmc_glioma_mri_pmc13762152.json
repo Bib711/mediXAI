@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_glioma_mri_pmc13762152",
+  "kb_version": "1.0.0",
+  "title": "Beyond Conventional MRI: Molecular PET, Multiparametric MRI, and PET/MRI in Glioma Management.",
+  "alt_titles": [],
+  "source_org": "Diagnostics (Basel, Switzerland)",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13762152/",
+  "license": "CC BY",
+  "publication_date": "2026-11-04",
+  "pmcid": "PMC13762152",
+  "pmid": "43028512",
+  "doi": "10.3390/diagnostics16213641",
+  "authors": "Ng SH, Siow TY, Kao HW, Chan SC, Tsai ST.",
+  "specialty": "neurology",
+  "condition_tags": [
+    "glioma",
+    "brain_tumor"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Despite its central clinical role, conventional magnetic resonance imaging (MRI) provides an incomplete picture of the tumor biology of gliomas, which are biologically heterogeneous tumors. Molecular positron emission tomography (PET) with amino acid tracers, multiparametric MRI techniques (perfusion-, diffusion-, and spectroscopy-based sequences), and hybrid PET/MRI have each been proposed to overcome specific limitations of anatomic imaging in diagnosis, treatment planning, and posttreatment assessment. This narrative review examined the current evidence for molecular PET, multiparametric MRI, and integrated PET/MRI across the glioma care pathway. Rather than framing these modalities as competing alternatives, we argue that amino acid transport, vascularity, water diffusion, and metabolite composition capture distinct and often spatially incongruent facets of tumor biology, such that discordance between modalities may reflect the underlying tumor heterogeneity. We also summarized the guideline recommendations (RANO/EANO, EANM/SNMMI, etc.), outlined current evidence gaps, and discussed emerging directions in novel PET tracers, artificial intelligence, radiomics, and theranostics. Molecular PET and multiparametric MRI should be used as modalities complementary to conventional MRI within multidisciplinary glioma care, while the choice and sequence of examinations should be guided by the clinical question."
+    }
+  ],
+  "content_sha256": "5532ded11638cec32b9389323f3589cb7a212745e3851af3a185b02745c5e968",
+  "retrieved_at": "2026-12-30T03:50:49.288728+00:00"
+}

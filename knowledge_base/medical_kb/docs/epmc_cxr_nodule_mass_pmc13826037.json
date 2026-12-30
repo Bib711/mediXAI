@@ -1,0 +1,31 @@
+{
+  "doc_id": "epmc_cxr_nodule_mass_pmc13826037",
+  "kb_version": "1.0.0",
+  "title": "Scinderin: A Metastasis-Associated Biomarker Identified in Metastatic Lung Nodule Interstitial Fluid Proteomics.",
+  "alt_titles": [],
+  "source_org": "Molecular & cellular proteomics : MCP",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13826037/",
+  "license": "CC BY",
+  "publication_date": "2026-10-27",
+  "pmcid": "PMC13826037",
+  "pmid": "42946213",
+  "doi": "10.1016/j.mcpro.2026.101693",
+  "authors": "Guasch-Vallés M, Ribes-Santolaria M, Eritja N, Scholtus A, Bech-Serra JJ, Torre-Gómez C, Pedraza N, Ferrezuelo F, Gatius S, Garí E.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "lung_nodule",
+    "lung_mass",
+    "nodule",
+    "mass"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "The tumor microenvironment is a critical factor in understanding cancer progression and metastasis. In this context, isolating tumor interstitial fluid (TIF) is a powerful tool for detecting cancer biomarkers and therapeutic targets. In our study, we conducted a proteomic analysis of TIFs from metastatic lung nodules using a murine model. The TIFs from these lungs were enriched with actin-binding proteins, among other molecules. Notably, we identified Scinderin (Scin), an actin-binding protein secreted by tumor cells. Knockdown of Scin resulted in a significant decrease in the number and size of lung nodules, as well as a reduction, albeit to a lesser extent, in disseminated tumor cells. Furthermore, silencing Scin inhibited cell and tumor growth in different cancer cell lines. In human tumors, Scin was detected in the TIF of endometrial cancer patients. Scin was expressed abundantly in serous endometrial carcinomas and in the secretory endometrium. Remarkably, a paired analysis using an endometrial cancer tissue-array revealed increased Scin expression in metastatic samples compared to their corresponding primary tumors. In addition, a retrospective study revealed that levels of Scin in plasma were significantly elevated in patients who developed metastases. These findings suggest that Scin plays a significant role in the metastatic process and may serve as a promising biomarker for tumor aggressiveness and metastatic potential."
+    }
+  ],
+  "content_sha256": "5e3ed93dc8a6a0c0ec196db841150dda1c20b5d490553c6f0001b406bc868b22",
+  "retrieved_at": "2026-12-30T03:50:42.930285+00:00"
+}

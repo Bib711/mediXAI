@@ -1,0 +1,30 @@
+{
+  "doc_id": "epmc_sinus_tachy_brady_pmc13562232",
+  "kb_version": "1.0.0",
+  "title": "Sinus bradycardia after intravenous methylprednisolone pulse therapy in patients with thyroid-associated ophthalmopathy.",
+  "alt_titles": [],
+  "source_org": "Frontiers in pharmacology",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13562232/",
+  "license": "CC BY",
+  "publication_date": "2026-08-28",
+  "pmcid": "PMC13562232",
+  "pmid": "42729370",
+  "doi": "10.3389/fphar.2026.1903935",
+  "authors": "Zhang Y, Gao T, Zhang Y, Zhang W, Yu H.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "STACH",
+    "SBRAD",
+    "arrhythmia"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Background\nIntravenous methylprednisolone pulse (IVMP) therapy is the first-line treatment for active moderate-to-severe and very severe thyroid-associated ophthalmopathy (TAO). IVMP-induced sinus bradycardia has not been previously reported in patients with TAO in the published English-language literature. This study aimed to determine the prevalence and characteristics of IVMP-induced bradycardia in patients with TAO and to analyze the associated factors.\n\n### Methods\nThis retrospective cohort study was conducted on 166 patients with TAO who received IVMP therapy at Shandong Provincial Hospital between January 2023 and March 2026. Clinical data were collected during hospitalization. Sinus bradycardia was defined as a resting heart rate below 60 beats/min. The prevalence and features of bradycardia were evaluated. Furthermore, multivariable Cox regression and sensitivity analyses were performed to identify independently associated factors.\n\n### Results\nBradycardia occurred in 28.9% (48/166) of individuals receiving IVMP therapy. Among those with bradycardia, 79.2% (38/48) experienced their first episode within 3 days of initiating treatment, and 12.5% (6/48) had two episodes during IVMP. The mean lowest heart rate of first bradycardia was 46.9 beats/min, representing a 42.1% decrease from baseline (80.9 beats/min). The first episodes of bradycardia lasted 2.8 days on average and within 4 days mostly. No clinically significant decrease in diastolic blood pressure was observed during the first bradycardia episodes, despite statistical significance. Multivariable Cox regression analysis identified five factors independently associated with bradycardia. Heart rate (HR 0.971, 95% CI 0.945-0.998, p p p p p < 0.05) were associated with a higher likelihood.\n\n### Conclusion\nBradycardia commonly occurred during IVMP therapy in individuals with TAO. Heart rate, BMI, and periorbital edema were significantly and inversely associated with sinus bradycardia, whereas cardiac disease and TSH showed significant positive associations. These findings highlight the importance of cardiac monitoring in individuals at high risk of bradycardia during IVMP treatment."
+    }
+  ],
+  "content_sha256": "989f7b0dcdd7a44c68faa706235adcc3961060d5f79bccedf29d5797face8bee",
+  "retrieved_at": "2026-12-30T03:50:38.987395+00:00"
+}

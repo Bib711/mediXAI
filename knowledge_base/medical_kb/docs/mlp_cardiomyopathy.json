@@ -1,0 +1,34 @@
+{
+  "doc_id": "mlp_cardiomyopathy",
+  "kb_version": "1.0.0",
+  "title": "Cardiomyopathy",
+  "alt_titles": [
+    "Arrhythmogenic right ventricular cardiomyopathy",
+    "Dilated cardiomyopathy",
+    "Hypertrophic cardiomyopathy",
+    "Myocardiopathy",
+    "Restrictive cardiomyopathy"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/cardiomyopathy.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "cardiomegaly",
+    "HYP",
+    "LVH",
+    "heart_failure",
+    "heart_disease"
+  ],
+  "modality": "clinical",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "Cardiomyopathy is the name for diseases of the heart muscle. These diseases enlarge your heart muscle or make it thicker and more rigid than normal. In rare cases, scar tissue replaces the muscle tissue.\n\nSome people live long, healthy lives with cardiomyopathy . Some people don't even realize they have it. In others, however, it can make the heart less able to pump blood through the body. This can cause serious complications, including:\n\n- Heart failure \n- Abnormal heart rhythms \n- Heart valve problems\n- Sudden cardiac arrest (SCA)\n Heart attacks, high blood pressure, infections, and other diseases can all cause cardiomyopathy . Some types of cardiomyopathy run in families. In many people, however, the cause is unknown. Treatment might involve medicines, surgery, other medical procedures, and lifestyle changes.\n\nNIH: National Heart, Lung, and Blood Institute"
+    }
+  ],
+  "content_sha256": "d6676bfd78d0c056d3023b772afc57f185584592c9a6320c0c3f2c4943636077",
+  "retrieved_at": "2026-12-30T03:50:19.013809+00:00"
+}

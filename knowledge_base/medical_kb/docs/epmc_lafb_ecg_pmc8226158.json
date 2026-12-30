@@ -1,0 +1,42 @@
+{
+  "doc_id": "epmc_lafb_ecg_pmc8226158",
+  "kb_version": "1.0.0",
+  "title": "Left Anterior Fascicular Block After Transcatheter Closure of Ventricular Septal Defect in Children.",
+  "alt_titles": [],
+  "source_org": "Frontiers in cardiovascular medicine",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8226158/",
+  "license": "CC BY",
+  "publication_date": "2021-06-11",
+  "pmcid": "PMC8226158",
+  "pmid": "34179122",
+  "doi": "10.3389/fcvm.2021.609531",
+  "authors": "Wu Z, Yang P, Xiang P, Ji X, Tian J, Li M.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "LAFB",
+    "CD",
+    "conduction_disturbance"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Background",
+      "text": "Arrhythmia is the most common complication after transcatheter closure of a ventricular septal defect (VSD). However, the effects of postprocedural left anterior fascicular block are not clear. This study presents the clinical characteristics, prognosis, and related risk factors of left anterior fascicular block after transcatheter closure of a VSD in children."
+    },
+    {
+      "heading": "Methods",
+      "text": "The clinical and follow-up data of the patients in the Heart Center of Children's Hospital of Chongqing Medical University from June 2009 to October 2018 were reviewed. And 30 cases were eligible out of all 1,371 cases."
+    },
+    {
+      "heading": "Results",
+      "text": "An electrocardiogram showed a left anterior fascicular block within 3 days, and most patients gradually returned to normal within 1-2 years, showing a dynamic change. Left ventricular end-diastolic dimension Z -score ranged from -2 to 2 in all children, and no decrease of left ventricular ejection fraction was found in all children. The high ratio between VSD size and body surface area [ p p"
+    },
+    {
+      "heading": "Conclusions",
+      "text": "The incidence of postprocedural left anterior fascicular block is not that low, and the overall prognosis is quite good at the current follow-up stage. No progressive severity has been found, such as complete left bundle branch block, double (triple) bundle branch block, and atrioventricular block, to have an influence on cardiac systolic and diastolic function."
+    }
+  ],
+  "content_sha256": "04f111de03b3cd957d4bb0e8c23e390e789bbf151b715198df96011be50fb2b7",
+  "retrieved_at": "2026-12-30T03:50:34.518321+00:00"
+}

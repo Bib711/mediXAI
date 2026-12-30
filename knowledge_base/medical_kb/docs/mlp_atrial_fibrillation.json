@@ -1,0 +1,53 @@
+{
+  "doc_id": "mlp_atrial_fibrillation",
+  "kb_version": "1.0.0",
+  "title": "Atrial Fibrillation",
+  "alt_titles": [
+    "AF",
+    "AFib"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/atrialfibrillation.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "AFIB",
+    "atrial_fibrillation",
+    "arrhythmia"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "What is atrial fibrillation (AFib)?\n Atrial fibrillation, also known as AFib or AF, is one of the most common types of arrhythmias. Arrhythmias are problems with the rate or rhythm of your heartbeat. They can cause your heart to beat too slowly, too fast, or in an irregular way.",
+      "text": "If you have AFib, your heart beats irregularly and sometimes much faster than normal. Also, your heart's upper and lower chambers do not work together as they should. When this happens, the lower chambers do not fill completely or pump enough blood to your lungs and body. This can cause symptoms such as dizziness, fatigue, and a pounding heartbeat.\n\nAFib may happen in brief episodes, or it may be a permanent condition. It's very important to treat it, since AFib can put you at risk for stroke and other heart conditions."
+    },
+    {
+      "heading": "Who is more likely to develop atrial fibrillation (AFib)?\n Anyone can develop AFib, but there are certain things that raise your risk for it:",
+      "text": "- Aging. The risk of atrial fibrillation increases as you get older, especially when you are over age 65.\n- Family history and genetics. AFib can run in families. So can heart disease, which raises your risk of AFib.\n- Some lifestyle choices. Your risk is higher if you drink a lot of alcohol, use certain illegal drugs such as cocaine and methamphetamines, or smoke.\n- Having certain health conditions, such as:\n - High blood pressure\n- Diabetes\n- Heart failure\n- Heart valve diseases\n- Obesity\n- Hyperthyroidism\n- Chronic kidney disease\n- COPD and other lung diseases\n- Sleep apnea\n\n- Race. AFib is more common in people with European ancestry.\n- Recent surgery. You may be at risk of atrial fibrillation in the early days and weeks after surgery on your heart, lungs, or esophagus."
+    },
+    {
+      "heading": "What are the symptoms of atrial fibrillation (AFib)?\n Some people who have AFib don't have any symptoms and don't know they have it. If you do have symptoms, you may only notice them once in a while. Or you may have symptoms that are more frequent. And in some cases, the symptoms might be severe. If you have heart disease, you are more likely to notice your symptoms. And those symptoms could get worse if your heart disease gets worse.",
+      "text": "The symptoms of AFib can include:\n\n- Extreme fatigue, which is the most common symptom\n- Heart palpitations (the feeling that your heart is skipping a beat, fluttering, pounding, or beating too hard or too fast)\n- Trouble breathing, especially when lying down or when exercising\n- Chest pain\n- Dizziness or fainting\n- Low blood pressure"
+    },
+    {
+      "heading": "What other problems can AFib cause?\n If AFib is not treated, it can lead to serious health problems (complications) such as:",
+      "text": "- Stroke\n- Heart failure\n- Blood clots\n- Sudden cardiac arrest (SCA)\n- Cognitive impairment and dementia\n To help prevent these problems, it's important to contact your health care provider if you are having symptoms. If you do have AFib, the sooner you are diagnosed and treated, the better."
+    },
+    {
+      "heading": "How is atrial fibrillation (AFib) diagnosed?\n To find out if you have AFib, your provider:",
+      "text": "- Will ask about your medical history, including your symptoms, lifestyle, and any other health conditions you may have\n- Will ask about your family history, to find out if you have relatives who have or had AFib\n- Will do a physical exam\n- May order blood tests\n- Will likely order heart tests, such as an electrocardiogram (also called an EKG or ECG) and echocardiogram\n- May ask you to wear a heart monitor device that records your heart's electrical activity"
+    },
+    {
+      "heading": "What are the treatments for atrial fibrillation (AFib)?\n The treatments for AFib may include:",
+      "text": "- Blood thinner medicines that help prevent blood clots from forming.\n- Medicines to control your heart's rhythm and rate.\n- Following heart-healthy lifestyle changes, such as:\n - Following a heart-healthy eating plan that limits saturated fats, salt, and cholesterol. An example is the DASH eating plan.\n- Limiting or avoiding alcohol, because it can increase your heart rate.\n- Aiming for a healthy weight.\n- Getting regular physical activity.\n- Managing stress.\n- Quitting smoking.\n\n- Procedures such as:\n - Electrical cardioversion, which restores your heart rhythm using low-energy shocks to your heart.\n- Catheter ablation, which scars the tissue that is causing the arrhythmia. The scar tissue blocks the abnormal heart signals.\n\n- Surgeries such as:\n - Surgery to put in a pacemaker to help control the arrhythmia.\n- A Maze procedure, which creates scar tissue in a maze-like pattern in certain parts of the heart.\n- Left atrial appendage closure, a surgery on a small sac in the muscle wall of your left atrium (the upper left chamber of your heart). It helps prevent blood clots and can reduce your risk of stroke. This surgery is for people who are not able to take blood thinners."
+    },
+    {
+      "heading": "Can atrial fibrillation (AFib) be prevented?\n There are steps you can take to help lower your risk of atrial fibrillation, such as:",
+      "text": "- Making heart-healthy lifestyle changes:\n - Following a heart-healthy eating plan\n- Limiting or avoiding alcohol\n- Aiming for a healthy weight\n- Getting regular physical activity\n- Managing stress\n- Not smoking\n\n- Avoiding illegal drugs, such as cocaine and methamphetamines\n- Taking antiarrhythmic medicine (medicine to treat arrhythmia) if you are having heart surgery\n- Treating any health conditions that could raise your risk of AFib\n NIH: National Heart, Lung, and Blood Institute"
+    }
+  ],
+  "content_sha256": "fd52efe40d15491a36611e8dcf83485f31e774ec4f83686c0f4fa199a89eba3d",
+  "retrieved_at": "2026-12-30T03:50:16.386877+00:00"
+}

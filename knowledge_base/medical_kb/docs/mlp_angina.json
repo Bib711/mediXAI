@@ -1,0 +1,31 @@
+{
+  "doc_id": "mlp_angina",
+  "kb_version": "1.0.0",
+  "title": "Angina",
+  "alt_titles": [
+    "Syndrome X (Cardiac)",
+    "Angina Pectoris"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/angina.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "angina",
+    "cp",
+    "chest_pain",
+    "heart_disease",
+    "ischemia"
+  ],
+  "modality": "clinical",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "Angina is chest pain or discomfort you feel when there is not enough blood flow to your heart muscle. Your heart muscle needs the oxygen that the blood carries. Angina may feel like pressure or a squeezing pain in your chest. It may feel like indigestion. You may also feel pain in your shoulders, arms, neck, jaw, or back.\n\nAngina is a symptom of coronary artery disease (CAD), the most common heart disease. CAD happens when a sticky substance called plaque builds up in the arteries that supply blood to the heart, reducing blood flow.\n\nThere are three types of angina:\n\n- Stable angina is the most common type. It happens when the heart is working harder than usual. Stable angina has a regular pattern. Rest and medicines usually help.\n- Unstable angina is the most dangerous. It does not follow a pattern and can happen without physical exertion. It does not go away with rest or medicine. It is a sign that you could have a heart attack soon.\n- Variant angina is rare. It happens when you are resting. Medicines can help.\n Not all chest pain or discomfort is angina. If you have chest pain, you should see your health care provider.\n\nNIH: National Heart, Lung, and Blood Institute"
+    }
+  ],
+  "content_sha256": "7ce45f4299176f555c31d13415bc618b1fec5cdbcb98a3d7bd177f1e604f024c",
+  "retrieved_at": "2026-12-30T03:50:15.758536+00:00"
+}

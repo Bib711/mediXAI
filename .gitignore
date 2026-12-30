@@ -45,6 +45,7 @@ datasets/
 data/chest_xray/
 data/pulmonology/
 data/ptbxl/
+data/rag_cache/
 uploads/
 storage/
 .kaggle/

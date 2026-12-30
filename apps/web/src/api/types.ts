@@ -976,3 +976,170 @@ export interface OsteologyFeedbackData {
   review_status: string;
   created_at: string;
 }
+
+// ── Hybrid RAG Clinical Explanation Engine ──────────
+export type RagScoreType = "calibrated_probability" | "uncalibrated_score";
+export type RagEvidenceStatus = "supported" | "limited_evidence" | "abstained";
+export type RagGenerationMode =
+  | "llm_grounded"
+  | "deterministic_kb"
+  | "abstained_insufficient_evidence";
+
+export interface RagFindingInput {
+  label_id: string;
+  display_name: string;
+  score: number;
+  threshold?: number | null;
+  above_threshold: boolean;
+  is_calibrated: boolean;
+  score_type: RagScoreType;
+  category?: string | null;
+}
+
+export interface RagAttributionInput {
+  feature: string;
+  display_name?: string | null;
+  value: number;
+  direction: "positive" | "negative" | "neutral";
+}
+
+export interface RagVisualExplanationInput {
+  method: string;
+  target_label?: string | null;
+  status: "ok" | "unreliable" | "unavailable";
+  fit_r2?: number | null;
+  note?: string | null;
+}
+
+export interface ClinicalExplanationRequest {
+  assessment_id?: string | null;
+  specialty: "cardiology" | "pulmonology" | "osteology" | "neurology";
+  modality: string;
+  model_name: string;
+  model_version: string;
+  model_limitations?: string[];
+  primary_prediction: string;
+  probability_display: number;
+  is_calibrated: boolean;
+  score_type: RagScoreType;
+  threshold?: number | null;
+  low_confidence_flag?: boolean;
+  findings?: RagFindingInput[];
+  attributions?: RagAttributionInput[];
+  visual_explanations?: RagVisualExplanationInput[];
+  clinical_context?: Record<string, unknown>;
+  force_refresh?: boolean;
+}
+
+export interface RagSourceCitation {
+  citation_id: string;
+  chunk_id: string;
+  doc_id: string;
+  title: string;
+  source_org: string;
+  source_url: string;
+  license: string;
+  publication_date: string;
+  pmcid?: string | null;
+  doi?: string | null;
+  section: string;
+  specialty: string;
+  condition_tags: string[];
+  modality: string;
+  snippet: string;
+  bm25_score?: number | null;
+  dense_score?: number | null;
+  rrf_score?: number | null;
+  rerank_score?: number | null;
+}
+
+export interface RagFindingExplanation {
+  label_id: string;
+  display_name: string;
+  score: number;
+  score_type: RagScoreType;
+  is_calibrated: boolean;
+  threshold?: number | null;
+  above_threshold: boolean;
+  summary: string;
+  clinical_significance: string;
+  attribution_interpretation?: string | null;
+  citation_ids: string[];
+  evidence_status: RagEvidenceStatus;
+}
+
+export interface RagRetrievalTrace {
+  queries: string[];
+  filters_applied: Record<string, unknown>;
+  retrieval_mode: string;
+  sparse_backend: string;
+  dense_backend: string;
+  reranker_backend: string;
+  embedding_model: string;
+  reranker_model: string;
+  bm25_hits: number;
+  dense_hits: number;
+  rrf_candidates: number;
+  reranked_count: number;
+  top_evidence_score?: number | null;
+  abstained_reason?: string | null;
+  latency_ms: number;
+}
+
+export interface RagCitationValidation {
+  total_citations_emitted: number;
+  valid_citations: number;
+  stripped_invalid_citations: string[];
+  citation_accuracy: number;
+  flagged_unsupported_claims: string[];
+  unsupported_claim_rate: number;
+}
+
+export interface ClinicalExplanationData {
+  explanation_id: string;
+  assessment_id?: string | null;
+  specialty: "cardiology" | "pulmonology" | "osteology" | "neurology";
+  modality: string;
+  model_name: string;
+  model_version: string;
+  primary_prediction: string;
+  probability_display: number;
+  is_calibrated: boolean;
+  score_type: RagScoreType;
+  threshold?: number | null;
+  clinical_summary: string;
+  finding_explanations: RagFindingExplanation[];
+  overall_clinical_significance: string;
+  explainability_interpretation: string;
+  uncertainty_and_limitations: string[];
+  supporting_references: RagSourceCitation[];
+  physician_review_status: string;
+  generation_mode: RagGenerationMode;
+  abstained: boolean;
+  llm_provider: string;
+  llm_model?: string | null;
+  token_usage?: Record<string, number> | null;
+  synthetic_demo_only?: boolean;
+  cache_hit: boolean;
+  kb_version: string;
+  safety_notices: string[];
+  citation_validation: RagCitationValidation;
+  retrieval_trace: RagRetrievalTrace;
+  created_at: string;
+}
+
+export interface ExplanationEngineStatus {
+  enabled: boolean;
+  kb_version?: string;
+  document_count?: number;
+  chunk_count?: number;
+  chunks_by_specialty?: Record<string, number>;
+  sparse_backend?: string;
+  dense_backend?: string;
+  embedding_model?: string;
+  reranker_enabled?: boolean;
+  reranker_model?: string;
+  llm_provider?: string;
+  llm_model?: string | null;
+  synthetic_demo_only?: boolean;
+}

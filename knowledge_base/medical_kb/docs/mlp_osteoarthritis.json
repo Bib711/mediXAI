@@ -1,0 +1,45 @@
+{
+  "doc_id": "mlp_osteoarthritis",
+  "kb_version": "1.0.0",
+  "title": "Osteoarthritis",
+  "alt_titles": [
+    "Degenerative Joint Disease",
+    "OA",
+    "Osteoarthrosis"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/osteoarthritis.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "osteology",
+  "condition_tags": [
+    "knee_oa",
+    "osteoarthritis"
+  ],
+  "modality": "bone_xray",
+  "sections": [
+    {
+      "heading": "What is osteoarthritis?\n Osteoarthritis, sometimes called OA, is a type of arthritis that only affects the joints, usually in the hands, knees, hips, neck, and lower back. It's the most common type of arthritis.",
+      "text": "In a healthy joint, the ends of the bones are covered with a smooth, slippery tissue called cartilage. The cartilage pads the bones and helps them glide easily when you move the joint. With osteoarthritis, the cartilage breaks down and becomes rough. Sometimes, all the cartilage wears away and the bones rub together. Bumps of extra bone called bone spurs may grow in the joint area.\n\nThere is no cure for osteoarthritis. It usually gets worse slowly. But there's a lot you can do to manage the symptoms."
+    },
+    {
+      "heading": "What are the symptoms of osteoarthritis?\n Osteoarthritis affects people in different ways, and not everyone has pain. The most common symptoms are:",
+      "text": "- Pain when you move, which often gets better with rest\n- Stiffness, especially for the first 30 minutes after you get up from resting\n- Swollen joints, especially after using the joint a lot\n- Less movement in the joint than normal\n- A joint that feels loose or unstable"
+    },
+    {
+      "heading": "Who is more likely to develop osteoarthritis?\n Things that make you more likely to develop osteoarthritis include:",
+      "text": "- Aging. Osteoarthritis can happen at any age, but the chance of getting it increases in middle-aged adults and older. After age 50, it is more common in women than in men.\n- Being overweight. Extra weight puts more stress on your joints.\n- Having a past injury or surgery on a joint. This is often the cause of osteoarthritis in younger adults.\n- Doing a lot of activities that overuse the joint. This includes sports with a lot of jumping, twisting, running, or throwing.\n- Having a joint that doesn't line up correctly.\n- A family history of osteoarthritis. Some people inherit genetic changes that increase their chance of developing osteoarthritis."
+    },
+    {
+      "heading": "How is osteoarthritis diagnosed?\n There is no specific test for osteoarthritis. To find out if you have osteoarthritis, your provider:",
+      "text": "- Will ask about your symptoms and medical history\n- Will do a physical exam\n- May use x-rays or other imaging tests to look at your joints\n- May order lab tests to make sure that a different problem isn't causing your symptoms"
+    },
+    {
+      "heading": "What are the treatments for osteoarthritis?\n The goal of treating osteoarthritis is to ease your pain, help you move better, and stop it from getting worse.",
+      "text": "Treatment usually begins with:\n\n- Exercises to improve strength, flexibility and balance\n- Weight loss, if needed, to improve pain, especially in your hips or knees\n- Braces or shoe inserts (orthotics) that a health care provider fits for you\n You can buy some pain relievers and arthritis creams without a prescription. They can be helpful, but it's best to talk to your provider about using them. If they don't help enough, your provider may prescribe injections (shots) into the joint or prescription pain relievers.\n\nComplementary therapies may help some people. Massage can increase blood flow and bring warmth to the area. Some research shows that acupuncture may help relieve osteoarthritis pain. Simple things like heat and ice can help, too.\n\nIf none of these treatments help enough, surgery may be an option. You and your provider can decide if it's right for you.\n\nNIH: National Institute of Arthritis and Musculoskeletal and Skin Diseases"
+    }
+  ],
+  "content_sha256": "daf4f976e61aa4137b43e811776557f41cf844991699f10223da3c6a70e31378",
+  "retrieved_at": "2026-12-30T03:50:26.801911+00:00"
+}

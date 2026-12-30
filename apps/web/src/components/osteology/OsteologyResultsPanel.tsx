@@ -9,6 +9,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { OsteologyReviewCard } from "./OsteologyReviewCard";
+import { ClinicalExplanationPanel } from "../explanation/ClinicalExplanationPanel";
+import { buildOsteologyRagRequest } from "../explanation/requestBuilders";
 import type {
   OsteologyFeedbackData,
   OsteologyFeedbackRequest,
@@ -47,7 +49,7 @@ function TaskResultCard({ task }: { task: OsteologyTaskResult }) {
           <span className="text-xs font-semibold text-foreground">{task.display_name}</span>
         </div>
         <span className="rounded border border-border bg-background px-2 py-0.5 text-[10px] font-mono text-muted-foreground">
-          {task.dataset} · {task.image_size}×{task.image_size}
+          {task.image_size}×{task.image_size}
         </span>
       </div>
 
@@ -192,13 +194,12 @@ function TaskResultCard({ task }: { task: OsteologyTaskResult }) {
           </div>
         )}
 
-        <p className="text-[10px] text-muted-foreground flex items-start gap-1.5">
-          <Info size={12} className="shrink-0 mt-0.5" />
-          <span>
-            {task.task_note} Artifact SHA-256:{" "}
-            <code className="font-mono">{task.artifact_hash.slice(0, 12)}...</code>
-          </span>
-        </p>
+        {task.task_note && (
+          <p className="text-[10px] text-muted-foreground flex items-start gap-1.5">
+            <Info size={12} className="shrink-0 mt-0.5" />
+            <span>{task.task_note}</span>
+          </p>
+        )}
       </div>
     </div>
   );
@@ -318,6 +319,14 @@ export function OsteologyResultsPanel({
         {data.results.map((taskRes) => (
           <TaskResultCard key={taskRes.task_id} task={taskRes} />
         ))}
+
+        <ClinicalExplanationPanel
+          request={buildOsteologyRagRequest(data)}
+          resetKey={
+            data.review_id ??
+            `${data.artifact_hash}-${data.requested_task}-${data.results[0]?.target_score?.toFixed(4) ?? "0"}`
+          }
+        />
 
         <OsteologyReviewCard
           reviewId={data.review_id}

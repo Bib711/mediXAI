@@ -1,0 +1,2160 @@
+{
+  "benchmark_version": "1.0.0",
+  "kb_version": "1.0.0",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "reranker_model": "BAAI/bge-reranker-base",
+  "health_status": {
+    "enabled": true,
+    "kb_version": "1.0.0",
+    "document_count": 74,
+    "chunk_count": 211,
+    "chunks_by_specialty": {
+      "neurology": 30,
+      "osteology": 27,
+      "cardiology": 93,
+      "pulmonology": 61
+    },
+    "sparse_backend": "rank_bm25_okapi",
+    "dense_backend": "faiss_flat_ip:sentence_transformers",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_enabled": true,
+    "reranker_model": "BAAI/bge-reranker-base",
+    "llm_provider": "none",
+    "llm_model": null,
+    "max_prompt_tokens": 3200,
+    "max_completion_tokens": 1200,
+    "synthetic_demo_only": true,
+    "cache": {
+      "entries": 8,
+      "max_entries": 256,
+      "ttl_seconds": 3600,
+      "hits": 0,
+      "misses": 0
+    }
+  },
+  "retrieval_summary": {
+    "bm25": {
+      "recall@3": 0.72,
+      "recall@5": 0.8067,
+      "precision@3": 0.5733,
+      "precision@5": 0.384,
+      "mrr": 0.9133,
+      "ndcg@5": 0.8098,
+      "median_latency_ms": 1.41,
+      "mean_latency_ms": 1.45,
+      "query_count": 25
+    },
+    "dense": {
+      "recall@3": 0.7067,
+      "recall@5": 0.8333,
+      "precision@3": 0.56,
+      "precision@5": 0.4,
+      "mrr": 0.9267,
+      "ndcg@5": 0.8197,
+      "median_latency_ms": 37.2,
+      "mean_latency_ms": 39.05,
+      "query_count": 25
+    },
+    "hybrid_rrf": {
+      "recall@3": 0.7667,
+      "recall@5": 0.8267,
+      "precision@3": 0.6133,
+      "precision@5": 0.4,
+      "mrr": 1.0,
+      "ndcg@5": 0.8624,
+      "median_latency_ms": 31.53,
+      "mean_latency_ms": 32.04,
+      "query_count": 25
+    },
+    "hybrid_rrf_rerank": {
+      "recall@3": 0.6467,
+      "recall@5": 0.7933,
+      "precision@3": 0.52,
+      "precision@5": 0.384,
+      "mrr": 0.8147,
+      "ndcg@5": 0.7557,
+      "median_latency_ms": 11739.39,
+      "mean_latency_ms": 12899.43,
+      "query_count": 25
+    }
+  },
+  "generation_validation": {
+    "queries_evaluated": 8,
+    "abstained_count": 0,
+    "mean_citation_accuracy": 1.0,
+    "mean_unsupported_claim_rate": 0.0,
+    "mean_lexical_faithfulness_proxy": 0.9927,
+    "note": "Faithfulness score is an automated lexical grounding proxy, not a substitute for human physician evaluation."
+  },
+  "markdown_table": "| Retrieval Mode | Recall@3 | Recall@5 | Precision@3 | Precision@5 | MRR | nDCG@5 | Median Latency (ms) | Mean Latency (ms) |\n| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| `bm25` | 0.7200 | 0.8067 | 0.5733 | 0.3840 | 0.9133 | 0.8098 | 1.4 | 1.4 |\n| `dense` | 0.7067 | 0.8333 | 0.5600 | 0.4000 | 0.9267 | 0.8197 | 37.2 | 39.0 |\n| `hybrid_rrf` | 0.7667 | 0.8267 | 0.6133 | 0.4000 | 1.0000 | 0.8624 | 31.5 | 32.0 |\n| `hybrid_rrf_rerank` | 0.6467 | 0.7933 | 0.5200 | 0.3840 | 0.8147 | 0.7557 | 11739.4 | 12899.4 |",
+  "per_query_details": {
+    "bm25": [
+      {
+        "query_id": "cardio_01",
+        "top_5_docs": [
+          "mlp_coronary_artery_disease",
+          "mlp_cholesterol",
+          "mlp_angina",
+          "mlp_heart_disease"
+        ],
+        "latency_ms": 2.69,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8473
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_02",
+        "top_5_docs": [
+          "mlp_heart_failure",
+          "mlp_high_blood_pressure",
+          "epmc_cad_exercise_ecg_pmc13006592",
+          "mlp_heart_disease"
+        ],
+        "latency_ms": 1.73,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.7003
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_03",
+        "top_5_docs": [
+          "mlp_cholesterol",
+          "mlp_coronary_artery_disease"
+        ],
+        "latency_ms": 1.32,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_04",
+        "top_5_docs": [
+          "mlp_atrial_fibrillation",
+          "mlp_arrhythmia",
+          "mlp_heart_health_tests",
+          "epmc_first_degree_av_block_pmc9239935"
+        ],
+        "latency_ms": 1.61,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_05",
+        "top_5_docs": [
+          "epmc_bundle_branch_block_pmc13743326",
+          "epmc_first_degree_av_block_pmc9239935",
+          "epmc_lvh_ecg_pmc12933001",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_lafb_ecg_pmc8226158"
+        ],
+        "latency_ms": 1.43,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8305
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_06",
+        "top_5_docs": [
+          "epmc_lvh_ecg_pmc13834761",
+          "epmc_bundle_branch_block_pmc13743326",
+          "epmc_pvc_ecg_pmc13357132",
+          "mlp_heart_health_tests",
+          "epmc_lvh_ecg_pmc12933001"
+        ],
+        "latency_ms": 1.25,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8503
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_07",
+        "top_5_docs": [
+          "epmc_pvc_ecg_pmc13871270",
+          "mlp_arrhythmia",
+          "epmc_lafb_ecg_pmc8226158",
+          "mlp_atrial_fibrillation",
+          "epmc_lvh_ecg_pmc13834761"
+        ],
+        "latency_ms": 1.6,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.6733
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_08",
+        "top_5_docs": [
+          "epmc_first_degree_av_block_pmc9239935",
+          "epmc_lafb_ecg_pmc8226158",
+          "epmc_first_degree_av_block_pmc9937085",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_sinus_tachy_brady_pmc13913065"
+        ],
+        "latency_ms": 1.5,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.9639
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_01",
+        "top_5_docs": [
+          "mlp_copd",
+          "mlp_pleural_disorders",
+          "mlp_pneumonia",
+          "mlp_emphysema",
+          "mlp_lung_diseases"
+        ],
+        "latency_ms": 1.56,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 0.5,
+          "precision@5": 0.2,
+          "mrr": 0.3333,
+          "ndcg@5": 0.4131
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_02",
+        "top_5_docs": [
+          "mlp_pleural_disorders",
+          "mlp_tuberculosis",
+          "epmc_cxr_pleural_thickening_effusion_pmc13681740",
+          "epmc_cxr_pleural_thickening_effusion_pmc13689961"
+        ],
+        "latency_ms": 1.31,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 0.5,
+          "ndcg@5": 0.6399
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_03",
+        "top_5_docs": [
+          "mlp_pleural_disorders",
+          "mlp_collapsed_lung",
+          "mlp_pneumonia",
+          "mlp_lung_cancer",
+          "mlp_tuberculosis"
+        ],
+        "latency_ms": 1.59,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 0.5,
+          "ndcg@5": 0.351
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_04",
+        "top_5_docs": [
+          "mlp_copd",
+          "mlp_pleural_disorders",
+          "mlp_pneumonia",
+          "epmc_cxr_pleural_thickening_effusion_pmc13681740",
+          "mlp_collapsed_lung"
+        ],
+        "latency_ms": 1.63,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 0.5,
+          "ndcg@5": 0.5625
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_05",
+        "top_5_docs": [
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "epmc_cxr_pulmonary_edema_pmc12522452",
+          "epmc_cxr_pneumothorax_pmc12619629",
+          "epmc_cxr_cardiomegaly_pmc12091825",
+          "mlp_collapsed_lung"
+        ],
+        "latency_ms": 1.43,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.6313
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_06",
+        "top_5_docs": [
+          "mlp_emphysema",
+          "mlp_copd",
+          "mlp_pneumonia",
+          "mlp_lung_cancer"
+        ],
+        "latency_ms": 1.41,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_07",
+        "top_5_docs": [
+          "mlp_lung_diseases",
+          "mlp_pulmonary_fibrosis",
+          "epmc_cxr_nodule_mass_pmc13826037",
+          "mlp_lung_cancer",
+          "epmc_cxr_consolidation_infiltration_pmc13065877"
+        ],
+        "latency_ms": 1.21,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.7967
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_08",
+        "top_5_docs": [
+          "epmc_cxr_nodule_mass_pmc13863389",
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "mlp_pulmonary_fibrosis",
+          "epmc_cxr_atelectasis_pmc13507955"
+        ],
+        "latency_ms": 1.54,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.7262
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_09",
+        "top_5_docs": [
+          "mlp_hiatal_hernia",
+          "mlp_pneumonia",
+          "epmc_cxr_pneumothorax_pmc12619629",
+          "mlp_pleural_disorders",
+          "mlp_tuberculosis"
+        ],
+        "latency_ms": 1.38,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_01",
+        "top_5_docs": [
+          "mlp_fractures",
+          "epmc_fracture_xray_detection_pmc13649893",
+          "epmc_fracture_xray_detection_pmc13373655",
+          "mlp_osteoporosis",
+          "epmc_knee_oa_kl_pmc13898181"
+        ],
+        "latency_ms": 1.12,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9514
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_02",
+        "top_5_docs": [
+          "mlp_osteoarthritis",
+          "epmc_knee_oa_kl_pmc13898181",
+          "epmc_knee_oa_kl_pmc13681812"
+        ],
+        "latency_ms": 1.39,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_03",
+        "top_5_docs": [
+          "epmc_bone_tumor_radiograph_pmc13756419",
+          "epmc_bone_tumor_radiograph_pmc13485020",
+          "mlp_osteoarthritis",
+          "mlp_xrays",
+          "epmc_fracture_xray_detection_pmc13649893"
+        ],
+        "latency_ms": 1.14,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.6733
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_01",
+        "top_5_docs": [
+          "epmc_glioma_mri_pmc13762152",
+          "mlp_mri_scans",
+          "epmc_meningioma_mri_pmc13881398",
+          "epmc_pituitary_adenoma_mri_pmc13235288",
+          "epmc_stroke_alzheimers_mri_pmc13841466"
+        ],
+        "latency_ms": 1.2,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.7262
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_02",
+        "top_5_docs": [
+          "epmc_meningioma_mri_pmc13881398",
+          "epmc_meningioma_mri_pmc13801765",
+          "epmc_pituitary_adenoma_mri_pmc13235288",
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_alzheimers_mri_pmc13448560"
+        ],
+        "latency_ms": 1.4,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.9073
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_03",
+        "top_5_docs": [
+          "epmc_pituitary_adenoma_mri_pmc13616001",
+          "mlp_pituitary_tumors",
+          "epmc_pituitary_adenoma_mri_pmc13235288",
+          "epmc_stroke_alzheimers_mri_pmc13841466",
+          "epmc_meningioma_mri_pmc13881398"
+        ],
+        "latency_ms": 0.94,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_04",
+        "top_5_docs": [
+          "epmc_stroke_alzheimers_mri_pmc13841466",
+          "mlp_stroke",
+          "epmc_alzheimers_mri_pmc13448560"
+        ],
+        "latency_ms": 1.48,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_05",
+        "top_5_docs": [
+          "epmc_alzheimers_mri_pmc13448560",
+          "mlp_alzheimers",
+          "epmc_glioma_mri_pmc13857659",
+          "mlp_brain_tumors"
+        ],
+        "latency_ms": 1.39,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      }
+    ],
+    "dense": [
+      {
+        "query_id": "cardio_01",
+        "top_5_docs": [
+          "mlp_coronary_artery_disease",
+          "mlp_heart_disease",
+          "mlp_angina",
+          "epmc_cad_exercise_ecg_pmc13006592"
+        ],
+        "latency_ms": 61.36,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9515
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_02",
+        "top_5_docs": [
+          "mlp_heart_disease",
+          "epmc_cad_exercise_ecg_pmc13600861",
+          "mlp_high_blood_pressure"
+        ],
+        "latency_ms": 36.58,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 0.3333,
+          "ndcg@5": 0.3631
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_03",
+        "top_5_docs": [
+          "mlp_cholesterol",
+          "mlp_coronary_artery_disease"
+        ],
+        "latency_ms": 43.63,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_04",
+        "top_5_docs": [
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_pvc_ecg_pmc13871270",
+          "mlp_arrhythmia",
+          "epmc_lvh_ecg_pmc13834761",
+          "mlp_atrial_fibrillation"
+        ],
+        "latency_ms": 33.95,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 0.3333,
+          "ndcg@5": 0.4573
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_05",
+        "top_5_docs": [
+          "epmc_bundle_branch_block_pmc13743326",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_sttc_mi_ecg_pmc13828877",
+          "epmc_lafb_ecg_pmc8226158",
+          "epmc_pvc_ecg_pmc13871270"
+        ],
+        "latency_ms": 26.78,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.879
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_06",
+        "top_5_docs": [
+          "epmc_lvh_ecg_pmc13834761",
+          "epmc_lvh_ecg_pmc12933001",
+          "epmc_pvc_ecg_pmc13871270",
+          "epmc_sttc_mi_ecg_pmc13828877",
+          "epmc_lafb_ecg_pmc8226158"
+        ],
+        "latency_ms": 39.17,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_07",
+        "top_5_docs": [
+          "epmc_pvc_ecg_pmc13871270",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_bundle_branch_block_pmc13743326",
+          "epmc_lvh_ecg_pmc12933001",
+          "mlp_arrhythmia"
+        ],
+        "latency_ms": 37.2,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.628
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_08",
+        "top_5_docs": [
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_first_degree_av_block_pmc9239935",
+          "epmc_sttc_mi_ecg_pmc13828877",
+          "epmc_pvc_ecg_pmc13871270",
+          "epmc_bundle_branch_block_pmc13743326"
+        ],
+        "latency_ms": 32.51,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 0.5,
+          "precision@5": 0.2,
+          "mrr": 0.5,
+          "ndcg@5": 0.5213
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_01",
+        "top_5_docs": [
+          "epmc_cxr_consolidation_infiltration_pmc13829081",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "mlp_pneumonia",
+          "epmc_cxr_pleural_thickening_effusion_pmc13681740"
+        ],
+        "latency_ms": 34.2,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.6885
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_02",
+        "top_5_docs": [
+          "epmc_cxr_pleural_thickening_effusion_pmc13689961",
+          "mlp_tuberculosis",
+          "epmc_cxr_consolidation_infiltration_pmc13065877"
+        ],
+        "latency_ms": 43.23,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.7967
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_03",
+        "top_5_docs": [
+          "mlp_collapsed_lung",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "mlp_pleural_disorders",
+          "epmc_cxr_consolidation_infiltration_pmc13829081"
+        ],
+        "latency_ms": 35.49,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.5563
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_04",
+        "top_5_docs": [
+          "mlp_pleural_disorders",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "mlp_collapsed_lung",
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "mlp_pneumonia"
+        ],
+        "latency_ms": 64.19,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.7262
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_05",
+        "top_5_docs": [
+          "epmc_cxr_cardiomegaly_pmc12091825",
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "epmc_cxr_pneumothorax_pmc13214241",
+          "epmc_cxr_nodule_mass_pmc13863389",
+          "epmc_cxr_consolidation_infiltration_pmc13065877"
+        ],
+        "latency_ms": 37.6,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_06",
+        "top_5_docs": [
+          "mlp_copd",
+          "mlp_lung_cancer",
+          "mlp_emphysema",
+          "mlp_pulmonary_fibrosis",
+          "epmc_cxr_consolidation_infiltration_pmc13829081"
+        ],
+        "latency_ms": 45.6,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.9197
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_07",
+        "top_5_docs": [
+          "mlp_pulmonary_fibrosis",
+          "mlp_lung_diseases",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "mlp_collapsed_lung",
+          "mlp_copd"
+        ],
+        "latency_ms": 43.43,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_08",
+        "top_5_docs": [
+          "epmc_cxr_nodule_mass_pmc13863389",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "epmc_cxr_pneumothorax_pmc12619629",
+          "mlp_lung_cancer",
+          "epmc_cxr_cardiomegaly_pmc13771590"
+        ],
+        "latency_ms": 39.82,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8305
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_09",
+        "top_5_docs": [
+          "mlp_hiatal_hernia",
+          "mlp_collapsed_lung",
+          "mlp_pleural_disorders",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "epmc_cxr_nodule_mass_pmc13863389"
+        ],
+        "latency_ms": 36.22,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_01",
+        "top_5_docs": [
+          "epmc_fracture_xray_detection_pmc13373655",
+          "epmc_fracture_xray_detection_pmc13649893",
+          "epmc_bone_tumor_radiograph_pmc13485020",
+          "epmc_knee_oa_kl_pmc13898181",
+          "mlp_fractures"
+        ],
+        "latency_ms": 37.95,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.8885
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_02",
+        "top_5_docs": [
+          "epmc_knee_oa_kl_pmc13898181",
+          "epmc_knee_oa_kl_pmc13681812",
+          "mlp_osteoarthritis",
+          "epmc_fracture_xray_detection_pmc13373655",
+          "epmc_bone_tumor_radiograph_pmc13485020"
+        ],
+        "latency_ms": 40.06,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9514
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_03",
+        "top_5_docs": [
+          "epmc_bone_tumor_radiograph_pmc13756419",
+          "epmc_fracture_xray_detection_pmc13649893",
+          "mlp_bone_cancer",
+          "epmc_bone_tumor_radiograph_pmc13485020",
+          "mlp_osteoporosis"
+        ],
+        "latency_ms": 29.52,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9143
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_01",
+        "top_5_docs": [
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_glioma_mri_pmc13857659",
+          "epmc_meningioma_mri_pmc13881398",
+          "epmc_alzheimers_mri_pmc13448560",
+          "epmc_meningioma_mri_pmc13801765"
+        ],
+        "latency_ms": 31.56,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.879
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_02",
+        "top_5_docs": [
+          "epmc_meningioma_mri_pmc13881398",
+          "epmc_glioma_mri_pmc13857659",
+          "epmc_meningioma_mri_pmc13801765",
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_pituitary_adenoma_mri_pmc13616001"
+        ],
+        "latency_ms": 34.53,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8344
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_03",
+        "top_5_docs": [
+          "epmc_pituitary_adenoma_mri_pmc13616001",
+          "epmc_pituitary_adenoma_mri_pmc13235288",
+          "mlp_pituitary_tumors",
+          "epmc_alzheimers_mri_pmc13448560",
+          "epmc_glioma_mri_pmc13762152"
+        ],
+        "latency_ms": 42.46,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9514
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_04",
+        "top_5_docs": [
+          "epmc_stroke_alzheimers_mri_pmc13841466",
+          "epmc_alzheimers_mri_pmc13448560",
+          "epmc_glioma_mri_pmc13762152",
+          "mlp_stroke",
+          "epmc_glioma_mri_pmc13857659"
+        ],
+        "latency_ms": 35.57,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8772
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_05",
+        "top_5_docs": [
+          "epmc_alzheimers_mri_pmc13448560",
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_stroke_alzheimers_mri_pmc13841466",
+          "mlp_alzheimers",
+          "epmc_meningioma_mri_pmc13881398"
+        ],
+        "latency_ms": 33.52,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8772
+        },
+        "reranker_backend": "not_used",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      }
+    ],
+    "hybrid_rrf": [
+      {
+        "query_id": "cardio_01",
+        "top_5_docs": [
+          "mlp_coronary_artery_disease",
+          "mlp_angina",
+          "mlp_heart_disease",
+          "mlp_cholesterol",
+          "epmc_cad_exercise_ecg_pmc13006592"
+        ],
+        "latency_ms": 36.03,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9726
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_02",
+        "top_5_docs": [
+          "mlp_high_blood_pressure",
+          "mlp_heart_disease",
+          "mlp_heart_failure",
+          "epmc_cad_exercise_ecg_pmc13600861"
+        ],
+        "latency_ms": 28.14,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8473
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_03",
+        "top_5_docs": [
+          "mlp_cholesterol",
+          "epmc_cad_exercise_ecg_pmc13006592"
+        ],
+        "latency_ms": 31.87,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 0.5,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.8262
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_04",
+        "top_5_docs": [
+          "mlp_arrhythmia",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_lvh_ecg_pmc13834761",
+          "mlp_atrial_fibrillation",
+          "epmc_pvc_ecg_pmc13871270"
+        ],
+        "latency_ms": 31.86,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.6313
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_05",
+        "top_5_docs": [
+          "epmc_bundle_branch_block_pmc13743326",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_first_degree_av_block_pmc9239935",
+          "epmc_lafb_ecg_pmc8226158",
+          "epmc_sttc_mi_ecg_pmc13828877"
+        ],
+        "latency_ms": 30.23,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.879
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_06",
+        "top_5_docs": [
+          "epmc_lvh_ecg_pmc13834761",
+          "epmc_lvh_ecg_pmc12933001",
+          "epmc_lafb_ecg_pmc8226158",
+          "epmc_bundle_branch_block_pmc13743326",
+          "epmc_pvc_ecg_pmc13357132"
+        ],
+        "latency_ms": 35.27,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_07",
+        "top_5_docs": [
+          "epmc_pvc_ecg_pmc13871270",
+          "mlp_arrhythmia",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_lvh_ecg_pmc12933001",
+          "epmc_bundle_branch_block_pmc13743326"
+        ],
+        "latency_ms": 39.96,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.6733
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_08",
+        "top_5_docs": [
+          "epmc_first_degree_av_block_pmc9239935",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_sttc_mi_ecg_pmc13828877",
+          "epmc_sinus_tachy_brady_pmc13913065",
+          "epmc_lafb_ecg_pmc8226158"
+        ],
+        "latency_ms": 41.41,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 0.5,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.8262
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_01",
+        "top_5_docs": [
+          "mlp_pneumonia",
+          "epmc_cxr_consolidation_infiltration_pmc13829081",
+          "mlp_copd",
+          "mlp_pleural_disorders",
+          "epmc_cxr_consolidation_infiltration_pmc13065877"
+        ],
+        "latency_ms": 31.21,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_02",
+        "top_5_docs": [
+          "epmc_cxr_pleural_thickening_effusion_pmc13689961",
+          "mlp_tuberculosis",
+          "mlp_pneumonia",
+          "mlp_pleural_disorders"
+        ],
+        "latency_ms": 31.53,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.7967
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_03",
+        "top_5_docs": [
+          "mlp_collapsed_lung",
+          "mlp_pleural_disorders",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "mlp_pneumonia"
+        ],
+        "latency_ms": 30.89,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.5563
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_04",
+        "top_5_docs": [
+          "mlp_pleural_disorders",
+          "mlp_collapsed_lung",
+          "epmc_cxr_pleural_thickening_effusion_pmc13681740",
+          "mlp_copd",
+          "epmc_cxr_consolidation_infiltration_pmc13065877"
+        ],
+        "latency_ms": 26.99,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8473
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_05",
+        "top_5_docs": [
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "epmc_cxr_cardiomegaly_pmc12091825",
+          "epmc_cxr_pneumothorax_pmc12619629",
+          "epmc_cxr_pulmonary_edema_pmc12522452",
+          "epmc_cxr_pneumothorax_pmc13214241"
+        ],
+        "latency_ms": 25.36,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.7967
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_06",
+        "top_5_docs": [
+          "mlp_copd",
+          "mlp_emphysema",
+          "mlp_lung_cancer",
+          "mlp_pulmonary_fibrosis"
+        ],
+        "latency_ms": 27.29,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_07",
+        "top_5_docs": [
+          "mlp_pulmonary_fibrosis",
+          "mlp_lung_diseases",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "mlp_copd",
+          "mlp_pleural_disorders"
+        ],
+        "latency_ms": 26.75,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_08",
+        "top_5_docs": [
+          "epmc_cxr_nodule_mass_pmc13863389",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "epmc_cxr_pneumothorax_pmc12619629",
+          "mlp_lung_cancer"
+        ],
+        "latency_ms": 31.19,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8199
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_09",
+        "top_5_docs": [
+          "mlp_hiatal_hernia",
+          "mlp_pleural_disorders",
+          "mlp_lung_cancer",
+          "mlp_collapsed_lung",
+          "mlp_pneumonia"
+        ],
+        "latency_ms": 39.2,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_01",
+        "top_5_docs": [
+          "epmc_fracture_xray_detection_pmc13649893",
+          "epmc_fracture_xray_detection_pmc13373655",
+          "mlp_fractures",
+          "epmc_knee_oa_kl_pmc13898181",
+          "epmc_bone_tumor_radiograph_pmc13485020"
+        ],
+        "latency_ms": 29.32,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.8146
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_02",
+        "top_5_docs": [
+          "mlp_osteoarthritis",
+          "epmc_knee_oa_kl_pmc13898181",
+          "epmc_knee_oa_kl_pmc13681812"
+        ],
+        "latency_ms": 32.42,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_03",
+        "top_5_docs": [
+          "epmc_bone_tumor_radiograph_pmc13756419",
+          "epmc_bone_tumor_radiograph_pmc13485020",
+          "epmc_fracture_xray_detection_pmc13649893",
+          "mlp_xrays",
+          "mlp_fractures"
+        ],
+        "latency_ms": 29.22,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.6733
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_01",
+        "top_5_docs": [
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_meningioma_mri_pmc13881398",
+          "epmc_stroke_alzheimers_mri_pmc13841466",
+          "epmc_meningioma_mri_pmc13801765",
+          "mlp_brain_tumors"
+        ],
+        "latency_ms": 34.14,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8199
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_02",
+        "top_5_docs": [
+          "epmc_meningioma_mri_pmc13881398",
+          "epmc_meningioma_mri_pmc13801765",
+          "epmc_glioma_mri_pmc13857659",
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_pituitary_adenoma_mri_pmc13235288"
+        ],
+        "latency_ms": 36.22,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.9073
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_03",
+        "top_5_docs": [
+          "epmc_pituitary_adenoma_mri_pmc13616001",
+          "epmc_pituitary_adenoma_mri_pmc13235288",
+          "mlp_pituitary_tumors",
+          "epmc_stroke_alzheimers_mri_pmc13841466",
+          "epmc_alzheimers_mri_pmc13448560"
+        ],
+        "latency_ms": 34.69,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9514
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_04",
+        "top_5_docs": [
+          "epmc_stroke_alzheimers_mri_pmc13841466",
+          "epmc_alzheimers_mri_pmc13448560",
+          "mlp_stroke"
+        ],
+        "latency_ms": 28.18,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.9197
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_05",
+        "top_5_docs": [
+          "epmc_alzheimers_mri_pmc13448560",
+          "mlp_alzheimers",
+          "epmc_glioma_mri_pmc13857659",
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_stroke_alzheimers_mri_pmc13841466"
+        ],
+        "latency_ms": 31.58,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "disabled_rrf_passthrough",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      }
+    ],
+    "hybrid_rrf_rerank": [
+      {
+        "query_id": "cardio_01",
+        "top_5_docs": [
+          "mlp_heart_disease",
+          "mlp_angina",
+          "mlp_coronary_artery_disease",
+          "mlp_cholesterol"
+        ],
+        "latency_ms": 10250.86,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 0.5,
+          "ndcg@5": 0.5158
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_02",
+        "top_5_docs": [
+          "mlp_heart_disease",
+          "mlp_cardiomyopathy",
+          "mlp_coronary_artery_disease",
+          "mlp_high_blood_pressure",
+          "mlp_heart_failure"
+        ],
+        "latency_ms": 13487.24,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 0.3333,
+          "ndcg@5": 0.5275
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_03",
+        "top_5_docs": [
+          "mlp_cholesterol",
+          "mlp_heart_disease"
+        ],
+        "latency_ms": 14531.05,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 0.5,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.8262
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_04",
+        "top_5_docs": [
+          "mlp_atrial_fibrillation",
+          "mlp_arrhythmia",
+          "epmc_lvh_ecg_pmc13834761",
+          "epmc_pvc_ecg_pmc13871270",
+          "epmc_first_degree_av_block_pmc9239935"
+        ],
+        "latency_ms": 22075.97,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_05",
+        "top_5_docs": [
+          "epmc_bundle_branch_block_pmc13743326",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_first_degree_av_block_pmc9239935",
+          "epmc_lvh_ecg_pmc13834761",
+          "epmc_sttc_mi_ecg_pmc13828877"
+        ],
+        "latency_ms": 17984.1,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.879
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_06",
+        "top_5_docs": [
+          "epmc_lvh_ecg_pmc13834761",
+          "epmc_sttc_mi_ecg_pmc13828877",
+          "epmc_pvc_ecg_pmc13357132",
+          "mlp_arrhythmia",
+          "epmc_lvh_ecg_pmc12933001"
+        ],
+        "latency_ms": 10297.63,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8503
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_07",
+        "top_5_docs": [
+          "epmc_pvc_ecg_pmc13871270",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_lvh_ecg_pmc13834761",
+          "mlp_arrhythmia",
+          "epmc_lafb_ecg_pmc8226158"
+        ],
+        "latency_ms": 12185.67,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.6362
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "cardio_08",
+        "top_5_docs": [
+          "epmc_first_degree_av_block_pmc9239935",
+          "epmc_bundle_branch_block_pmc13743326",
+          "epmc_pvc_ecg_pmc13357132",
+          "epmc_bundle_branch_block_pmc13864154",
+          "epmc_lvh_ecg_pmc13834761"
+        ],
+        "latency_ms": 16924.42,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 0.5,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.8262
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_01",
+        "top_5_docs": [
+          "mlp_emphysema",
+          "mlp_copd",
+          "mlp_tuberculosis",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "mlp_pneumonia"
+        ],
+        "latency_ms": 22548.61,
+        "metrics": {
+          "recall@3": 0.0,
+          "precision@3": 0.0,
+          "recall@5": 0.5,
+          "precision@5": 0.2,
+          "mrr": 0.2,
+          "ndcg@5": 0.3196
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_02",
+        "top_5_docs": [
+          "epmc_cxr_consolidation_infiltration_pmc13829081",
+          "epmc_cxr_pleural_thickening_effusion_pmc13689961",
+          "mlp_pneumonia",
+          "mlp_tuberculosis"
+        ],
+        "latency_ms": 17535.71,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 0.5,
+          "ndcg@5": 0.5296
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_03",
+        "top_5_docs": [
+          "mlp_collapsed_lung",
+          "mlp_pleural_disorders",
+          "epmc_cxr_consolidation_infiltration_pmc13065877",
+          "mlp_pneumonia",
+          "mlp_lung_cancer"
+        ],
+        "latency_ms": 16167.33,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 0.5563
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_04",
+        "top_5_docs": [
+          "mlp_collapsed_lung",
+          "mlp_pleural_disorders",
+          "mlp_copd",
+          "epmc_cxr_consolidation_infiltration_pmc13829081",
+          "mlp_pulmonary_fibrosis"
+        ],
+        "latency_ms": 9955.93,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.3333,
+          "precision@5": 0.2,
+          "mrr": 0.5,
+          "ndcg@5": 0.4582
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_05",
+        "top_5_docs": [
+          "epmc_cxr_pleural_thickening_effusion_pmc13689961",
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "epmc_cxr_pneumothorax_pmc13214241",
+          "epmc_cxr_cardiomegaly_pmc12091825",
+          "epmc_cxr_consolidation_infiltration_pmc13065877"
+        ],
+        "latency_ms": 12041.16,
+        "metrics": {
+          "recall@3": 0.5,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 0.5,
+          "ndcg@5": 0.5296
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_06",
+        "top_5_docs": [
+          "mlp_emphysema",
+          "mlp_copd",
+          "epmc_cxr_consolidation_infiltration_pmc13829081"
+        ],
+        "latency_ms": 11828.59,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_07",
+        "top_5_docs": [
+          "mlp_pulmonary_fibrosis",
+          "mlp_lung_diseases",
+          "mlp_emphysema",
+          "mlp_copd",
+          "mlp_pleural_disorders"
+        ],
+        "latency_ms": 9013.16,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_08",
+        "top_5_docs": [
+          "epmc_cxr_cardiomegaly_pmc13771590",
+          "mlp_pulmonary_fibrosis",
+          "epmc_cxr_nodule_mass_pmc13863389",
+          "epmc_cxr_pulmonary_edema_pmc12522452",
+          "mlp_lung_cancer"
+        ],
+        "latency_ms": 11739.39,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 0.3333,
+          "ndcg@5": 0.4568
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "pulm_09",
+        "top_5_docs": [
+          "mlp_hiatal_hernia",
+          "mlp_pleural_disorders",
+          "epmc_cxr_pneumothorax_pmc12619629",
+          "mlp_collapsed_lung",
+          "epmc_cxr_pneumothorax_pmc13214241"
+        ],
+        "latency_ms": 12902.52,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.3333,
+          "recall@5": 1.0,
+          "precision@5": 0.2,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_01",
+        "top_5_docs": [
+          "epmc_bone_tumor_radiograph_pmc13485020",
+          "mlp_fractures",
+          "mlp_osteoporosis",
+          "epmc_fracture_xray_detection_pmc13373655",
+          "epmc_bone_tumor_radiograph_pmc13756419"
+        ],
+        "latency_ms": 8717.96,
+        "metrics": {
+          "recall@3": 0.3333,
+          "precision@3": 0.3333,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 0.5,
+          "ndcg@5": 0.5906
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_02",
+        "top_5_docs": [
+          "epmc_knee_oa_kl_pmc13681812",
+          "epmc_knee_oa_kl_pmc13898181",
+          "mlp_osteoarthritis",
+          "mlp_bone_cancer"
+        ],
+        "latency_ms": 11724.06,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.8146
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "osteo_03",
+        "top_5_docs": [
+          "epmc_bone_tumor_radiograph_pmc13756419",
+          "epmc_bone_tumor_radiograph_pmc13485020",
+          "mlp_bone_cancer",
+          "mlp_osteoporosis",
+          "epmc_fracture_xray_detection_pmc13649893"
+        ],
+        "latency_ms": 8901.06,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9514
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_01",
+        "top_5_docs": [
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_meningioma_mri_pmc13801765",
+          "mlp_brain_tumors",
+          "epmc_pituitary_adenoma_mri_pmc13616001",
+          "epmc_pituitary_adenoma_mri_pmc13235288"
+        ],
+        "latency_ms": 9154.06,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.8473
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_02",
+        "top_5_docs": [
+          "epmc_meningioma_mri_pmc13801765",
+          "epmc_meningioma_mri_pmc13881398",
+          "epmc_pituitary_adenoma_mri_pmc13235288",
+          "epmc_alzheimers_mri_pmc13448560",
+          "epmc_glioma_mri_pmc13762152"
+        ],
+        "latency_ms": 9845.63,
+        "metrics": {
+          "recall@3": 0.6667,
+          "precision@3": 0.6667,
+          "recall@5": 0.6667,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.9073
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_03",
+        "top_5_docs": [
+          "epmc_pituitary_adenoma_mri_pmc13616001",
+          "epmc_pituitary_adenoma_mri_pmc13235288",
+          "mlp_pituitary_tumors",
+          "epmc_glioma_mri_pmc13762152",
+          "epmc_meningioma_mri_pmc13881398"
+        ],
+        "latency_ms": 9972.55,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.6,
+          "mrr": 1.0,
+          "ndcg@5": 0.9514
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_04",
+        "top_5_docs": [
+          "epmc_stroke_alzheimers_mri_pmc13841466",
+          "epmc_alzheimers_mri_pmc13448560",
+          "mlp_stroke",
+          "epmc_glioma_mri_pmc13857659",
+          "epmc_glioma_mri_pmc13762152"
+        ],
+        "latency_ms": 11126.37,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 0.9197
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      },
+      {
+        "query_id": "neuro_05",
+        "top_5_docs": [
+          "epmc_alzheimers_mri_pmc13448560",
+          "mlp_alzheimers",
+          "epmc_glioma_mri_pmc13857659",
+          "epmc_pituitary_adenoma_mri_pmc13616001",
+          "epmc_meningioma_mri_pmc13881398"
+        ],
+        "latency_ms": 11574.76,
+        "metrics": {
+          "recall@3": 1.0,
+          "precision@3": 0.6667,
+          "recall@5": 1.0,
+          "precision@5": 0.4,
+          "mrr": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranker_backend": "cross_encoder:BAAI/bge-reranker-base",
+        "dense_backend": "faiss_flat_ip:sentence_transformers"
+      }
+    ]
+  }
+}

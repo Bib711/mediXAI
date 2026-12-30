@@ -20,6 +20,7 @@ MediXAI lets clinicians review model predictions alongside the evidence behind t
 - [Demo Accounts (Development Mode Only)](#demo-accounts-development-mode-only)
 - [Ready-to-Test Sample Files](#ready-to-test-sample-files)
 - [Testing, Linting & Contract Verification](#testing-linting--contract-verification)
+- [Hybrid RAG Clinical Explanation Engine](#hybrid-rag-clinical-explanation-engine)
 - [Key API Endpoints (`/api/v1`)](#key-api-endpoints-apiv1)
 - [Documentation & Governance](#documentation--governance)
 - [Production / Hospital Hardening](#production--hospital-hardening)
@@ -297,6 +298,77 @@ apps\api\.venv\Scripts\python scripts\generate_openapi.py
 
 ---
 
+## Hybrid RAG Clinical Explanation Engine
+
+Shared across **Cardiology** (tabular RF + 12-lead ECG), **Pulmonology** (chest X-ray), **Osteology** (limb/joint X-ray), and **Neurology** (brain MRI). All retrieval, fusion, reranking, and generation models are loaded once via singleton (`apps/api/app/rag/`) — never duplicated per specialty.
+
+### Retrieval & Generation Pipeline
+1. **Structured Query Builder** (`query_builder.py`): Expands medical acronyms/labels (`1AVB`, `STTC`, `LVH`, `AFIB`, `knee_oa`, `pleural_effusion`, etc.) with PII scrubbing (`sanitizer.py`).
+2. **Metadata Filtering**: Restricts retrieval to the target `specialty` and `modality` (with safe specialty-level fallback if a modality tag is absent).
+3. **Sparse Retrieval**: Persistent `rank-bm25` (`BM25Okapi`) index stored as JSON (zero pickle).
+4. **Dense Semantic Retrieval**: Interchangeable embeddings (default **`BAAI/bge-small-en-v1.5`**, 384-dim) indexed in persistent **FAISS** (`IndexFlatIP` with L2 normalization).
+5. **Rank Fusion**: Weighted **Reciprocal Rank Fusion** (`k=60`).
+6. **Cross-Encoder Reranking**: Configurable **`BAAI/bge-reranker-base`** (CPU-compatible; toggle off via `MEDIXAI_RAG_ENABLE_RERANKER=false` on low-memory hosts).
+7. **Consolidated Single-Call Generation & Validation**:
+   - Primary LLM provider: **GroqCloud** using the official `AsyncGroq` SDK (`groq>=0.18.0`) and default model **`openai/gpt-oss-120b`** with **strict JSON Schema structured outputs** (`strict: true`, `additionalProperties: false`) validated against Pydantic (`StructuredClinicalExplanationPayload`).
+   - Built-in conservative **token budgeting**, bounded **rate-limit retries** respecting `Retry-After`, **TTL caching**, **citation validation** (invalid `[S#]` stripped, overconfident diagnostic/prescriptive claims flagged), **explicit abstention** on insufficient evidence, and **deterministic grounded KB fallback** whenever `GROQ_API_KEY` is unset, rate-limited, timed out, or unavailable.
+   - **Privacy & Oversight**: Hosted LLM calls are restricted to **synthetic/academic demonstration data** only (`MEDIXAI_RAG_SYNTHETIC_DEMO_ONLY=true`, blocked in production unless `MEDIXAI_RAG_ALLOW_EXTERNAL_LLM_IN_PROD=true`). Zero patient names, emails, phones, DOBs, codes, or raw images/waveforms leave the server. Every response stays `pending_physician_review`.
+
+### Curated Medical Knowledge Base
+- Versioned under `knowledge_base/medical_kb/` (`v1.0.0`, **`74` verified documents / `211` chunks**).
+- Sources strictly limited to **U.S. Government Public Domain** (NLM MedlinePlus Health Topics API — excluding copyrighted A.D.A.M. `/ency/` pages) and **Europe PMC Open-Access peer-reviewed abstracts** (`CC BY` / `CC0` / `CC BY-SA` only).
+- Reproducible curation & indexing commands (keeps HuggingFace cache under `data/rag_cache/hf` on `D:`):
+```powershell
+# Optional dense/reranker dependencies (CPU-compatible with numpy==1.26.4 & torch==2.5.1+cpu)
+apps\api\.venv\Scripts\python.exe -m pip install --no-cache-dir -r apps\api\requirements-rag.txt
+
+# Curate verified docs (only needed to refresh KB)
+apps\api\.venv\Scripts\python.exe scripts\curate_medical_kb.py
+
+# Build or incrementally update persistent BM25 + FAISS indexes
+apps\api\.venv\Scripts\python.exe scripts\build_rag_index.py
+# Swap embedding model cleanly (e.g., biomedical evaluation):
+apps\api\.venv\Scripts\python.exe scripts\build_rag_index.py --embedding-model NeuML/pubmedbert-base-embeddings
+
+# Run reproducible 4-way retrieval benchmark (BM25 vs Dense vs Hybrid RRF vs Hybrid RRF + Rerank)
+apps\api\.venv\Scripts\python.exe scripts\evaluate_rag.py
+```
+
+### Environment Variables (`apps/api/.env`)
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `MEDIXAI_RAG_ENABLED` | `true` | Master toggle for `/api/v1/explanations/*` |
+| `MEDIXAI_RAG_LLM_PROVIDER` | `groq` | `groq` \| `openai_compatible` \| `gemini` \| `anthropic` \| `none` |
+| `GROQ_API_KEY` | `""` | Free-tier GroqCloud API key (unset → deterministic KB fallback) |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Configurable GroqCloud model |
+| `MEDIXAI_RAG_EMBEDDING_MODEL` | `BAAI/bge-small-en-v1.5` | Interchangeable SentenceTransformers embedding model |
+| `MEDIXAI_RAG_RERANKER_MODEL` | `BAAI/bge-reranker-base` | Cross-encoder reranker model |
+| `MEDIXAI_RAG_ENABLE_DENSE` | `true` | Toggle FAISS dense retrieval |
+| `MEDIXAI_RAG_ENABLE_RERANKER` | `false` | Optional cross-encoder reranking (off by default per measured benchmark; set `true` to evaluate biomedical cross-encoders) |
+| `MEDIXAI_RAG_MAX_PROMPT_TOKENS` | `3200` | Conservative prompt budget for single-call generation |
+| `MEDIXAI_RAG_MAX_COMPLETION_TOKENS` | `1200` | Output completion budget |
+| `MEDIXAI_RAG_MAX_RETRIES` | `2` | Bounded retry count on HTTP 429 / 5xx |
+| `MEDIXAI_RAG_SYNTHETIC_DEMO_ONLY` | `true` | Enforces synthetic/academic demo restriction notice |
+| `MEDIXAI_RAG_ALLOW_EXTERNAL_LLM_IN_PROD` | `false` | Safety gate blocking outbound LLM calls when `environment=production` |
+
+### Measured 4-Way Retrieval Benchmark (`v1.0.0`, 25 curated queries, CPU)
+
+Source: [knowledge_base/evaluation/latest_benchmark.json](knowledge_base/evaluation/latest_benchmark.json) (queries in [eval_queries.json](knowledge_base/evaluation/eval_queries.json), embedding `BAAI/bge-small-en-v1.5`, reranker `BAAI/bge-reranker-base`).
+
+| Retrieval Mode | Recall@3 | Recall@5 | Precision@3 | Precision@5 | MRR | nDCG@5 | Median Latency (ms) | Mean Latency (ms) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bm25` | 0.7200 | 0.8067 | 0.5733 | 0.3840 | 0.9133 | 0.8098 | 1.4 | 1.4 |
+| `dense` | 0.7067 | 0.8333 | 0.5600 | 0.4000 | 0.9267 | 0.8197 | 37.2 | 39.0 |
+| **`hybrid_rrf`** | **0.7667** | 0.8267 | **0.6133** | **0.4000** | **1.0000** | **0.8624** | **31.5** | **32.0** |
+| `hybrid_rrf_rerank` | 0.6467 | 0.7933 | 0.5200 | 0.3840 | 0.8147 | 0.7557 | 11739.4 | 12899.4 |
+
+- **Why `MEDIXAI_RAG_ENABLE_RERANKER` defaults to `false`:** On our medical KB, `hybrid_rrf` reached `MRR = 1.0000` and `nDCG@5 = 0.8624` in **`31.5 ms`** on CPU, whereas the zero-shot general-domain `BAAI/bge-reranker-base` lowered ranking metrics and added `~11.7 s` CPU latency. The cross-encoder stage remains wired and configurable so biomedical cross-encoders can be benchmarked cleanly.
+- **Generation validation (8 queries, deterministic KB mode):** `mean_citation_accuracy = 1.0000`, `mean_unsupported_claim_rate = 0.0000`, `mean_lexical_faithfulness_proxy = 0.9927` *(automated lexical grounding proxy — not a substitute for human physician evaluation)*.
+
+> **Windows pytest note:** When running tests that import `faiss` alongside `torch`/`matplotlib`, pass `-p no:faulthandler` (`pytest -p no:faulthandler`) to avoid pytest's Windows handle-capture conflict with `swigfaiss`.
+
+---
+
 ## Key API Endpoints (`/api/v1`)
 
 | Method | Endpoint | Purpose |
@@ -314,6 +386,7 @@ apps\api\.venv\Scripts\python scripts\generate_openapi.py
 | `GET`, `POST` | `/specialties/cardiology/reviews` | Save/list clinician reconciliation resolutions (`pending`) |
 | `POST` | `/specialties/osteology/predict-image`, `/specialties/osteology/feedback` | Limb and joint X-ray predictions and clinician feedback |
 | `POST` | `/specialties/pulmonology/predict-image`, `/feedback` | Pulmonology CXR research demo & feedback |
+| `GET`, `POST` | `/explanations/status`, `/explanations/generate`, `/explanations/assessments/{id}`, `/explanations/retrieve` | Shared Hybrid RAG Clinical Explanation Engine (GroqCloud + fallback, department-isolated) |
 | `GET`, `POST`, `PUT`, `DELETE` | `/admin/*` | Zero-PII review verification, training queue, doctor/assistant & patient management |
 
 See the [exported schema](contracts/openapi.json) and compare it with the running API at `http://localhost:8000/docs`.

@@ -1,0 +1,27 @@
+{
+  "doc_id": "mlp_pituitary_tumors",
+  "kb_version": "1.0.0",
+  "title": "Pituitary Tumors",
+  "alt_titles": [
+    "Prolactinoma"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/pituitarytumors.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "neurology",
+  "condition_tags": [
+    "pituitary_adenoma",
+    "brain_tumor"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "Your pituitary gland is a pea-sized gland at the base of your brain. The pituitary is the \"master control gland\" - it makes hormones that affect growth and the functions of other glands in the body.\n\nPituitary tumors are common, but often they don't cause health problems. Most people with pituitary tumors never even know they have them. The most common type of pituitary tumor produces hormones and disrupts the balance of hormones in your body. This can cause endocrine diseases such as Cushing syndrome and hyperthyroidism.\n\nSymptoms of pituitary tumors include:\n\n- Headaches \n- Vision problems\n- Nausea and vomiting\n- Problems caused by the production of too many hormones\n Pituitary tumors are usually curable. Treatment is often surgery to remove the tumor. Other options include medicines, radiation therapy, and chemotherapy."
+    }
+  ],
+  "content_sha256": "0b59200d9aec59a005c03088967b4173d7ef1aa40e8d4b5612f23e93e0dae413",
+  "retrieved_at": "2026-12-30T03:50:29.188848+00:00"
+}

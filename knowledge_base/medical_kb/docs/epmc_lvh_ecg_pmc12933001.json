@@ -1,0 +1,30 @@
+{
+  "doc_id": "epmc_lvh_ecg_pmc12933001",
+  "kb_version": "1.0.0",
+  "title": "Deep learning to predict left ventricular hypertrophy from the electrocardiogram.",
+  "alt_titles": [],
+  "source_org": "Europace : European pacing, arrhythmias, and cardiac electrophysiology : journal of the working groups on cardiac pacing, arrhythmias, and cardiac cellular electrophysiology of the European Society of Cardiology",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12933001/",
+  "license": "CC BY",
+  "publication_date": "2026-02-01",
+  "pmcid": "PMC12933001",
+  "pmid": "41589068",
+  "doi": "10.1093/europace/euag015",
+  "authors": "Naderi H, Kaplan T, van Duijvenboden S, Pujadas ER, Aung N, Anwar A Chahal C, Lekadir K, Chamling B, Dörr M, Markus MRP, Petersen SE, Ramírez J, Munroe PB.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "LVH",
+    "HYP",
+    "hypertrophy"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Aims\nLeft ventricular hypertrophy (LVH) is a strong predictor of cardiovascular disease. We previously compared supervised machine learning techniques to classify cardiac magnetic resonance (CMR)-derived LVH using electrocardiogram (ECG) and clinical variables in 37 534 UK Biobank participants, obtaining an area under the receiving operating curve (AUROC) of 0.85, but with limited specificity and requiring external validation. In this study, we develop a deep learning (DL) model to improve classification with external evaluation in the Study of Health in Pomerania (SHIP).\n\n### Methods and results\nWe analysed 12-lead ECGs of 48 835 participants from the UK Biobank imaging study. The dataset was split into a training set (70%), validation set (15%), and test set (15%) for performance evaluation. The model architecture was a fully convolutional network, for which the input was the participants' median ECG and clinical variables and the predicted indexed left ventricular mass (iLVM) as the output. A subsequent logistic regression model was used to recalibrate iLVM predictions. In UK Biobank, 717 (1.5%) participants had CMR-derived LVH and the AUROC for the DL model was 0.97. The ECG components most predictive of LVH were the QRS complex and ventricular rate. The DL model outperformed our supervised algorithms, previous DL modelling efforts and clinical ECG benchmarks. There was modest generalizability of the DL model to 1423 participants in SHIP (AUROC 0.78), with differences in clinical profile, ECG acquisition, and CMR labelling as important factors.\n\n### Conclusion\nOur findings support the feasibility of scalable DL-based screening tools for the prediction of LVH from the ECG, whilst highlighting the need for model development using larger datasets with greater diversity to ensure generalizability."
+    }
+  ],
+  "content_sha256": "0c1939b3399c6c84f804ae566ab9d5ce19bf5a36a0932c568a00c511f740b55e",
+  "retrieved_at": "2026-12-30T03:50:36.577866+00:00"
+}

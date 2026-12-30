@@ -1,0 +1,16 @@
+# Optional dense semantic retrieval & cross-encoder reranking dependencies for Hybrid RAG.
+# Compatible with Python 3.12 and numpy==1.26.4 / torch==2.5.1+cpu.
+#
+# Local CPU install (keep C: free by using --no-cache-dir):
+#   pip install --no-cache-dir -r apps/api/requirements-rag.txt
+#
+# Resource-constrained deployments (e.g., 512 MB RAM) may skip this file and run
+# BM25 sparse retrieval + deterministic grounded fallback via requirements.txt only.
+
+rank-bm25==0.2.2
+faiss-cpu>=1.9.0,<2.0.0
+sentence-transformers>=3.3.0,<4.0.0
+transformers>=4.46.0,<5.0.0
+huggingface-hub>=0.26.0,<1.0.0
+httpx>=0.27.0,<1.0.0
+groq>=0.18.0,<2.0.0

@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_knee_oa_kl_pmc13898181",
+  "kb_version": "1.0.0",
+  "title": "Sex differences in clinical and MRI findings in early-stage knee osteoarthritis (Kellgren-Lawrence grade 1): a cross-sectional study.",
+  "alt_titles": [],
+  "source_org": "BMC musculoskeletal disorders",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13898181/",
+  "license": "CC BY",
+  "publication_date": "2026-10-02",
+  "pmcid": "PMC13898181",
+  "pmid": "43235174",
+  "doi": "10.1186/s12891-026-10459-y",
+  "authors": "Vicente-Mampel J, Ferrer-Torregrosa J, Gonzalez-Tevar D, Vera-Ivars P, Barrios C, Jaenada-Carrilero E, Blanco-Gimenez P, Baraja-Vegas L.",
+  "specialty": "osteology",
+  "condition_tags": [
+    "knee_oa",
+    "osteoarthritis"
+  ],
+  "modality": "bone_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Background\nPatellofemoral osteoarthritis (PFOA) is a common source of anterior knee pain and may present sex-related differences in symptom severity and disability, particularly during the early stages of the disease. However, the interaction between psychosocial factors, pain perception, disability, and cartilage composition assessed through T2 mapping magnetic resonance imaging (MRI) remains poorly understood in early-stage PFOA.\n\n### Methods\nA cross-sectional analytical study was conducted in 57 participants diagnosed with early-stage PFOA (Kellgren-Lawrence grade 1), including 35 men and 22 women. Pain perception was assessed using the Visual Analog Scale (VAS), disability through the Western Ontario and McMaster Universities Arthritis Index (WOMAC), and fear of movement using the Tampa Scale for Kinesiophobia (TSK-11). Patellar cartilage composition was evaluated using 3T MRI T2 mapping. Pearson correlation analyses and multiple linear regression models with bootstrap resampling (5,000 samples) were performed to identify predictors of pain and disability.\n\n### Results\nFear of movement showed a significant positive association with both pain perception and disability. The pain perception regression model explained 81.4% of the variance (adjusted R 2  = 0.807, p  2  = 0.842, p   0.94) and revealed only minor sex-related differences.\n\n### Conclusions\nWomen with early-stage PFOA presented greater disability than men, despite the absence of significant sex differences in pain perception. Fear of movement was consistently associated with both pain and disability, suggesting that psychosocial factors may play a more relevant role in symptom severity than structural cartilage alterations detected by exploratory T2 mapping MRI at this early stage. These findings support the implementation of multidimensional and individualized assessment strategies in early-stage PFOA management."
+    }
+  ],
+  "content_sha256": "1fb211e8af5c8881f072c065e121f8d7001ff814023dce1255a0b57f45274a6c",
+  "retrieved_at": "2026-12-30T03:50:46.614600+00:00"
+}

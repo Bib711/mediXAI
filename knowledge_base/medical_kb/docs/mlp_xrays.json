@@ -1,0 +1,34 @@
+{
+  "doc_id": "mlp_xrays",
+  "kb_version": "1.0.0",
+  "title": "X-Rays",
+  "alt_titles": [
+    "Radiography",
+    "Roentgen Rays"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/xrays.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "osteology",
+  "condition_tags": [
+    "fracture",
+    "knee_oa",
+    "bone_tumor",
+    "xray"
+  ],
+  "modality": "bone_xray",
+  "sections": [
+    {
+      "heading": "What is an x-ray?\n X-rays are a painless medical imaging test. They send a small amount of radiation through your body to create pictures of bones and organs.",
+      "text": "X-rays are a type of electromagnetic radiation. They create images in shades of black, white, and gray because different tissues absorb radiation differently. Bones absorb the most radiation and appear white. Fat and other soft tissues absorb less and appear gray. Air absorbs the least radiation, so areas like the lungs appear black.\n\nThe image is recorded on film or sent to a computer. Health care providers use x-rays to find health problems and to check how well certain treatments are working."
+    },
+    {
+      "heading": "How do you prepare for an x-ray?\n In most cases, little or no preparation is needed. You may be asked to wear a lead apron to protect certain parts of your body. You may also be asked to remove jewelry or other items that could affect the image.",
+      "text": "The amount of radiation from an x-ray is small. For example, the radiation from a chest x-ray is about the same as the natural radiation you are exposed to from the environment over about 10 days.\n\nAlways tell your provider if you are pregnant or think you may be pregnant."
+    }
+  ],
+  "content_sha256": "13ca15da0397355ab79e9fb8a0e3e0582728dd5a9aae4f8c21d04fd45fae05d5",
+  "retrieved_at": "2026-12-30T03:50:28.249307+00:00"
+}

@@ -8,6 +8,7 @@ import { ErrorState } from "../components/common/ErrorState";
 import { PredictionResultCard } from "../components/prediction/PredictionResultCard";
 import { ExplanationView } from "../components/prediction/ExplanationView";
 import { FeedbackForm } from "../components/prediction/FeedbackForm";
+import { ClinicalExplanationPanel } from "../components/explanation/ClinicalExplanationPanel";
 import { normalizeUnitProbability } from "../lib/utils";
 import type { PredictionData } from "../api/types";
 
@@ -153,6 +154,17 @@ export function PredictionResultsPage() {
       />
 
       <ExplanationView explanation={assessment.explanation} />
+
+      <ClinicalExplanationPanel
+        assessmentId={assessment.assessment_id}
+        resetKey={assessment.assessment_id}
+        autoLoad
+        reviewStatusLabel={
+          assessment.feedback
+            ? `Clinician Review: ${assessment.feedback.review_status}`
+            : "Pending Physician Review"
+        }
+      />
 
       <div className={assessment.feedback ? "print:break-inside-avoid" : "no-print"}>
         <FeedbackForm

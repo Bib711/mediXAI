@@ -1,0 +1,32 @@
+{
+  "doc_id": "epmc_cad_exercise_ecg_pmc13006592",
+  "kb_version": "1.0.0",
+  "title": "Role of Valsalva maneuver electrocardiography in the diagnosis of coronary artery disease in senior adults: a prospective cross-sectional study.",
+  "alt_titles": [],
+  "source_org": "Frontiers in cardiovascular medicine",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13006592/",
+  "license": "CC BY",
+  "publication_date": "2026-03-09",
+  "pmcid": "PMC13006592",
+  "pmid": "41878491",
+  "doi": "10.3389/fcvm.2026.1767251",
+  "authors": "Zhan Y, Zhou L, Lu C, Zhang L, Wang Z, Guan F.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "coronary_artery_disease",
+    "heart_disease",
+    "oldpeak",
+    "exang",
+    "thalach"
+  ],
+  "modality": "clinical",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Background\nCoronary artery disease (CAD) is the leading cause of death worldwide. The exercise treadmill test (ETT) is widely used for CAD diagnosis but unsuitable for patients who are elderly, frail, or have mobility issues. This study examined whether electrocardiogram monitoring during the Valsalva maneuver, known as Valsalva maneuver electrocardiography (VM-ECG), is a potential screening instrument for CAD in these patients.\n\n### Methods\nThis prospective cross-sectional study enrolled 106 elderly patients aged 60-75 years. All participants underwent the ETT, VM-ECG, and coronary imaging (invasive coronary angiography or computed tomography coronary angiography). Diagnostic performance metrics, including sensitivity, specificity, and accuracy, were calculated for VM-ECG. Adverse reactions during ETT and VM-ECG were recorded and compared. Patients were categorized into negative, equivocal, and positive groups based on VM-ECG results. Sequential logistic regression analysis was performed to identify factors that independently influenced VM-ECG outcomes.\n\n### Results\nVM-ECG demonstrated a maximum sensitivity of 71.4%, specificity of 76.5%, and accuracy of 73.9% for CAD diagnosis. The incidence of adverse reactions was significantly lower during VM-ECG than the ETT (2.8% vs. 20.8%, P   P  = 0.002) as factor independently influencing VM-ECG outcomes.\n\n### Conclusions\nThe VM-ECG exhibits potential as a screening tool for CAD in elderly populations, comparable to the ETT. The observation that the maximum heart rate during the expiratory phase correlates with an increased positivity rate on VM-ECG indicates its potential utility as a critical diagnostic parameter. Further research is necessary to substantiate its long-term diagnostic accuracy, cost-effectiveness, and applicability in real-world settings."
+    }
+  ],
+  "content_sha256": "96712c3649b44bbe2ec10dda3654c9a0fa09178bac8a1d08cec789ada87eb4fd",
+  "retrieved_at": "2026-12-30T03:50:39.754031+00:00"
+}

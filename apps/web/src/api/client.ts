@@ -319,6 +319,42 @@ export async function generateReport(
   return data;
 }
 
+// ── Hybrid RAG Clinical Explanations ────────────────
+export async function getExplanationEngineStatus(): Promise<
+  ApiResponse<import("./types").ExplanationEngineStatus>
+> {
+  const { data } = await api.get<ApiResponse<import("./types").ExplanationEngineStatus>>(
+    "/explanations/status"
+  );
+  return data;
+}
+
+export async function generateClinicalExplanation(
+  body: import("./types").ClinicalExplanationRequest
+): Promise<ApiResponse<import("./types").ClinicalExplanationData>> {
+  const { data } = await api.post<ApiResponse<import("./types").ClinicalExplanationData>>(
+    "/explanations/generate",
+    body,
+    { timeout: 60_000 }
+  );
+  return data;
+}
+
+export async function generateAssessmentExplanation(
+  assessmentId: string,
+  forceRefresh = false
+): Promise<ApiResponse<import("./types").ClinicalExplanationData>> {
+  const { data } = await api.post<ApiResponse<import("./types").ClinicalExplanationData>>(
+    `/explanations/assessments/${encodeURIComponent(assessmentId)}`,
+    null,
+    {
+      params: forceRefresh ? { force_refresh: true } : undefined,
+      timeout: 60_000,
+    }
+  );
+  return data;
+}
+
 // ── Document Intelligence ─────────────────────────────────────────
 export async function getDocumentProfile(
   specialty: string

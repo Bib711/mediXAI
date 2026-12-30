@@ -1,0 +1,30 @@
+{
+  "doc_id": "epmc_sinus_tachy_brady_pmc13913065",
+  "kb_version": "1.0.0",
+  "title": "Alleviating sinus bradycardia through allele-specific suppression of variant HCN4 .",
+  "alt_titles": [],
+  "source_org": "Frontiers in pharmacology",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13913065/",
+  "license": "CC BY",
+  "publication_date": "2026-12-11",
+  "pmcid": "PMC13913065",
+  "pmid": "43248026",
+  "doi": "10.3389/fphar.2026.1942484",
+  "authors": "Wilders R.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "STACH",
+    "SBRAD",
+    "arrhythmia"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Introduction\nThe hyperpolarization-activated cyclic nucleotide-gated channel 4 (HCN4) protein is the pore-forming α-subunit of the tetrameric ion channels that are expressed in the cell membrane of the cardiac sinus node pacemaker cells and carry the hyperpolarization-activated \"funny current,\" I f . Heterozygous loss-of-function variants in the HCN4-encoding HCN4 gene can result in potentially pathogenic familial sinus bradycardia that is categorized as sick sinus syndrome type 2. The aim of the present in silico study was to determine the extent to which allele-specific suppression (\"silencing\") of the variant HCN4 allele could alleviate the bradycardic effects of dominant-negative variants in HCN4 .\n\n### Methods\nThe effects of varying degrees of silencing the variant HCN4 allele were assessed using the comprehensive Fabbri-Severi model of the electrical activity of a single human sinus node pacemaker cell. The three representative loss-of-function HCN4 variants used in the study were R375C (p.Arg375Cys), A414G (p.Ala414GLy), and Y481H (p.Tyr481His). Available in vitro data on the effects of each of these variants on I f were incorporated into the Fabbri-Severi model, thus creating a model for each individual HCN4 variant.\n\n### Results\nThe single-cell computer simulations demonstrate that silencing the variant allele can substantially, though only partially, counteract the bradycardic effects of the three HCN4 variants on I f . Hence, allele-specific inhibition of the variant HCN4 allele per se is not sufficient to fully treat the bradycardic effects of the associated HCN4 variants. However, the computer simulations also show that the bradycardic effects can be further reduced if the silencing is accompanied by a replacement gene therapy, thus creating a \"suppression-and-replacement\" (\"SupRep\") gene therapy. Suppression per se incompletely restores the pacemaking rate, whereas an idealized 100% SupRep can fully restore it.\n\n### Conclusion\nSilencing the variant HCN4 allele per se is not sufficient to fully counteract the bradycardic effects of each of the three simulated dominant-negative missense variants. A larger effect can be achieved with the simulated SupRep gene therapy, at the potential risk that this therapy results in sinus tachycardia upon SupRep overexpression. These findings suggest that, in order to alleviate the bradycardic effects of dominant-negative HCN4 variants, SupRep may represent a more effective therapeutic strategy than allele-specific suppression per se ."
+    }
+  ],
+  "content_sha256": "18cc2669cae6d6e6111b9974d74c17c09ee0fee6504b1e0ebf18fd69d3dab019",
+  "retrieved_at": "2026-12-30T03:50:38.985914+00:00"
+}

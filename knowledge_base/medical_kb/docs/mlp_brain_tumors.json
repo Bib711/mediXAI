@@ -1,0 +1,31 @@
+{
+  "doc_id": "mlp_brain_tumors",
+  "kb_version": "1.0.0",
+  "title": "Brain Tumors",
+  "alt_titles": [
+    "Brain Cancer",
+    "Glioma",
+    "Meningioma"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/braintumors.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "neurology",
+  "condition_tags": [
+    "brain_tumor",
+    "glioma",
+    "meningioma",
+    "pituitary_adenoma"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "A brain tumor is a growth of abnormal cells in the tissues of the brain. Brain tumors can be benign, with no cancer cells, or malignant, with cancer cells that grow quickly. Some are primary brain tumors , which start in the brain. Others are metastatic, and they start somewhere else in the body and move to the brain.\n\nBrain tumors can cause many symptoms. Some of the most common are:\n\n- Headaches, often in the morning \n- Nausea and vomiting\n- Changes in your ability to talk, hear, or see\n- Problems with balance or walking\n- Problems with thinking or memory \n- Feeling weak or sleepy\n- Changes in your mood or behavior\n- Seizures\n Doctors diagnose brain tumors by doing a neurologic exam and tests including an MRI, CT scan, and biopsy. Treatment options include watchful waiting, surgery, radiation therapy, chemotherapy, and targeted therapy. Targeted therapy uses drugs or other substances that attack cancer cells with less harm to normal cells. Many people get a combination of treatments.\n\nNIH: National Cancer Institute"
+    }
+  ],
+  "content_sha256": "096dbe34dd2f32f91bc91e68c16d984e9fc64e02ffee2d378c078cbe777631d4",
+  "retrieved_at": "2026-12-30T03:50:28.725682+00:00"
+}

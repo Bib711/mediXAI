@@ -1,0 +1,33 @@
+{
+  "doc_id": "mlp_lung_diseases",
+  "kb_version": "1.0.0",
+  "title": "Interstitial Lung Diseases",
+  "alt_titles": [
+    "Coal Miner's Lung",
+    "Farmer's Lung",
+    "Interstitial Pneumonitis",
+    "Pneumoconiosis"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/interstitiallungdiseases.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "infiltration",
+    "consolidation",
+    "lung_nodule",
+    "lung_mass",
+    "pulmonary_fibrosis"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "Interstitial lung disease is the name for a large group of diseases that inflame or scar the lungs. The inflammation and scarring make it hard to get enough oxygen. The scarring is called pulmonary fibrosis.\n\nBreathing in dust or other particles in the air is responsible for some types of interstitial lung diseases . Specific types include:\n\n- Black lung disease among coal miners, from inhaling coal dust\n- Farmer's lung, from inhaling farm dust\n- Asbestosis, from inhaling asbestos fibers\n- Siderosis, from inhaling iron from mines or welding fumes\n- Silicosis, from inhaling silica dust\n Other causes include autoimmune diseases or occupational exposures to molds, gases, or fumes. Some types of interstitial lung disease have no known cause.\n\nTreatment depends on the type of exposure and the stage of the disease . It may involve medicines, oxygen therapy, or a lung transplant in severe cases."
+    }
+  ],
+  "content_sha256": "d6b6bbfba81da76b6988c8cd00782597392743580df904dab802de9e4293f56b",
+  "retrieved_at": "2026-12-30T03:50:22.733753+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_cxr_pleural_thickening_effusion_pmc13689961",
+  "kb_version": "1.0.0",
+  "title": "Diagnostic Tools Used for Tuberculous Pleural Effusion and Their Association With Treatment Outcomes.",
+  "alt_titles": [],
+  "source_org": "Cureus",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13689961/",
+  "license": "CC BY",
+  "publication_date": "2026-10-22",
+  "pmcid": "PMC13689961",
+  "pmid": "42924243",
+  "doi": "10.7759/cureus.118376",
+  "authors": "Mohammed A, Awouda EA, Elbadri A, Abuelgasim A.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "pleural_thickening",
+    "pleural_effusion"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Background Tuberculous pleural effusion (TPE) is difficult to confirm because pleural disease is often paucibacillary. Pleural-fluid biomarkers, culture, molecular assays, and pleural biopsy can improve diagnostic certainty, but their availability varies substantially in resource-limited settings. Objective To describe the diagnostic investigations used for suspected TPE at AlShaab and Abu Anjaa Teaching Hospitals in Khartoum, Sudan, from February to July 2017, and assess their association with treatment outcomes. Methodology This retrospective cohort study included 69 patients with a clinician-recorded diagnosis of TPE at two teaching hospitals in Khartoum, Sudan, from February to July 2017. The first author collected demographic, clinical, investigation, treatment, and outcome data from patient records using a standardized data-collection checklist. Investigations were classified according to whether a test and result were documented. Associations with outcome were assessed using Fisher's exact test and odds ratios (ORs) with 95% confidence intervals (CIs). Results Chest radiography was performed in 67/69 patients (97.1%). Pleural-fluid adenosine deaminase (ADA) was recorded in 1/69 (1.4%), culture in 6/69 (8.7%), polymerase chain reaction (PCR) in 4/69 (5.8%), and pleural biopsy in 7/69 (10.1%). GeneXpert MTB/RIF (Cepheid, Sunnyvale, CA) and pleural-fluid interferon-gamma testing were not performed. HIV testing was not documented in 50/69 patients (72.5%). Thirteen patients (18.8%) received antituberculous treatment without pleural-fluid or tissue testing. Five (38.5%) had a favorable outcome, and eight (61.5%) had an unfavorable outcome, including four subsequently diagnosed with malignant effusion and one death. Among 56 patients who underwent at least one pleural-fluid or tissue test, 39 (69.6%) had a favorable outcome. Any diagnostic testing was associated with higher odds of favorable outcome (OR 3.67, 95% CI 1.05-12.87; Fisher's exact P = 0.054), although the association did not cross the conventional statistical-significance threshold. Conclusions Confirmatory testing for suspected TPE was used inconsistently, while several clinically useful tests were rarely or never available. Patients treated without pleural-fluid or tissue testing had more unfavorable outcomes, including missed malignant effusion. The findings support a pragmatic minimum diagnostic bundle before prolonged empiric treatment, while recognizing that this observational study cannot establish that testing caused better outcomes."
+    }
+  ],
+  "content_sha256": "9d653bec2c7cdc1726b86f280cbdbbf71709c0a551639e8306a6797ce6bc58c0",
+  "retrieved_at": "2026-12-30T03:50:44.033141+00:00"
+}

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
-  Activity,
   ArrowRight,
   CheckCircle2,
   FileCheck2,
@@ -50,6 +49,8 @@ import {
 import { PredictionResultCard } from "../components/prediction/PredictionResultCard";
 import { ExplanationView } from "../components/prediction/ExplanationView";
 import { FeedbackForm } from "../components/prediction/FeedbackForm";
+import { ClinicalExplanationPanel } from "../components/explanation/ClinicalExplanationPanel";
+import { buildCardiologyClinicalRagRequest } from "../components/explanation/requestBuilders";
 import {
   PulmonologyUploadPanel,
   type PreloadedPulmonologyIntakeFile,
@@ -1405,6 +1406,22 @@ export function PredictionWorkspacePage() {
 
               <ExplanationView explanation={latestResult.data.explanation} />
 
+              <ClinicalExplanationPanel
+                request={
+                  selectedSpecialty === "cardiology"
+                    ? buildCardiologyClinicalRagRequest({
+                        assessmentId: latestResult.data.assessment_id,
+                        prediction: latestResult.data.prediction,
+                        explanation: latestResult.data.explanation,
+                        modelVersion: latestResult.data.model_version,
+                        inputSummary: latestResult.data.input_summary,
+                      })
+                    : null
+                }
+                assessmentId={latestResult.data.assessment_id}
+                resetKey={latestResult.data.assessment_id}
+              />
+
               <FeedbackForm assessmentId={latestResult.data.assessment_id} />
             </div>
           )}
@@ -1429,40 +1446,6 @@ export function PredictionWorkspacePage() {
       )}
       </div>
       )}
-
-      {/* Subtle footer status row */}
-      {isCardiology && cardiologyTab === "ecg" && ecgMetadata ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground pt-2 border-t border-border">
-          <span className="inline-flex items-center gap-1.5">
-            <Activity size={12} className="text-amber-500" />
-            Model: {ecgMetadata.model_type ?? "ResNet1D18"} v{ecgMetadata.model_version} ·{" "}
-            {ecgMetadata.ordered_labels.length} ECG labels (research_only)
-          </span>
-          <span>
-            Dataset: {ecgMetadata.dataset_name ?? "PTB-XL v1.0.3"} (
-            {ecgMetadata.dataset_size ?? 21799} records)
-          </span>
-        </div>
-      ) : metadata ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground pt-2 border-t border-border">
-          <span className="inline-flex items-center gap-1.5">
-            <Activity size={12} className="text-accent-500" />
-            Model: {metadata.model_type}{" "}
-            {/^\d/.test(metadata.model_version)
-              ? `v${metadata.model_version}`
-              : metadata.model_version}{" "}
-            ·{" "}
-            {isPulmonology
-              ? `${selectedSpecInfo?.research_labels?.length ?? 14} findings`
-              : schema
-              ? `${Object.keys(schema.properties ?? {}).length} schema features`
-              : metadata.xai_method.toUpperCase()}
-          </span>
-          <span>
-            Dataset: {metadata.dataset_name} ({metadata.dataset_size} records)
-          </span>
-        </div>
-      ) : null}
     </div>
   );
 }

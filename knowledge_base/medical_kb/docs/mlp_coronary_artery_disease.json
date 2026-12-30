@@ -1,0 +1,62 @@
+{
+  "doc_id": "mlp_coronary_artery_disease",
+  "kb_version": "1.0.0",
+  "title": "Coronary Artery Disease",
+  "alt_titles": [
+    "Arteriosclerosis, Coronary",
+    "Atherosclerosis, Coronary",
+    "CAD",
+    "Coronary Arteriosclerosis",
+    "Coronary Atherosclerosis",
+    "Coronary heart disease"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/coronaryarterydisease.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "coronary_artery_disease",
+    "heart_disease",
+    "cad",
+    "ischemia"
+  ],
+  "modality": "clinical",
+  "sections": [
+    {
+      "heading": "What is coronary artery disease?\n Coronary artery disease (CAD) is the most common type of heart disease in the United States and a leading cause of death for both men and women.",
+      "text": "CAD affects the coronary arteries, which are the blood vessels that carry blood and oxygen to your heart muscle. When these arteries are damaged or diseased, your heart does not get the blood it needs."
+    },
+    {
+      "heading": "What causes coronary artery disease?\n CAD develops slowly over time when plaque builds up inside your coronary arteries. Plaque is a waxy, sticky substance made of fat, cholesterol, calcium, and other materials found in your blood. This buildup is called atherosclerosis.",
+      "text": "As plaque grows, it narrows the arteries and reduces blood flow to your heart muscle. Over time, this can partly or fully block the flow of blood and oxygen your heart needs to work properly."
+    },
+    {
+      "heading": "Who is more likely to have coronary artery disease?\n You may be more likely to develop CAD if you:",
+      "text": "- Eat a diet high in saturated fat\n- Smoke or use tobacco products\n- Are not physically active\n- Are overweight or have obesity\n- Have high blood pressure, high cholesterol, or high blood glucose (diabetes)\n- Have a family history of heart disease , especially in a parent or sibling who had it before age 50\n- Are getting older, especially men, who tend to develop CAD earlier in life than women\n Your health care provider may use a risk calculator to estimate your chance of having a heart attack or stroke in the next 10 years. Talk with your provider about your personal risk."
+    },
+    {
+      "heading": "What are symptoms of coronary artery disease?\n Symptoms of CAD vary from person to person. Some people have no symptoms at all. Others do not know they have CAD until they have a heart attack or their heart suddenly stops beating (cardiac arrest).",
+      "text": "When symptoms do occur, they may include:\n\n- Chest pain, pressure, tightness, or discomfort that may spread to your neck, jaw, shoulder, or arm\n- Shortness of breath\n- Feeling unusually fatigued\n These symptoms may start or get worse when you are active or under stress and may go away with rest. They can also get worse over time as plaque continues to build up.\n\nGet emergency help right away if you have chest pain or discomfort that does not go away or happens while you are resting. This may be a sign of a heart attack. Call 911."
+    },
+    {
+      "heading": "What other problems does coronary artery disease cause?\n Over time, reduced blood flow from CAD can lead to serious heart problems, including:",
+      "text": "- Angina, which is chest pain or discomfort caused by reduced blood flow to your heart\n- Heart attack, which occurs when a blood clot suddenly blocks blood flow to part of your heart, causing permanent damage to your heart muscle\n- Heart failure, which occurs when your heart can't pump enough blood to meet your body's needs\n- Arrhythmia, which is a problem with the rate or rhythm of your heartbeat"
+    },
+    {
+      "heading": "How is coronary artery disease diagnosed?\n To find out if you have CAD, your provider may:",
+      "text": "- Ask about your symptoms\n- Ask about your personal and family health history\n- Review your risk factors and lifestyle habits\n- Do a physical exam, including checking your blood pressure\n- Order blood tests, including checking your cholesterol and blood glucose\n- Order heart health tests"
+    },
+    {
+      "heading": "What are the treatments for coronary artery disease?\n If you have CAD, your provider will work with you to create a treatment plan based on which arteries are affected, how much blood flow is blocked, and what other health conditions you have. Treatments may include:",
+      "text": "- Heart-healthy lifestyle changes, such as eating a heart-healthy diet, being more active, and quitting smoking\n- Medicines to lower blood pressure, reduce cholesterol, control blood glucose, or prevent blood clots\n- Procedures or surgery, such as angioplasty or coronary artery bypass grafting (CABG), to open or bypass blocked arteries\n- Cardiac rehabilitation, to improve your quality of life and help prevent future heart problems"
+    },
+    {
+      "heading": "Can coronary artery disease be prevented?\n You may be able to lower your risk of CAD or slow its progress by managing risk factors and making healthy lifestyle choices. Steps that may help include:",
+      "text": "- Choosing heart-healthy foods\n- Being physically active on a regular basis\n- Reaching or maintaining a healthy weight\n- Not smoking and avoiding secondhand smoke\n- Limiting alcohol\n- Managing stress\n- Getting enough good-quality sleep\n NIH: National Heart, Lung, and Blood Institute"
+    }
+  ],
+  "content_sha256": "f1c4f97e4e4d11af92f448dc294290bd56c3cbaaf0bd85b34a0b2420f67d42d7",
+  "retrieved_at": "2026-12-30T03:50:13.665570+00:00"
+}
