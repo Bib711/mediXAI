@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
-  Activity,
   ArrowRight,
   CheckCircle2,
   FileCheck2,
@@ -50,6 +49,8 @@ import {
 import { PredictionResultCard } from "../components/prediction/PredictionResultCard";
 import { ExplanationView } from "../components/prediction/ExplanationView";
 import { FeedbackForm } from "../components/prediction/FeedbackForm";
+import { ClinicalExplanationPanel } from "../components/explanation/ClinicalExplanationPanel";
+import { buildCardiologyClinicalRagRequest } from "../components/explanation/requestBuilders";
 import {
   PulmonologyUploadPanel,
   type PreloadedPulmonologyIntakeFile,
@@ -956,8 +957,8 @@ export function PredictionWorkspacePage() {
             restart the FastAPI server to enable it.
           </EmptyState>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            <div className="xl:col-span-7 space-y-5">
+          <div className="space-y-5">
+            <div className="space-y-5">
               <PatientSelector
                 selectedPatient={selectedPatient}
                 onSelect={setSelectedPatient}
@@ -1002,7 +1003,7 @@ export function PredictionWorkspacePage() {
               />
             </div>
 
-            <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5">
+            <div className="space-y-5">
               <OsteologyResultsPanel
                 result={osteologyResult}
                 modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
@@ -1032,8 +1033,8 @@ export function PredictionWorkspacePage() {
             restart the FastAPI server to enable it.
           </EmptyState>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            <div className="xl:col-span-7 space-y-5">
+          <div className="space-y-5">
+            <div className="space-y-5">
               <PatientSelector
                 selectedPatient={selectedPatient}
                 onSelect={setSelectedPatient}
@@ -1094,7 +1095,7 @@ export function PredictionWorkspacePage() {
               />
             </div>
 
-            <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5">
+            <div className="space-y-5">
               <PulmonologyResultsPanel
                 result={pulmonologyResult}
                 modelVersion={metadata?.model_version ?? selectedSpecInfo?.model_version}
@@ -1192,11 +1193,11 @@ export function PredictionWorkspacePage() {
               )}
             </div>
           ) : (
-        /* 12-Column Split Clinical Workspace */
+        /* Stacked Full-Width Clinical Workspace (results below inputs) */
         <div className="space-y-5">
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Column (7 cols): Patient Intake + Report Intelligence + Dynamic Schema Form */}
-        <div className="xl:col-span-7 space-y-5">
+        <div className="space-y-5">
+        {/* Input Section: Patient Intake + Report Intelligence + Dynamic Schema Form */}
+        <div className="space-y-5">
           <PatientSelector
             selectedPatient={selectedPatient}
             onSelect={setSelectedPatient}
@@ -1309,8 +1310,8 @@ export function PredictionWorkspacePage() {
           </div>
         </div>
 
-        {/* Right Column (5 cols): Sticky Live Result, SHAP Analysis, Report & HITL Review */}
-        <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-5">
+        {/* Results Section (below inputs): Live Result, SHAP Analysis, Report & HITL Review */}
+        <div className="space-y-5">
           {!latestResult ? (
             <div className="surface-card p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-border pb-3.5">
@@ -1328,7 +1329,7 @@ export function PredictionWorkspacePage() {
                   Ready for {specialtyMeta.label} evaluation
                 </h3>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Select or register a patient on the left and submit the clinical parameters to run
+                  Select or register a patient above and submit the clinical parameters to run
                   model inference and compute SHAP feature attributions.
                 </p>
               </div>
@@ -1405,6 +1406,22 @@ export function PredictionWorkspacePage() {
 
               <ExplanationView explanation={latestResult.data.explanation} />
 
+              <ClinicalExplanationPanel
+                request={
+                  selectedSpecialty === "cardiology"
+                    ? buildCardiologyClinicalRagRequest({
+                        assessmentId: latestResult.data.assessment_id,
+                        prediction: latestResult.data.prediction,
+                        explanation: latestResult.data.explanation,
+                        modelVersion: latestResult.data.model_version,
+                        inputSummary: latestResult.data.input_summary,
+                      })
+                    : null
+                }
+                assessmentId={latestResult.data.assessment_id}
+                resetKey={latestResult.data.assessment_id}
+              />
+
               <FeedbackForm assessmentId={latestResult.data.assessment_id} />
             </div>
           )}
@@ -1429,40 +1446,6 @@ export function PredictionWorkspacePage() {
       )}
       </div>
       )}
-
-      {/* Subtle footer status row */}
-      {isCardiology && cardiologyTab === "ecg" && ecgMetadata ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground pt-2 border-t border-border">
-          <span className="inline-flex items-center gap-1.5">
-            <Activity size={12} className="text-amber-500" />
-            Model: {ecgMetadata.model_type ?? "ResNet1D18"} v{ecgMetadata.model_version} ·{" "}
-            {ecgMetadata.ordered_labels.length} ECG labels (research_only)
-          </span>
-          <span>
-            Dataset: {ecgMetadata.dataset_name ?? "PTB-XL v1.0.3"} (
-            {ecgMetadata.dataset_size ?? 21799} records)
-          </span>
-        </div>
-      ) : metadata ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground pt-2 border-t border-border">
-          <span className="inline-flex items-center gap-1.5">
-            <Activity size={12} className="text-accent-500" />
-            Model: {metadata.model_type}{" "}
-            {/^\d/.test(metadata.model_version)
-              ? `v${metadata.model_version}`
-              : metadata.model_version}{" "}
-            ·{" "}
-            {isPulmonology
-              ? `${selectedSpecInfo?.research_labels?.length ?? 14} findings`
-              : schema
-              ? `${Object.keys(schema.properties ?? {}).length} schema features`
-              : metadata.xai_method.toUpperCase()}
-          </span>
-          <span>
-            Dataset: {metadata.dataset_name} ({metadata.dataset_size} records)
-          </span>
-        </div>
-      ) : null}
     </div>
   );
 }

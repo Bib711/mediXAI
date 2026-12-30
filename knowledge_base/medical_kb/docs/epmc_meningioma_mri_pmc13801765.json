@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_meningioma_mri_pmc13801765",
+  "kb_version": "1.0.0",
+  "title": "Precision Transformation of Meningioma Diagnosis and Treatment: Advances in Molecular Pathology and Systemic Therapy.",
+  "alt_titles": [],
+  "source_org": "Current oncology (Toronto, Ont.)",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13801765/",
+  "license": "CC BY",
+  "publication_date": "2026-11-09",
+  "pmcid": "PMC13801765",
+  "pmid": "43082455",
+  "doi": "10.3390/curroncol33110692",
+  "authors": "Chen W, Wu Y, Geng R, Wang Y, Xu Z, Yang Y, Ma W, Wang Y, Zhao Y, Bao X.",
+  "specialty": "neurology",
+  "condition_tags": [
+    "meningioma",
+    "brain_tumor"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Meningiomas are the most common primary intracranial tumors of the central nervous system. They exhibit highly heterogeneous biological behavior that current histological grading cannot reliably predict. Currently, there are no standardized systemic treatment regimens for recurrent or refractory meningiomas; therefore, molecular subtyping is crucial for assessing prognosis and guiding treatment decisions. Key alterations, including NF2 , TERT promoter, CDKN2A/B , AKT1 , and SMO , contribute to the proliferation, invasion, and recurrence of meningiomas. This review summarizes the advances in molecular pathological alterations and clinical studies on systemic therapy for meningiomas. Anti-angiogenic agents, immune checkpoint inhibitors, and inhibitors targeting multiple signaling pathways represent promising directions. Anti-angiogenic therapy has demonstrated disease control, whereas PD-1 inhibitors have shown limited benefit in unstratified populations but may be of value in specific molecular subgroups. Molecularly stratified umbrella and basket trials are advancing precision treatment, and peptide receptor radionuclide therapy provides benefit for patients with specific molecular alterations. Some early trials of targeted therapies and immunotherapies have shown positive signals, but the overall level of evidence remains limited. Future studies should employ more rigorous trial designs and encourage patient participation to clarify the clinical value of each strategy and drive the shift from empirical to molecularly guided treatment."
+    }
+  ],
+  "content_sha256": "8cd611e6f91310ae52a55c6343f3f4a5d1d3a0ccfeadaec81db947c6528ce081",
+  "retrieved_at": "2026-12-30T03:50:50.472495+00:00"
+}

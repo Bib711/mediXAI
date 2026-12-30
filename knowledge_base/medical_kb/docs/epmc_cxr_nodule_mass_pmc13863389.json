@@ -1,0 +1,31 @@
+{
+  "doc_id": "epmc_cxr_nodule_mass_pmc13863389",
+  "kb_version": "1.0.0",
+  "title": "Electromagnetic Bronchoscopy Versus CT for Pulmonary Nodule Localization.",
+  "alt_titles": [],
+  "source_org": "Interdisciplinary cardiovascular and thoracic surgery",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13863389/",
+  "license": "CC BY",
+  "publication_date": "2026-12-01",
+  "pmcid": "PMC13863389",
+  "pmid": "42928610",
+  "doi": "10.1093/icvts/ivag283",
+  "authors": "Csaba M, Megyesfalvi Z, Salamon A, Andi J, Olajos M, Tihanyi H, Kocsis Á, Agócs L, Tárnoki DL, Tárnoki ÁD, Döme B, Rényi-Vámos F, Radeczky P, Ghimessy ÁK.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "lung_nodule",
+    "lung_mass",
+    "nodule",
+    "mass"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Objectives\nElectromagnetic navigational bronchoscopy (NAVIB) and CT-guided transthoracic marking (CTI) are 2 possible methods for preoperative marking. We have conducted a study to determine whether 1 technique performs better in a selected patient population.\n\n### Methods\nIn a single-centre, 1:1 randomized controlled trial we compared NAVIB using indocyanine green and CTI with Technetium-99m during uniportal wedge resections of lung nodules. Primary end-point was the duration of surgery. Secondary end-points included wedge resection time, complication rates, surgical margin, and surgeon satisfaction questionnaires.\n\n### Results\nSixty-three patients were randomized, with 32 assigned to the NAVIB and 31 to the CTI group. Surgeries' duration was similar, with a median of 52.5 min (interquartile range [IQR]: 40-70) for NAVIB and 45 min for CTI (IQR: 30-60; P = .664). The median wedge time for NAVIB was 15.5 min (IQR: 13-20), while for CTI it was 12 min (IQR: 9-15; P = .0007). Grade II or higher complication rates were 9.4% for NAVIB vs 12.9% for CTI; (P = .144) and lesion's distance to staple line was 5.7 mm (CI: 4.2-7.2) vs 7.0 mm (CI: 4.3-9.9), respectively (P = .355). In the questionnaire from 0 (not helpful) to 3 (very helpful), CTI received a median score of 3 (IQR: 3-3), while NAVIB's was 2.5 (IQR: 2-3; P = .045). After Bonferroni correction, questionnaire differences were not significant.\n\n### Conclusions\nThe randomized trial failed to demonstrate a significant difference in overall surgery duration between electromagnetic navigational bronchoscopy and CT-guided transthoracic marking.\n\n### Clinical registration number\nHungarian Medical Research Council (ETT-TUKEB): BMEÜ/2368- 1/2022/EKU (04.10.2022).\n\n### Clinicaltrials.gov (nct number)\nNCT06957600 (26.04.2025)."
+    }
+  ],
+  "content_sha256": "ad269f721840301787119084f1acd0a6d364b2d07d90f475a7f2a411a7e3c7a4",
+  "retrieved_at": "2026-12-30T03:50:42.929283+00:00"
+}

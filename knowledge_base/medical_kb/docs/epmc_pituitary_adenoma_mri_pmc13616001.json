@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_pituitary_adenoma_mri_pmc13616001",
+  "kb_version": "1.0.0",
+  "title": "Functional pituitary adenoma imaging.",
+  "alt_titles": [],
+  "source_org": "Reviews in endocrine & metabolic disorders",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13616001/",
+  "license": "CC BY",
+  "publication_date": "2026-06-17",
+  "pmcid": "PMC13616001",
+  "pmid": "42307852",
+  "doi": "10.1007/s11154-026-10063-4",
+  "authors": "Hesse L, Haberbosch L.",
+  "specialty": "neurology",
+  "condition_tags": [
+    "pituitary_adenoma",
+    "brain_tumor"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "High-resolution pituitary MRI localises most pituitary neuroendocrine tumours (PitNETs), yet clinically important subgroups remain challenging: (i) very small functioning tumours, particularly corticotroph microadenomas, and (ii) post-operative remnants where scar, gland and tumour cannot be reliably separated. Functional imaging, specifically PET has matured into a problem-solving modality when conventional imaging is equivocal, provided it is used selectively and interpreted within a physiology-led framework. This review proposes an MRI-first, tiered imaging strategy and a pragmatic approach to tracer selection from the available armamentarium ([ 11 C]methionine, [ 68  Ga]SSTR ligands, [ 68  Ga]PentixaFor, [ 18 F]FET and [ 18 F]FDG). We emphasise how to optimise PET acquisition and reporting, and how to integrate imaging with endocrine phenotype, treatment history and surgical/radiosurgical planning to maximise clinical impact while safeguarding pituitary function."
+    }
+  ],
+  "content_sha256": "c82df1a83bd9cb939bbccf090cba9a73b1c35215972c7a42fb640dd4a237bf74",
+  "retrieved_at": "2026-12-30T03:50:51.701359+00:00"
+}

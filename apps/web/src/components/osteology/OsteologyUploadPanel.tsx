@@ -43,7 +43,7 @@ const TASK_OPTIONS: Array<{
   {
     id: "fracture",
     title: "Limb Fracture",
-    subtitle: "FracAtlas · Arm & leg radiographs",
+    subtitle: "Arm & leg radiographs",
     badge: "224px · Binary",
   },
   {
@@ -55,7 +55,7 @@ const TASK_OPTIONS: Array<{
   {
     id: "bone_tumor",
     title: "Bone Tumor Screening",
-    subtitle: "BTXRD fine-tuned lesion flagging",
+    subtitle: "Bone lesion flagging",
     badge: "160px · Binary",
   },
   {

@@ -8,6 +8,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { PulmonologyReviewCard } from "./PulmonologyReviewCard";
+import { ClinicalExplanationPanel } from "../explanation/ClinicalExplanationPanel";
+import { buildPulmonologyRagRequest } from "../explanation/requestBuilders";
 import { normalizeUnitProbability } from "../../lib/utils";
 import type {
   PulmonologyFeedbackData,
@@ -98,7 +100,7 @@ export function PulmonologyResultsPanel({
             Ready for chest X-ray analysis
           </h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Upload a JPEG or PNG chest X-ray on the left to compute and rank all {labelCount}{" "}
+            Upload a JPEG or PNG chest X-ray above to compute and rank all {labelCount}{" "}
             calibrated model scores from highest to lowest using DenseNet121.
           </p>
         </div>
@@ -348,6 +350,13 @@ export function PulmonologyResultsPanel({
         )}
 
         {topFinding && (
+          <ClinicalExplanationPanel
+            request={buildPulmonologyRagRequest(data)}
+            resetKey={data.review_id ?? `${data.artifact_hash}-${topFinding.label_id}-${topFinding.calibrated_score.toFixed(4)}`}
+          />
+        )}
+
+        {topFinding && (
           <PulmonologyReviewCard
             key={data.review_id ?? `${data.artifact_hash}-${topFinding.label_id}`}
             prediction={data}
@@ -469,18 +478,6 @@ export function PulmonologyResultsPanel({
               </div>
             );
           })}
-        </div>
-
-        {/* Technical Metadata Footer */}
-        <div className="rounded-lg border border-border bg-background px-3.5 py-2.5 text-[11px] font-mono text-muted-foreground space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>Version: {formatVersionLabel(data.model_version)}</span>
-            <span>
-              Preprocess: {data.preprocessing.resolution}×{data.preprocessing.resolution} ·{" "}
-              {data.preprocessing.normalization}
-            </span>
-          </div>
-          <div className="truncate">SHA-256: {data.artifact_hash}</div>
         </div>
       </div>
     </motion.div>

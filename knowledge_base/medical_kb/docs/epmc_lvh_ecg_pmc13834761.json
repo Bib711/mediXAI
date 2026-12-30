@@ -1,0 +1,30 @@
+{
+  "doc_id": "epmc_lvh_ecg_pmc13834761",
+  "kb_version": "1.0.0",
+  "title": "The electrical-structural-functional continuum of hypertensive left ventricular hypertrophy: Integrating ECG phenotypes, echocardiographic remodelling, diastolic dysfunction and cardiovascular risk.",
+  "alt_titles": [],
+  "source_org": "International journal of cardiology. Cardiovascular risk and prevention",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13834761/",
+  "license": "CC BY",
+  "publication_date": "2026-11-19",
+  "pmcid": "PMC13834761",
+  "pmid": "43140919",
+  "doi": "10.1016/j.ijcrp.2026.200730",
+  "authors": "Raza SN.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "LVH",
+    "HYP",
+    "hypertrophy"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Left ventricular hypertrophy (LVH) is the most frequent cardiac manifestation of hypertension-mediated organ damage and is associated with increased risk of heart failure, atrial fibrillation, stroke and cardiovascular death. The diagnostic literature has mostly compared the electrocardiogram (ECG) with echocardiography as competing tests, with the ECG described as an insensitive screening tool and echocardiography as the anatomical reference. This approach is informative, but it tends to treat every disagreement between the two modalities as an error of the ECG, although part of the disagreement may reflect differences in what each test measures. This narrative review considers hypertensive LVH as a continuum of three related but distinct phenotypes. The electrical phenotype is described by voltage criteria, voltage-duration products, repolarisation abnormalities and the ECG strain pattern. The structural phenotype is described by left ventricular mass index, wall thickness, relative wall thickness and geometric pattern. The functional phenotype is described by diastolic indices, left atrial size and global longitudinal strain. Available outcome data suggest that each domain carries prognostic information that is only partly shared with the others. The review (i) summarises the mechanisms that may explain disagreement between electrical and anatomical LVH, graded by the strength of supporting evidence; (ii) proposes an ECG-echocardiography discordance matrix as a conceptual, hypothesis-generating framework for interpreting the four possible test combinations; (iii) discusses artificial intelligence-enabled ECG analysis, distinguishing diagnostic discrimination from clinical utility; and (iv) outlines a resource-stratified diagnostic pathway for India and other low- and middle-income settings, presented as a proposal for prospective evaluation rather than a recommendation for practice."
+    }
+  ],
+  "content_sha256": "a496536ef5fd4c02e5cfb6c91faae583f988acfbc196a1eabae7f882db36ffac",
+  "retrieved_at": "2026-12-30T03:50:36.565779+00:00"
+}

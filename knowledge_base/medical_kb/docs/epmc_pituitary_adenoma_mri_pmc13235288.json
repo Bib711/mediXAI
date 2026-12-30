@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_pituitary_adenoma_mri_pmc13235288",
+  "kb_version": "1.0.0",
+  "title": "Pituitary adenoma imaging as a determinant of acromegaly diagnosis and outcomes.",
+  "alt_titles": [],
+  "source_org": "The Journal of clinical endocrinology and metabolism",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13235288/",
+  "license": "CC BY",
+  "publication_date": "2026-06-01",
+  "pmcid": "PMC13235288",
+  "pmid": "42029672",
+  "doi": "10.1210/clinem/dgag179",
+  "authors": "Haberbosch L, MacFarlane J, Gillett D, Howarth S, Jones J, Cheow H, Hubertus V, Acker G, Bakker L, Verstegen M, Pereira Arias-Bouda L, Biermasz N, Buchfelder M, Strasburger CJ, Gurnell M.",
+  "specialty": "neurology",
+  "condition_tags": [
+    "pituitary_adenoma",
+    "brain_tumor"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "In the majority (>95%) of patients with acromegaly, the underlying cause is a somatotroph adenoma. Pituitary-targeted surgery and radiotherapy can achieve long-term disease control but carry a significant adverse risk to the remaining normal gland, especially if undertaken outside a Pituitary Tumor Center of Excellence or when repeat surgery is performed. Maximizing benefits and minimizing the risks of pituitary surgery and radiotherapy is critically dependent on high-quality imaging that allows accurate localization of site(s) of either de novo, residual, or recurrent disease. Macroadenomas continue to predominate among somatotroph tumors (70%), but more widespread use of intracranial imaging leads to earlier detection of smaller adenomas, posing new challenges for imaging diagnostics. Despite several comprehensive guidelines on the management of acromegaly, there is little consensus regarding optimal imaging, and current scanning protocols remain heterogeneous. This serves as a barrier to optimal patient management and constrains comparison between centers, with inevitable consequences for research within the field. Here, based on a comprehensive review of previous studies and focusing on recent advances in magnetic resonance and molecular (functional) imaging techniques, we propose a standardized, tiered approach to pituitary imaging in patients with acromegaly, guided by individual patient features and tailored to the anticipated therapeutic approach. An online tool, which can be adapted to the clinical context, is provided as an aid to decision-making."
+    }
+  ],
+  "content_sha256": "5e81d222c8c5f06b73aa919f921f4e5c95f1988b6f881708064fb489e860c3d9",
+  "retrieved_at": "2026-12-30T03:50:51.702428+00:00"
+}

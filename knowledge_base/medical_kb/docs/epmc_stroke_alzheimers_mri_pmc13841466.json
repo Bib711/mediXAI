@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_stroke_alzheimers_mri_pmc13841466",
+  "kb_version": "1.0.0",
+  "title": "The clinical utility of follow-up MRI in suspected acute ischemic stroke: who benefits most?",
+  "alt_titles": [],
+  "source_org": "Frontiers in neurology",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13841466/",
+  "license": "CC BY",
+  "publication_date": "2026-11-23",
+  "pmcid": "PMC13841466",
+  "pmid": "43151042",
+  "doi": "10.3389/fneur.2026.1935080",
+  "authors": "Altay TS, Türkmen F, Yanar AE, Al B.",
+  "specialty": "neurology",
+  "condition_tags": [
+    "stroke",
+    "ischemic_stroke"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Aim\nTo evaluate the additional radiological yield of follow-up magnetic resonance imaging (MRI), including delayed lesion detection and lesion progression, in patients with suspected acute ischemic stroke and to identify clinical characteristics associated with benefit from repeat imaging.\n\n### Methods\nThis retrospective single-center study included adult patients with suspected acute ischemic stroke who underwent both an initial and a follow-up MRI between January 2020 and December 2024. Clinical characteristics associated with follow-up MRI yield were analyzed using odds ratios (ORs) with 95% confidence intervals (CIs).\n\n### Results\nA total of 271 patients were included. Among patients with an initially negative MRI ( n  = 151), delayed lesion detection was observed in 17 patients (11.3%), while lesion progression occurred in 42 of 120 patients (35.0%) with an initially positive MRI. Higher National Institutes of Health Stroke Scale (NIHSS) scores (OR 1.22, 95% CI 1.10-1.36; p   p  = 0.009) were associated with greater additional radiological yield. Early imaging ( p  = 0.053). Among patients with an initially negative MRI ( n  = 151), the combination of early imaging and motor deficit was associated with delayed lesion detection (OR 3.99, 95% CI 1.36-11.71; p  = 0.015).\n\n### Conclusion\nFollow-up MRI provides clinically relevant information in a meaningful subset of patients with suspected acute ischemic stroke. Higher stroke severity and focal motor deficits were associated with greater additional radiological yield in the overall cohort. Among patients with an initially negative MRI, the combination of early imaging and focal motor deficits was associated with delayed lesion detection on follow-up imaging."
+    }
+  ],
+  "content_sha256": "b7722600de42d44a6e4bbe4419a2db0d4af5d75d463692d2000701c12a1d2591",
+  "retrieved_at": "2026-12-30T03:50:52.441553+00:00"
+}

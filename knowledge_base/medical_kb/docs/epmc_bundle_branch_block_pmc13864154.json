@@ -1,0 +1,31 @@
+{
+  "doc_id": "epmc_bundle_branch_block_pmc13864154",
+  "kb_version": "1.0.0",
+  "title": "Beyond Known Left Bundle Branch Block: Ventricular Standstill Revealed by Ambulatory ECG Monitoring.",
+  "alt_titles": [],
+  "source_org": "Cureus",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13864154/",
+  "license": "CC BY",
+  "publication_date": "2026-11-13",
+  "pmcid": "PMC13864154",
+  "pmid": "43182621",
+  "doi": "10.7759/cureus.119623",
+  "authors": "Waqqas R.",
+  "specialty": "cardiology",
+  "condition_tags": [
+    "CLBBB",
+    "CRBBB",
+    "CD",
+    "conduction_disturbance"
+  ],
+  "modality": "ecg",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "A patient presented with recurrent episodes of dizziness and collapse, initially attributed to postural hypotension and benign paroxysmal positional vertigo (BPPV). Clinical examination and repeated 12-lead ECGs were unremarkable, demonstrating only the patient's pre-existing left bundle branch block (LBBB), which was considered their baseline conduction abnormality. Despite repeated ECG assessments, no acute cardiac abnormality was identified, and cardiology input was initially deferred. However, persistent symptoms prompted further investigation with 24-hour ambulatory Holter monitoring, which revealed episodes of ventricular standstill. The patient was urgently referred to cardiology and subsequently underwent successful permanent pacemaker implantation. This case highlights the limitations of relying solely on repeated resting 12-lead ECGs, particularly in patients with pre-existing conduction abnormalities, as intermittent and potentially life-threatening arrhythmias may remain undetected. It emphasises the importance of appropriate ambulatory cardiac monitoring and, where clinical suspicion is high or symptoms are recurrent, consideration of prolonged inpatient cardiac rhythm monitoring to facilitate timely detection of intermittent arrhythmias. A 12-lead ECG with no acute changes should not provide false reassurance. The choice, setting, and duration of monitoring should be guided by the frequency and severity of symptoms, clinical risk, and suspicion of an underlying arrhythmia."
+    }
+  ],
+  "content_sha256": "4ea6133527efbaa3047e3ce8ccc17d5994bb4cfa429bf2515ed75d9768862e9b",
+  "retrieved_at": "2026-12-30T03:50:33.818323+00:00"
+}

@@ -1,0 +1,30 @@
+{
+  "doc_id": "mlp_bone_cancer",
+  "kb_version": "1.0.0",
+  "title": "Bone Cancer",
+  "alt_titles": [
+    "Ewing's Sarcoma",
+    "Osteosarcoma",
+    "Sarcoma , Ewing's"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/bonecancer.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "osteology",
+  "condition_tags": [
+    "bone_tumor",
+    "bone_lesion",
+    "osteosarcoma"
+  ],
+  "modality": "bone_xray",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "Cancer that starts in a bone is uncommon. Cancer that has spread to the bone from another part of the body is more common.\n\nThere are three types of bone cancer :\n\n- Osteosarcoma - occurs most often between ages 10 and 19. It is more common in the knee and upper arm.\n- Chondrosarcoma - starts in cartilage, usually after age 40\n- Ewing's sarcoma - occurs most often in children and teens under 19. It is more common in boys than girls.\n The most common symptom of bone cancer is pain. Other symptoms vary, depending on the location and size of the cancer . Surgery is often the main treatment for bone cancer . Other treatments may include amputation, chemotherapy, and radiation therapy. Because bone cancer can come back after treatment, regular follow-up visits are important.\n\nNIH: National Cancer Institute"
+    }
+  ],
+  "content_sha256": "4a7a30a729a22fc69090ccb0ce4cdc751b7867021f94ea1b9acd43f4feb64b03",
+  "retrieved_at": "2026-12-30T03:50:27.290065+00:00"
+}

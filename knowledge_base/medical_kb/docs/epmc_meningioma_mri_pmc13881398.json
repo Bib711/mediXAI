@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_meningioma_mri_pmc13881398",
+  "kb_version": "1.0.0",
+  "title": "Clinical Translation of Automated MRI Segmentation and Deep Learning With Small Datasets in Meningioma.",
+  "alt_titles": [],
+  "source_org": "Cureus",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13881398/",
+  "license": "CC BY",
+  "publication_date": "2026-11-17",
+  "pmcid": "PMC13881398",
+  "pmid": "43208829",
+  "doi": "10.7759/cureus.119844",
+  "authors": "Zhu F, Ma H, Ma H, Tang S, Zhang X, Guo H.",
+  "specialty": "neurology",
+  "condition_tags": [
+    "meningioma",
+    "brain_tumor"
+  ],
+  "modality": "brain_mri",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Automated segmentation and prediction models have advanced meningioma magnetic resonance imaging (MRI) analysis, but complex procedures and limited case numbers continue to constrain local research and implementation by physicians. Using World Health Organization (WHO) grade prediction as a clinical example, this narrative review examines international and Chinese research on automated segmentation, image pretraining, and tabular foundation models. It compares the roles of convolutional neural networks, vision Transformers, and tabular prior-data fitted network (TabPFN) in small-data settings, focusing on the connections between lesion segmentation, local model development, and physician diagnosis. Current evidence indicates that knowledge reuse can reduce annotation and representation-learning demands, while integrated software can reduce repetitive processing. Clinical value depends on the intended use of contours, outcome labels, validation of the complete workflow, and diagnostic gains when physicians use the outputs. Future research should embed physician review and quality control within automated workflows and assess contour-editing burden, prediction reliability, and the value of the information for clinical care. These priorities can help physicians explore local radiomics models and integrate validated tools into routine practice."
+    }
+  ],
+  "content_sha256": "97c84be03e04f5524ae40fab7638e865bf0d4d74749a0b8c9e343aa3f8548b12",
+  "retrieved_at": "2026-12-30T03:50:50.472495+00:00"
+}

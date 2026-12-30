@@ -418,6 +418,26 @@ export function useCreateAdminAssistant() {
   });
 }
 
+// ── Hybrid RAG Clinical Explanation Hooks ───────────
+export function useGenerateClinicalExplanation() {
+  return useMutation({
+    mutationFn: (body: import("../api/types").ClinicalExplanationRequest) =>
+      api.generateClinicalExplanation(body),
+  });
+}
+
+export function useGenerateAssessmentExplanation() {
+  return useMutation({
+    mutationFn: ({
+      assessmentId,
+      forceRefresh = false,
+    }: {
+      assessmentId: string;
+      forceRefresh?: boolean;
+    }) => api.generateAssessmentExplanation(assessmentId, forceRefresh),
+  });
+}
+
 export function useAssignAssistantDepartment() {
   const queryClient = useQueryClient();
   return useMutation({

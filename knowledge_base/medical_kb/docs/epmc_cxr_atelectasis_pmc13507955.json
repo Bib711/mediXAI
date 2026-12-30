@@ -1,0 +1,28 @@
+{
+  "doc_id": "epmc_cxr_atelectasis_pmc13507955",
+  "kb_version": "1.0.0",
+  "title": "The effect of ultrasound-guided lung recruitment maneuvers on postoperative atelectasis: a systematic review and meta-analysis of randomized controlled trials.",
+  "alt_titles": [],
+  "source_org": "Frontiers in cardiovascular medicine",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13507955/",
+  "license": "CC BY",
+  "publication_date": "2026-08-12",
+  "pmcid": "PMC13507955",
+  "pmid": "42656800",
+  "doi": "10.3389/fcvm.2026.1890372",
+  "authors": "Bao Y, Lin H, Tang B, Zhang K, Chen B.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "atelectasis"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Background\nPostoperative atelectasis is common after general anesthesia. Lung ultrasound may help individualize recruitment maneuvers, but the certainty and generalizability of the evidence remain uncertain.\n\n### Methods\nWe searched PubMed, Embase, Scopus, and the Cochrane Library through March 25, 2026 for randomized controlled trials (RCTs) of intraoperative ultrasound-guided lung recruitment maneuvers in adults undergoing elective surgery. The primary outcome was postoperative atelectasis assessed by lung ultrasound. Secondary outcomes were postoperative pulmonary complications (PPCs) and length of hospital stay. A random-effects model was used to calculate pooled risk ratios (RR) and mean differences (MD) with 95% confidence intervals (CIs). The certainty of evidence was assessed using the Grading of Recommendations Assessment, Development and Evaluation approach.\n\n### Results\nTen RCTs involving 1,076 patients were included. Ultrasound-guided lung recruitment maneuvers were associated with a lower incidence of postoperative atelectasis (RR, 0.64, 95% CI, 0.52 to 0.77, P   P  = 0.0571, I2 = 59.2%), and length of hospital stay was statistically but modestly shorter (MD -0.56 days, 95% CI -0.94 to -0.18, P  = 0.0039, I2 = 67.7%).\n\n### Conclusion\nUltrasound-guided lung recruitment maneuvers may reduce postoperative atelectasis, especially in abdominal surgery, but the certainty of evidence is limited by the small evidence base, residual clinical and statistical heterogeneity, operator dependency of lung ultrasound, and inconsistent outcome definitions. The modest reduction in hospital stay should be interpreted cautiously. Larger standardized trials are needed before broad clinical implementation can be recommended."
+    }
+  ],
+  "content_sha256": "771ceec4e077235310767fe521107a6e0ba40a3463229e1f77669a88aa6e1c03",
+  "retrieved_at": "2026-12-30T03:50:41.260405+00:00"
+}

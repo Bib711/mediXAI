@@ -1,0 +1,28 @@
+{
+  "doc_id": "mlp_fractures",
+  "kb_version": "1.0.0",
+  "title": "Fractures",
+  "alt_titles": [
+    "Broken Bones",
+    "Broken bone"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/fractures.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "osteology",
+  "condition_tags": [
+    "fracture",
+    "limb_fracture"
+  ],
+  "modality": "bone_xray",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "What is a fracture ? A fracture is a break in a bone. Fractures are usually caused by injuries. Since they can sometimes be serious, it's important to get medical care right away if you think you have a fracture .\n\nWhat are the different types of fractures ? There are different ways to describe fractures . For example, there are different types of fractures based on:\n\n- Whether the bone is partially or completely broken .\n- Whether the bone breaks through the skin; if it does, it's called an open (or compound) fracture . If not, it's a closed fracture .\n- The direction or shape of the break , for example if it's in a line across the bone or if it has some kind of pattern.\n- The cause of the break . For example, a stress fracture is a small break in a bone that is often caused by overuse.\n- Which bone is broken , for example facial fractures include nose and jaw fractures .\n What causes fractures ? Fractures commonly happen because of car accidents, falls, or sports injuries. Overuse and repetitive motions can also cause fractures .\n\nLow bone density and osteoporosis are conditions which cause weakening of your bones. Having one of these conditions makes you much more likely to break a bone.\n\nWhat are the symptoms of a fracture ? The symptoms of a fracture can vary, depending on which bone you broke . But they may include:\n\n- Intense pain\n- Deformity, for example a limb that looks out of place\n- Swelling, bruising, or tenderness around the injury\n- Trouble moving the injured part\n If you think that you may have broken a bone, get medical care right away.\n\nHow are fractures diagnosed? To find out if you have a fracture , your health provider will do a physical exam and ask about your injury. They will also likely order an x-ray or other imaging test to see if your bone is broken .\n\nWhat are the treatments for fractures ? The most common treatment for a fracture is for you to wear a cast or a splint. This will keep your bone from moving while it heals. How long you need to wear it will depend on the type of fracture and which bone is affected. But it's often for several weeks. Your provider will let you know when you can get it off.\n\nIn some cases, you may need surgery to put in plates, pins, or screws to keep the bone in place.\n\nCan fractures be prevented? There are steps you can take to lower your risk of fractures :\n\n- Keeping your bones strong by:\n - Getting enough calcium and vitamin D in your diet\n- Getting regular physical activity, including weight bearing exercises such as walking, tennis, and dancing\n- Getting treatment for low bone density or osteoporosis (if needed)\n\n- Wearing protective equipment when you do sports\n- Preventing falls by:\n - Getting rid of any tripping hazards in your home\n- Being careful when walking on wet or icy surfaces\n- Choosing the right footwear"
+    }
+  ],
+  "content_sha256": "7e3a096bd5963dbba23f1c8cf454cd1c2175be9e3b54c1c162ba4d86ba9453ac",
+  "retrieved_at": "2026-12-30T03:50:26.303695+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_cxr_pulmonary_edema_pmc12522452",
+  "kb_version": "1.0.0",
+  "title": "High-Dose Nitroglycerin in Managing Sympathetic Crashing Acute Pulmonary Edema (SCAPE): A Comprehensive Review of Recent Evidence and Clinical Outcomes.",
+  "alt_titles": [],
+  "source_org": "Cureus",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12522452/",
+  "license": "CC BY",
+  "publication_date": "2025-09-14",
+  "pmcid": "PMC12522452",
+  "pmid": "41103882",
+  "doi": "10.7759/cureus.92262",
+  "authors": "Abdelhameed ME, Ababneh Q, Amir O, Mustafa MM, Abdulhai OM.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "pulmonary_edema",
+    "edema"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "This review evaluated recent clinical evidence on the management of sympathetic crashing acute pulmonary edema (SCAPE) with high-dose nitroglycerin (HDN) therapy. Several recent studies, including randomized controlled trials and cohort studies, were analyzed to assess the efficacy and safety of HDN compared with low-dose nitroglycerin (LDN). Across studies, HDN was associated with improved clinical outcomes, including reduced rates of ICU admission, intubation, and acute kidney injury; shorter hospital stays; a lower incidence of major adverse cardiac events; and more rapid achievement of blood pressure targets. Symptom resolution within six hours was consistently reported, and most patients were discharged without complications. Adverse effects, such as hypotension, were infrequent. Collectively, these findings support the use of HDN as a safe and effective intervention for SCAPE, warranting further large-scale randomized trials to confirm these promising results."
+    }
+  ],
+  "content_sha256": "e29b696247dddbeb36dd1126df4b9d377e8b867114ce67a1af31f5bb88b597e8",
+  "retrieved_at": "2026-12-30T03:50:45.789695+00:00"
+}

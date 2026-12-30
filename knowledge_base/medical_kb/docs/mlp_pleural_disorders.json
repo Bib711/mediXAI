@@ -1,0 +1,31 @@
+{
+  "doc_id": "mlp_pleural_disorders",
+  "kb_version": "1.0.0",
+  "title": "Pleural Disorders",
+  "alt_titles": [
+    "Pleural Effusion",
+    "Pleurisy",
+    "Pneumothorax",
+    "Thoracentesis"
+  ],
+  "source_org": "National Library of Medicine (MedlinePlus)",
+  "source_type": "medlineplus_health_topic",
+  "source_url": "https://medlineplus.gov/pleuraldisorders.html",
+  "license": "Public Domain (U.S. Government / NLM)",
+  "publication_date": "Living Health Topic (NLM)",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "pleural_effusion",
+    "pleural_thickening",
+    "pneumothorax"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Overview",
+      "text": "Your pleura is a large, thin sheet of tissue that wraps around the outside of your lungs and lines the inside of your chest cavity. Between the layers of the pleura is a very thin space. Normally it's filled with a small amount of fluid. The fluid helps the two layers of the pleura glide smoothly past each other as your lungs breathe air in and out.\n\nDisorders of the pleura include:\n\n- Pleurisy - inflammation of the pleura that causes sharp pain with breathing\n- Pleural effusion - excess fluid in the pleural space\n- Pneumothorax - buildup of air or gas in the pleural space\n- Hemothorax - buildup of blood in the pleural space\n Many different conditions can cause pleural problems. Viral infection is the most common cause of pleurisy. The most common cause of pleural effusion is congestive heart failure. Lung diseases, like COPD, tuberculosis, and acute lung injury, cause pneumothorax. Injury to the chest is the most common cause of hemothorax. Treatment focuses on removing fluid, air, or blood from the pleural space, relieving symptoms, and treating the underlying condition.\n\nNIH: National Heart, Lung, and Blood Institute"
+    }
+  ],
+  "content_sha256": "59b302ac8d1c9d5b99525f4e7710f91b658a233fa616b37991bfd95688c7eca6",
+  "retrieved_at": "2026-12-30T03:50:20.615419+00:00"
+}

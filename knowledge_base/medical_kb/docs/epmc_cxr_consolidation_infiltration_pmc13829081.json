@@ -1,0 +1,30 @@
+{
+  "doc_id": "epmc_cxr_consolidation_infiltration_pmc13829081",
+  "kb_version": "1.0.0",
+  "title": "Association of bronchoscopic bronchoalveolar lavage with radiologic absorption and clinical recovery in children with Mycoplasma pneumoniae pneumonia complicated by atelectasis or pulmonary consolidation.",
+  "alt_titles": [],
+  "source_org": "Medicine",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13829081/",
+  "license": "CC BY",
+  "publication_date": "2026-11-01",
+  "pmcid": "PMC13829081",
+  "pmid": "43112102",
+  "doi": "10.1097/md.0000000000051654",
+  "authors": "Li J, Zhang F.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "consolidation",
+    "infiltration",
+    "pneumonia"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "Mycoplasma pneumoniae pneumonia (MPP) complicated by atelectasis and/or pulmonary consolidation may cause delayed radiologic resolution and prolonged recovery. The effectiveness of adjunctive bronchoscopy with bronchoalveolar lavage (BAL) remains uncertain. This single-center retrospective cohort study included hospitalized children with MPP confirmed by polymerase chain reaction and/or serology, complicated by atelectasis and/or pulmonary consolidation. Patients received either BAL plus intravenous anti-infective therapy or intravenous anti-infective therapy alone. The primary outcome was ≥ 50% radiologic lesion absorption at Day 7 to 10. Secondary outcomes included Day 7 pulmonary crackle improvement, defervescence time, hospital stay, laboratory changes, radiologic response, and safety. The BAL group had greater baseline severity, with higher CRP (56 vs 34 mg/L, P < .001) and LDH (454 ± 107 vs 392 ± 109 U/L, P = .002). Day 7 to 10 lesion absorption was significantly higher with BAL (47.3 vs 26.2%, P = .016; adjusted OR 2.31, 95% CI 1.03-5.18). Day 7 pulmonary crackle improvement was also greater (87.3 vs 69.2%, P = .018). BAL was associated with faster defervescence (median 2 vs 5 days, P < .001), shorter hospitalization (median 9 vs 10 days, P = .01), higher clinical cure rates at discharge (87.3 vs 70.8%, P = .029), and less frequent antibiotic escalation/change (20.0 vs 36.9%, P = .042). Day 7 consolidation and atelectasis scores were significantly lower with BAL (P = .025 and P < .001, respectively), accompanied by greater complete absorption and less progression. Propensity score matching (29 pairs) confirmed higher Day 7 to 10 lesion absorption (86.2 vs 58.6%, P = .039) and clinical cure rates (93.1 vs 65.5%, P = .039). Bronchoscopy-related adverse events were uncommon and self-limited, including transient hypoxemia (7.3%) and mild bleeding (5.5%), without severe complications. Procedural safety could not be directly compared with controls. In hospitalized children with MPP complicated by atelectasis and/or consolidation, adjunctive BAL was associated with improved early radiologic and clinical outcomes, faster defervescence, shorter hospitalization, and uncommon, mild procedural adverse events. Prospective multicenter studies are warranted to validate these findings and optimize patient selection and intervention timing."
+    }
+  ],
+  "content_sha256": "6ef21bb2916c4b6d308ea9884cf2654cbe2de315c5d7dd624777c76b782cc6c2",
+  "retrieved_at": "2026-12-30T03:50:42.022806+00:00"
+}

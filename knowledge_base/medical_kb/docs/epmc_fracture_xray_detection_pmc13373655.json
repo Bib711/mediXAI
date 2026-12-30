@@ -1,0 +1,29 @@
+{
+  "doc_id": "epmc_fracture_xray_detection_pmc13373655",
+  "kb_version": "1.0.0",
+  "title": "Multi-scale feature refinement network for lower limb fracture detection in X-ray images.",
+  "alt_titles": [],
+  "source_org": "Frontiers in medicine",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13373655/",
+  "license": "CC BY",
+  "publication_date": "2026-07-02",
+  "pmcid": "PMC13373655",
+  "pmid": "42465091",
+  "doi": "10.3389/fmed.2026.1880371",
+  "authors": "Wan Z, Wang Y, Tang R, Zhang K, Liu P, Zhao Z, Shi Y, Huo H.",
+  "specialty": "osteology",
+  "condition_tags": [
+    "fracture",
+    "limb_fracture"
+  ],
+  "modality": "bone_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Introduction\nLower limb fractures are common orthopedic emergencies, and rapid and accurate diagnosis of such fractures is essential for clinical practice. However, challenges such as large variations in lesion scales and ambiguous boundaries between fracture foreground and background hinder precise detection of lower limb fractures.\n\n### Method\nTo address these challenges, we propose a multi-scale feature refinement network, MFRNet. Two innovative modules are introduced: the Adaptive Feature Perception Block (AFPB) enhances fracture-related features and suppresses background noise via a bottleneck structure and a lightweight channel-spatial attention mechanism. The Multi-Scale Dilated Attention Module (MSDAM) expands the receptive field through parallel dilated convolutions and multi-head attention mechanism, thereby capturing rich multi-scale contextual information.\n\n### Results\nExtensive experimental results on the lower limb fracture X-ray dataset demonstrate that MFRNet achieves 89.1% mAP and 52.2% mAP50-95 with only 3.8 M parameters, outperforming current mainstream object detection models.\n\n### Discussion\nThe proposed MFRNet strikes a favorable balance between high detection accuracy and parameter efficiency, offering clinical practical value for computer-aided diagnosis of lower limb fractures. Future work will focus on multi-center validation, fracture type classification, and mobile deployment."
+    }
+  ],
+  "content_sha256": "7213348cb475e4209f930965879c4b4838590b1f2b85b91dcaa09e0c27cf4e76",
+  "retrieved_at": "2026-12-30T03:50:47.510306+00:00"
+}

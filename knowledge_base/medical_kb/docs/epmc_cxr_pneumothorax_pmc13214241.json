@@ -1,0 +1,28 @@
+{
+  "doc_id": "epmc_cxr_pneumothorax_pmc13214241",
+  "kb_version": "1.0.0",
+  "title": "Chest X-Ray evaluation using GPT for tube thoracostomy or conservative care in non-tension spontaneous pneumothorax.",
+  "alt_titles": [],
+  "source_org": "Scandinavian journal of trauma, resuscitation and emergency medicine",
+  "source_type": "europepmc_open_access_abstract",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13214241/",
+  "license": "CC BY",
+  "publication_date": "2026-04-17",
+  "pmcid": "PMC13214241",
+  "pmid": "41998677",
+  "doi": "10.1186/s13049-026-01616-2",
+  "authors": "Günsoy E, Aykut A, Yıldırım C, Öncül MV, Türkoğlu S.",
+  "specialty": "pulmonology",
+  "condition_tags": [
+    "pneumothorax"
+  ],
+  "modality": "chest_xray",
+  "sections": [
+    {
+      "heading": "Abstract",
+      "text": "### Background/objective\nSpontaneous pneumothorax (SP) commonly presents to the emergency department (ED), and clinicians must rapidly decide between conservative care and tube thoracostomy. Most artificial intelligence tools focus on pneumothorax detection rather than quantitative size estimation and actionable management recommendations. We aimed to evaluate whether a vision-enabled generative pre-trained transformer (GPT) model could estimate apical SP depth on chest radiographs (CXRs) and predict initial ED management.\n\n### Methods\nWe conducted a single-center retrospective observational study of adult patients (≥ 18 years) with confirmed SP on pre-intervention posteroanterior CXR (January 1, 2023-December 31, 2025). GPT received only the CXR plus age and sex and returned laterality, estimated apical depth (Depth_cm), and a binary management recommendation (tube thoracostomy vs conservative). The reference outcome was tube thoracostomy within 24 h. We calculated diagnostic performance metrics and area under the receiver operating characteristic curve (AUC). We assessed agreement between GPT depth estimates and blinded radiologist measurements using intraclass correlation coefficient (ICC), Bland-Altman analysis, and mean absolute error (MAE).\n\n### Results\nAmong 101 patients, mean age was 33.1 ± 14.6 years and 89 (88.1%) were male; 53 (52.5%) underwent tube thoracostomy within 24 h. GPT showed sensitivity 86.8% (95% CI, 75.2%-93.5%), specificity 93.8% (95% CI, 83.2%-97.9%), and accuracy 90.1% (95% CI, 82.7%-94.5%), with Cohen's κ = 0.80 and AUC 0.90 (95% CI, 0.84-0.96). Depth agreement was strong (ICC, 0.893), with MAE 0.69 cm and mean bias -0.51 cm (95% limits of agreement, - 2.30 to 1.27 cm).\n\n### Conclusions\nIn confirmed SP, a vision-enabled GPT model produced apical depth estimates that closely agreed with radiologist measurements and generated management recommendations that substantially matched real-world ED decisions, supporting its potential role as adjunct imaging decision support."
+    }
+  ],
+  "content_sha256": "9fa9fd95a92b9b34a73df0af8d162cd9a716aa6c4517e68dbd7d1ffcd80719fd",
+  "retrieved_at": "2026-12-30T03:50:44.978256+00:00"
+}
