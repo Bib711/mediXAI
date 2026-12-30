@@ -92,7 +92,7 @@ class ConfigurableLLMClient:
         model: str = "",
         timeout_seconds: float = 25.0,
         max_prompt_tokens: int = 3200,
-        max_completion_tokens: int = 1200,
+        max_completion_tokens: int = 4096,
         max_retries: int = 2,
         synthetic_demo_only: bool = True,
         allow_external_in_production: bool = False,
@@ -245,13 +245,18 @@ class ConfigurableLLMClient:
         try:
             for attempt in range(self._max_retries + 1):
                 try:
-                    completion = await client.chat.completions.create(
-                        model=self._groq_model,
-                        messages=messages,
-                        temperature=0.1,
-                        max_completion_tokens=self.max_completion_tokens,
-                        response_format=response_format,
-                    )
+                    create_kwargs: dict[str, Any] = {
+                        "model": self._groq_model,
+                        "messages": messages,
+                        "temperature": 0.1,
+                        "max_completion_tokens": self.max_completion_tokens,
+                        "response_format": response_format,
+                    }
+                    # Keep reasoning concise on GPT-OSS models so structured JSON fits comfortably
+                    # inside free-tier token budgets and completes with low latency.
+                    if "gpt-oss" in self._groq_model.lower():
+                        create_kwargs["reasoning_effort"] = "low"
+                    completion = await client.chat.completions.create(**create_kwargs)
                     choices = getattr(completion, "choices", None) or []
                     msg = getattr(choices[0], "message", None) if choices else None
                     content = getattr(msg, "content", None)

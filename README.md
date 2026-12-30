@@ -346,7 +346,7 @@ apps\api\.venv\Scripts\python.exe scripts\evaluate_rag.py
 | `MEDIXAI_RAG_ENABLE_DENSE` | `true` | Toggle FAISS dense retrieval |
 | `MEDIXAI_RAG_ENABLE_RERANKER` | `false` | Optional cross-encoder reranking (off by default per measured benchmark; set `true` to evaluate biomedical cross-encoders) |
 | `MEDIXAI_RAG_MAX_PROMPT_TOKENS` | `3200` | Conservative prompt budget for single-call generation |
-| `MEDIXAI_RAG_MAX_COMPLETION_TOKENS` | `1200` | Output completion budget |
+| `MEDIXAI_RAG_MAX_COMPLETION_TOKENS` | `4096` | Output completion budget (includes reasoning tokens for `gpt-oss` models) |
 | `MEDIXAI_RAG_MAX_RETRIES` | `2` | Bounded retry count on HTTP 429 / 5xx |
 | `MEDIXAI_RAG_SYNTHETIC_DEMO_ONLY` | `true` | Enforces synthetic/academic demo restriction notice |
 | `MEDIXAI_RAG_ALLOW_EXTERNAL_LLM_IN_PROD` | `false` | Safety gate blocking outbound LLM calls when `environment=production` |
@@ -365,7 +365,7 @@ Source: [knowledge_base/evaluation/latest_benchmark.json](knowledge_base/evaluat
 - **Why `MEDIXAI_RAG_ENABLE_RERANKER` defaults to `false`:** On our medical KB, `hybrid_rrf` reached `MRR = 1.0000` and `nDCG@5 = 0.8624` in **`31.5 ms`** on CPU, whereas the zero-shot general-domain `BAAI/bge-reranker-base` lowered ranking metrics and added `~11.7 s` CPU latency. The cross-encoder stage remains wired and configurable so biomedical cross-encoders can be benchmarked cleanly.
 - **Generation validation (8 queries, deterministic KB mode):** `mean_citation_accuracy = 1.0000`, `mean_unsupported_claim_rate = 0.0000`, `mean_lexical_faithfulness_proxy = 0.9927` *(automated lexical grounding proxy — not a substitute for human physician evaluation)*.
 
-> **Windows pytest note:** When running tests that import `faiss` alongside `torch`/`matplotlib`, pass `-p no:faulthandler` (`pytest -p no:faulthandler`) to avoid pytest's Windows handle-capture conflict with `swigfaiss`.
+> **Windows pytest note:** When running tests that import `faiss` alongside `torch`/`matplotlib`, pass `-s -p no:faulthandler` (`pytest -s -p no:faulthandler`) to avoid pytest's Windows handle-capture conflict with `swigfaiss`.
 
 ---
 

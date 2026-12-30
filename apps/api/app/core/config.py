@@ -102,7 +102,7 @@ class Settings(BaseSettings):
     )
     rag_max_prompt_tokens: int = Field(default=3200, alias="MEDIXAI_RAG_MAX_PROMPT_TOKENS")
     rag_max_completion_tokens: int = Field(
-        default=1200, alias="MEDIXAI_RAG_MAX_COMPLETION_TOKENS"
+        default=4096, alias="MEDIXAI_RAG_MAX_COMPLETION_TOKENS"
     )
     rag_max_retries: int = Field(default=2, alias="MEDIXAI_RAG_MAX_RETRIES")
     rag_synthetic_demo_only: bool = Field(
